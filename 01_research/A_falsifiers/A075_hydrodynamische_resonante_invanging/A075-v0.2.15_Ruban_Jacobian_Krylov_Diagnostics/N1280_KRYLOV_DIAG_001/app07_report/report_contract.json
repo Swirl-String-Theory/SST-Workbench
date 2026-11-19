@@ -1,0 +1,577 @@
+{
+  "contract_version": "1.0.0",
+  "report_id": "A075_v0215_N1280_KRYLOV_DIAG_001",
+  "family": {
+    "catalog_id": "A075",
+    "version": "v0.2.15",
+    "title": "Ruban T23 Jacobian and Krylov diagnostic",
+    "plugin": "generic",
+    "source_path": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics"
+  },
+  "framework": {
+    "name": "SST Falsifier Framework",
+    "version": "1.1.2 RC2",
+    "verification_status": "RC2 source metadata checked; runtime NOT EXECUTED; not frozen",
+    "reporter_role": "RENDER_ONLY_NO_SCIENCE_PROMOTION"
+  },
+  "research": {
+    "question": "Why does the gauge-fixed Ruban T(2,3) Newton correction J dy = -F converge slowly at N=1280 despite accurate independent Gauss quadratures?",
+    "hypothesis": "The slow solve is associated with poor Jacobian conditioning and/or incomplete symmetry constraints, not a proven physical instability.",
+    "falsification_criterion": "If original-system GMRES residual remains above the preregistered threshold, keep equilibrium and spectrum unresolved.",
+    "scope": "Finite-N regularized Biot-Savart plus local induction. No continuum or physical Euler claim."
+  },
+  "methods": [
+    {
+      "name": "Gauge-fixed moving-relative-equilibrium residual",
+      "description": "Two normal directions per vertex and two axial phase conditions. Translation U and rotation Omega are unknowns. R0=1, Gamma=2pi, delta=0.05.",
+      "equations": [
+        {
+          "latex": "F(y)=P_{\\perp}(V_{\\delta}[X]-U e_z-\\Omega e_z\\times X)",
+          "status": "DEFINED",
+          "caption": "Normal residual; both velocities are fitted unknowns."
+        }
+      ]
+    },
+    {
+      "name": "Newton-Krylov and original-system stopping",
+      "description": "Analytical GL4 Jacobian-vector product, independently checked by central finite differences; right-preconditioned GMRES. Jv uses the exact same operator as F.",
+      "equations": [
+        {
+          "latex": "J(y)\\Delta y=-F(y),\\quad r_{\\rm lin}=\\|J\\Delta y+F\\|_2/\\|F\\|_2",
+          "status": "STANDARD",
+          "caption": "True linear residual, distinct from physical epsilon."
+        }
+      ]
+    },
+    {
+      "name": "Restricted singular-value conditioning",
+      "description": "The k singular values of JQ are only subspace diagnostics. Neither the minimum singular value of full J nor a continuum spectrum is claimed.",
+      "equations": [
+        {
+          "latex": "\\sigma_{\\min}(JQ)\\geq\\sigma_{\\min}(J)\\quad (Q^T Q=I)",
+          "status": "STANDARD",
+          "caption": "Smallest restricted singular value is an upper bound on the global smallest value."
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "run_config",
+      "kind": "measured-run-artifact",
+      "origin": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics/A075_Hydrodynamische_Resonante_Invanging_v0.2.15-outputs/N1280_KRYLOV_DIAG_001/RUN_CONFIG.json",
+      "sha256": "c1777f86587946fbb2daae77a3aa935170cdc55ca57d784b82eb5106eeeb367b",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Content verified against local file; physical inference remains separate."
+    },
+    {
+      "id": "assessment",
+      "kind": "measured-run-artifact",
+      "origin": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics/A075_Hydrodynamische_Resonante_Invanging_v0.2.15-outputs/N1280_KRYLOV_DIAG_001/SCIENTIFIC_ASSESSMENT.json",
+      "sha256": "894d8e11e6e1a694a822ecb05d0e82d580856bc1effd001d83467af43f9cff4b",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Content verified against local file; physical inference remains separate."
+    },
+    {
+      "id": "solver_trials",
+      "kind": "measured-run-artifact",
+      "origin": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics/A075_Hydrodynamische_Resonante_Invanging_v0.2.15-outputs/N1280_KRYLOV_DIAG_001/LINEAR_SOLVER_TRIALS.json",
+      "sha256": "a596605e5140dd3cab1518f78b21289c56927c127d71eabc20a361da4630d361",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Content verified against local file; physical inference remains separate."
+    },
+    {
+      "id": "newton",
+      "kind": "measured-run-artifact",
+      "origin": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics/A075_Hydrodynamische_Resonante_Invanging_v0.2.15-outputs/N1280_KRYLOV_DIAG_001/NEWTON_HISTORY.json",
+      "sha256": "5fa92d5bf114b4726f71c6de647e78a04706c78dfaad299355917130630c3dfb",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Content verified against local file; physical inference remains separate."
+    },
+    {
+      "id": "jvp",
+      "kind": "measured-run-artifact",
+      "origin": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics/A075_Hydrodynamische_Resonante_Invanging_v0.2.15-outputs/N1280_KRYLOV_DIAG_001/JVP_HOLDOUT.json",
+      "sha256": "bb4e8b813f8e50bf49c4eeed5dd898bedbea4cc4b59ecaad16264e0a08440d80",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Content verified against local file; physical inference remains separate."
+    },
+    {
+      "id": "gauge",
+      "kind": "measured-run-artifact",
+      "origin": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics/A075_Hydrodynamische_Resonante_Invanging_v0.2.15-outputs/N1280_KRYLOV_DIAG_001/GAUGE_AUDIT.json",
+      "sha256": "ef51a88e42e291db2702bd9e9f022b31b9bcd37bfff18f173365423ebd8318d6",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Content verified against local file; physical inference remains separate."
+    },
+    {
+      "id": "ritz",
+      "kind": "measured-run-artifact",
+      "origin": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics/A075_Hydrodynamische_Resonante_Invanging_v0.2.15-outputs/N1280_KRYLOV_DIAG_001/RESTRICTED_SINGULAR_VALUES.json",
+      "sha256": "aafa5d44852c5abc14ec81fb2e5d1d2f0ee1034b24687fe8dcdb624b50070f0c",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Content verified against local file; physical inference remains separate."
+    },
+    {
+      "id": "series",
+      "kind": "measured-run-artifact",
+      "origin": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics/A075_Hydrodynamische_Resonante_Invanging_v0.2.15-outputs/N1280_KRYLOV_DIAG_001/LINEAR_RESIDUAL_SERIES.csv",
+      "sha256": "f114db0d3f36cd66ac00f5335728c44bc95541c4dffa1999fe782c43f161a496",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Content verified against local file; physical inference remains separate."
+    },
+    {
+      "id": "parent_hash",
+      "kind": "measured-run-artifact",
+      "origin": "/mnt/data/_work_A075v0215/A075-v0.2.15_Ruban_Jacobian_Krylov_Diagnostics/A075_Hydrodynamische_Resonante_Invanging_v0.2.15-outputs/N1280_KRYLOV_DIAG_001/MANIFEST_SHA256.json",
+      "sha256": "5437b28d3d6553846dede24fe0fb942bd3a6241e8db09b65aa71d9805f1a3652",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Content verified against local file; physical inference remains separate."
+    }
+  ],
+  "runs": [
+    {
+      "id": "PY_REFERENCE_N1280",
+      "backend": "Python NumPy FP64 + Numba",
+      "status": "COMPLETED_EXPLORATORY",
+      "evidence_refs": [
+        "assessment",
+        "solver_trials"
+      ],
+      "metrics": {
+        "N": 1280,
+        "initial_eps": 6.120917150859772e-07,
+        "final_eps": 5.958883672495113e-07,
+        "jvp_worst": 5.120558631175363e-08
+      },
+      "note": "Actual Python matrix-free Jacobian diagnosis; no physical or production certification."
+    },
+    {
+      "id": "CPP_INDEPENDENT",
+      "backend": "C++17 reference",
+      "status": "NOT_EXECUTED",
+      "evidence_refs": [],
+      "note": "Not built or run; C++ tests in template do not count as A075 science."
+    },
+    {
+      "id": "GPU_INDEPENDENT",
+      "backend": "Intel Arc SYCL or NVIDIA CUDA",
+      "status": "NOT_EXECUTED",
+      "evidence_refs": [],
+      "note": "No A075 GPU field/Jacobian kernel executed; driver probe is not science."
+    },
+    {
+      "id": "FRAMEWORK_V112_RC2",
+      "backend": "Framework v1.1.2 RC2",
+      "status": "NOT_EXECUTED",
+      "evidence_refs": [],
+      "note": "Release metadata inspected; FREEZE/BASIC/FULL/CERTIFY not executed."
+    }
+  ],
+  "gates": [
+    {
+      "id": "G0_source_sha256",
+      "question": "G0 source sha256",
+      "status": "PASS",
+      "evidence_refs": [
+        "assessment"
+      ],
+      "justification": "Hash-pinned A007/A075 + v0.2.14 input verified"
+    },
+    {
+      "id": "G10_framework_v112_certify",
+      "question": "G10 framework v112 certify",
+      "status": "NOT_EXECUTED",
+      "evidence_refs": [
+        "assessment"
+      ],
+      "justification": "Separate Framework v1.1.2 RC2 runtime not invoked on this Linux execution host"
+    },
+    {
+      "id": "G1_core_spacing",
+      "question": "G1 core spacing",
+      "status": "PASS",
+      "evidence_refs": [
+        "assessment"
+      ],
+      "justification": "max edge / delta = 0.23008; required <=0.25"
+    },
+    {
+      "id": "G2_JVP_independent_difference",
+      "question": "G2 JVP independent difference",
+      "status": "PASS",
+      "evidence_refs": [
+        "assessment",
+        "jvp"
+      ],
+      "justification": "worst central FD relative derivative error = 5.12056e-08"
+    },
+    {
+      "id": "G3_phase_rank",
+      "question": "G3 phase rank",
+      "status": "PASS",
+      "evidence_refs": [
+        "assessment",
+        "gauge"
+      ],
+      "justification": "Two independent axial phase constraints"
+    },
+    {
+      "id": "G4_true_Krylov_residual",
+      "question": "G4 true Krylov residual",
+      "status": "FAIL",
+      "evidence_refs": [
+        "assessment",
+        "solver_trials"
+      ],
+      "justification": "Original-system norm |J dy + F|/|F|, not just GMRES callback"
+    },
+    {
+      "id": "G5_Gauss_independent_holdout",
+      "question": "G5 Gauss independent holdout",
+      "status": "PASS",
+      "evidence_refs": [
+        "assessment"
+      ],
+      "justification": "GL4/GL6 normal field mismatch = 9.31826e-15"
+    },
+    {
+      "id": "G6_exact_base_equilibrium",
+      "question": "G6 exact base equilibrium",
+      "status": "FAIL",
+      "evidence_refs": [
+        "assessment"
+      ],
+      "justification": "epsilon = 5.95888e-07; solver status and phase must qualify"
+    },
+    {
+      "id": "G7_three_grid_convergence",
+      "question": "G7 three grid convergence",
+      "status": "NOT_EXECUTED",
+      "evidence_refs": [
+        "assessment"
+      ],
+      "justification": "Pilot N only; no automatic higher N"
+    },
+    {
+      "id": "G8_complete_spectrum",
+      "question": "G8 complete spectrum",
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "assessment"
+      ],
+      "justification": "Requires 3 separately qualified roots and independently converged continuum spectrum"
+    },
+    {
+      "id": "G9_second_backend",
+      "question": "G9 second backend",
+      "status": "NOT_EXECUTED",
+      "evidence_refs": [
+        "assessment"
+      ],
+      "justification": "No C++ or Intel/CUDA numerical kernel executed"
+    }
+  ],
+  "conclusion": {
+    "scientific_status": "UNRESOLVED",
+    "observed": "N=1280; GL4 epsilon changed 6.12092e-07 -> 5.95888e-07. No certified root.",
+    "unresolved": "Jacobian true linear convergence, full-space near-null vectors, 3 independent grid roots, full gauge-fixed stability spectrum.",
+    "next_experiment": "Repair/benchmark right preconditioner and gauge-neutral directions; rerun N1280 with genuine linear residual closure before N1536/N2048.",
+    "limitations": [
+      "Only one full research backend",
+      "No Framework v1.1.2 frozen runtime",
+      "Full Jacobian singular spectrum not computed",
+      "Continuum Euler untested"
+    ]
+  },
+  "references": [
+    {
+      "key": "Ruban2018",
+      "citation": "V. P. Ruban (2018), Long-lived quantum vortex knots, JETP Letters 107, 307-311, DOI:10.1134/S0021364018050120."
+    },
+    {
+      "key": "SaadSchultz1986",
+      "citation": "Y. Saad and M. H. Schultz (1986), GMRES: A generalized minimal residual algorithm for solving nonsymmetric linear systems, SIAM Journal on Scientific and Statistical Computing 7(3), 856-869, DOI:10.1137/0907058."
+    }
+  ],
+  "series": [
+    {
+      "name": "GMRES true-space callback diagnostic - initial_unpreconditioned_control",
+      "x": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0
+      ],
+      "y": [
+        0.999999999527933,
+        0.9995192095769119,
+        0.9995192079502443,
+        0.9993845576218255,
+        0.9993845548944167,
+        0.9992531087038287,
+        0.9992531061999055,
+        0.9991625513423266,
+        0.9991625476135927,
+        0.9990906430636223,
+        0.9990906396755149,
+        0.9989902171152029,
+        0.9989902143139769,
+        0.9988850858785975,
+        0.9988850829683087,
+        0.9987929321336632
+      ],
+      "x_label": "Krylov iteration",
+      "y_label": "Relative GMRES residual",
+      "source_evidence": "series",
+      "note": "Reported GMRES relative residual; final original-system norm separately recorded in solver_trials.json."
+    },
+    {
+      "name": "GMRES true-space callback diagnostic - newton_0",
+      "x": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0,
+        21.0,
+        22.0,
+        23.0,
+        24.0,
+        25.0,
+        26.0,
+        27.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0,
+        32.0,
+        33.0,
+        34.0,
+        35.0,
+        36.0,
+        37.0,
+        38.0,
+        39.0,
+        40.0,
+        41.0,
+        42.0,
+        43.0,
+        44.0,
+        45.0,
+        46.0,
+        47.0,
+        48.0,
+        49.0,
+        50.0,
+        51.0,
+        52.0,
+        53.0,
+        54.0,
+        55.0,
+        56.0,
+        57.0,
+        58.0,
+        59.0,
+        60.0,
+        61.0,
+        62.0,
+        63.0,
+        64.0,
+        65.0,
+        66.0,
+        67.0,
+        68.0,
+        69.0,
+        70.0,
+        71.0,
+        72.0,
+        73.0,
+        74.0,
+        75.0,
+        76.0,
+        77.0,
+        78.0,
+        79.0,
+        80.0
+      ],
+      "y": [
+        0.9996247108963794,
+        0.9985331089962248,
+        0.9973950613050869,
+        0.9971783058451809,
+        0.9957727626473353,
+        0.9956390336668597,
+        0.9948912411026596,
+        0.9938771082217487,
+        0.9938687592285643,
+        0.993126891332136,
+        0.9926964607809631,
+        0.992682610135158,
+        0.9920997663942916,
+        0.991936370466774,
+        0.991702690088531,
+        0.9910238002516273,
+        0.9910237168469261,
+        0.9902462944054802,
+        0.9898492453992765,
+        0.9896310094381846,
+        0.9876497250533998,
+        0.9869670520871033,
+        0.9865958425059295,
+        0.9851293513256912,
+        0.9850331170441141,
+        0.9834197167385731,
+        0.981855439603285,
+        0.981834170746548,
+        0.9803261531911014,
+        0.9795225873661635,
+        0.9794711516521702,
+        0.9785004023933862,
+        0.9781702228945309,
+        0.978097787803972,
+        0.9777815072239453,
+        0.9777357625797375,
+        0.9776039630595367,
+        0.9772966615550829,
+        0.9772962673467819,
+        0.9770342282501493,
+        0.9769457530523097,
+        0.9769403297489747,
+        0.9768684496861061,
+        0.9768270699843805,
+        0.9767367957620536,
+        0.9766118229799521,
+        0.976610607412685,
+        0.9764713926505135,
+        0.976215312751452,
+        0.9761960555774947,
+        0.9760493185039121,
+        0.975895118218474,
+        0.9758926323013783,
+        0.9758121414183024,
+        0.9757667483574,
+        0.9757385266480006,
+        0.9756492373452781,
+        0.9756469570939569,
+        0.975571159112319,
+        0.9754151131831369,
+        0.9753975703891692,
+        0.9753503143948445,
+        0.9752094897618845,
+        0.9751636237695096,
+        0.975140242658258,
+        0.9750395954196189,
+        0.9750155254297229,
+        0.9749549652874895,
+        0.9748515335147919,
+        0.9748493403249898,
+        0.9747436530022439,
+        0.9747043911884079,
+        0.9746461097447665,
+        0.9744238775128354,
+        0.9744048059851214,
+        0.9742735853201813,
+        0.974072808778227,
+        0.974071590362651,
+        0.9737395343065016,
+        0.9735581060664504
+      ],
+      "x_label": "Krylov iteration",
+      "y_label": "Relative GMRES residual",
+      "source_evidence": "series",
+      "note": "Reported GMRES relative residual; final original-system norm separately recorded in solver_trials.json."
+    },
+    {
+      "name": "Jacobian-vector central difference consistency",
+      "x": [
+        3e-05,
+        1.5e-05,
+        7.5e-06
+      ],
+      "y": [
+        5.120558631175363e-08,
+        1.2787415242003814e-08,
+        3.2225063787266285e-09
+      ],
+      "x_label": "Finite difference step scale",
+      "y_label": "Relative Jv discrepancy",
+      "source_evidence": "jvp",
+      "note": "Independent central finite difference on the same GL4 residual."
+    },
+    {
+      "name": "Restricted JQ singular values (NOT full Jacobian spectrum)",
+      "x": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "y": [
+        4075.8702305638176,
+        3875.9298766405786,
+        3832.369958921231,
+        3757.8506280791266,
+        3694.6057577108254,
+        3639.812223021202,
+        3567.03696264462,
+        3437.0050816552734,
+        35.13112811935847,
+        8.489551823782053,
+        0.6697974695818427,
+        0.05347078000385066
+      ],
+      "x_label": "Descending singular value index",
+      "y_label": "sigma(J Q)",
+      "source_evidence": "ritz",
+      "note": "Restricted k-dimensional subspace only; cannot establish actual smallest singular value of J."
+    }
+  ],
+  "report_options": {
+    "include_contract_appendix": true,
+    "language": "nl",
+    "title": "A075-v0.2.15 Ruban Newton-Krylov Jacobian conditioning - Falsifier Report"
+  },
+  "raw_source": {
+    "parent_version": "A075-v0.2.14",
+    "parent_sha256": "fddb904a59429dbcaa49ad6e49fe030af6d494a72181116909aaf50d42453c8e",
+    "simulation_scope": "REGULARIZED_FILAMENT_NOT_3D_EULER",
+    "framework_runtime_status": "NOT_EXECUTED",
+    "scientific_status": "EQUILIBRIUM_UNRESOLVED_SPECTRUM_BLOCKED"
+  }
+}

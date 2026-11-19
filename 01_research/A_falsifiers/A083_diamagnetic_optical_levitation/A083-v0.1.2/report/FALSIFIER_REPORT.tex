@@ -1,0 +1,162 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm,booktabs,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\rhoF}{\rho_{\!f}}
+\newcommand{\rhoE}{\rho_{\!E}}
+\newcommand{\rhoM}{\rho_{\!m}}
+\newcommand{\vswirl}{\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}}
+\title{A083-v0.1.2: Diamagnetic Optical Levitation\\\large Preregistered Magnetostatic Reference Falsifier}
+\author{SST-Workbench | Independent Research Protocol}
+\date{November 8, 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Status:} Development / synthetic numerical-control study. No SST physical inference, no real graphite experiment and no target-GPU hardware run have been completed in this deliverable. The code and data must not be described as a validation of Swirl-String Theory (SST).
+
+% SST-REPORT-SECTION:IDENTIFICATION
+\section{Identification and scope}
+\begin{tabular}{ll}
+Catalog candidate & A083 (pending local catalog-index collision check)\\
+Family & \texttt{diamagnetic\_optical\_levitation}\\
+Instance & \texttt{A083-v0.1.2}\\
+Framework runtime & v1.1.2 CANONICAL\_FROZEN (technical integration scope)\\
+Model & Static 2x2 alternating-pole finite cuboid magnetic array\\
+Evidence class & \texttt{synthetic\_control}, not independent experiment\\
+External measurement & None / not supplied\\
+SST closure & Not specified; not evaluable\\
+\end{tabular}
+The exact embedded Framework source is pinned by an instance-local SHA-256 manifest. This protocol is immutable after its formal FREEZE stage. Derived diagnostics and post-run interpretation must not modify the frozen scientific text.
+
+% SST-REPORT-SECTION:QUESTION
+\section{Research question and objective}
+Can a fully specified 2x2 alternating-pole magnet array and anisotropic graphite plate yield a reproducible magnetostatic levitation equilibrium from first principles of standard macroscopic magnetostatics, while passing independent quadrature refinement, pole reversal and lateral restoring-force tests? The work produces a trustworthy Maxwell/material baseline for a \emph{future} adversarial SST closure test. It does not establish that pure incompressible Euler equations contain Maxwell electromagnetism.
+
+% SST-REPORT-SECTION:HYPOTHESES
+\section{Competing hypotheses and epistemic separation}
+\textbf{H0 (orthodox control):} For linear weak diamagnetism, induced magnetization and the static external field define a conservative potential; with gravity, it predicts equilibrium. A successful numerical-control PASS is not an empirical test of H0.\\
+\textbf{H1 (SST, currently untested):} An independently derived SST functional of its fields and material microstructure reproduces the same \emph{held-out} observables without importing measured susceptibility or a Maxwell-derived stress/energy expression.\\
+\textbf{Decision:} A083-v0.1.2 may qualify only numerical H0 checks. H1 remains \texttt{NOT\_EVALUABLE}; no fitted mapping, parameter reinterpretation or source relabeling may turn a Maxwell simulation into independent SST evidence.
+
+% SST-REPORT-SECTION:ASSUMPTIONS
+\section{Physical assumptions, geometry and applicability}
+The array has four identical square magnet prisms (edge $a$, thickness $h_m$) separated by gap $g_m$. Their uniform remanences point along $\pm \hat{\mathbf z}$, with alternating top pole signs. Each magnet's top face is at $z=0$, bottom face at $z=-h_m$. Outside magnets, bound surface magnetic-charge quadrature reproduces the magnetostatic field of a uniformly magnetized cuboid. There is no imposed temporal alternating current.\\
+The graphite is a thin rigid, horizontal plate with density $\rho_g$ and tensor $\boldsymbol{\chi}=\operatorname{diag}(\chi_{\parallel},\chi_{\parallel},\chi_\perp)$. The adopted values in \texttt{configs/baseline.json} are illustrative, not experimental measurements. No induced-field self-consistency, anisotropic torque-induced rotation, temperature evolution, hysteresis, laboratory vibrations, air flow, drag, or external closed-loop laser control is included. Weak susceptibility ensures a first-order treatment is adequate for the synthetic control. The plate thickness is represented by midpoint quadrature along $z$; its finite-thickness error is not certified in this version.
+
+% SST-REPORT-SECTION:SYMBOLS
+\section{Symbols, units and dimensional audit}
+\begin{center}\begin{tabular}{lll}\toprule Symbol & Definition & SI units\\\midrule
+$\mathbf B$ & magnetic induction & T\\
+$B_r$ & cuboid remanence & T\\
+$\boldsymbol\chi$ & linear magnetic response tensor & 1\\
+$\mu_0$ & vacuum permeability & H/m\\
+$U_{\rm mag}$ & finite plate magnetic potential & J\\
+$F_z$ & vertical magnetic lift & N\\
+$k_x,k_y$ & lateral potential curvatures & N/m\\
+$z_0$ & vertical levitation equilibrium & m\\\bottomrule\end{tabular}\end{center}
+Since $[B^2/\mu_0]={\rm J\,m^{-3}}$, volume integration yields joules, $\partial_z U$ yields newtons, and the second spatial derivative gives N/m. The source-field surface kernel $dA (\mathbf r-\mathbf r')/|\mathbf r-\mathbf r'|^3$ is dimensionless. Every reported field, height and force retains SI units in the underlying machine-readable artifacts.
+
+% SST-REPORT-SECTION:EQUATIONS
+\section{Continuous model and registered equations}
+Using signed top/bottom face weights $s_f=\pm1$ and an external observation point $\mathbf r$,
+\begin{equation}\label{eq:B}
+\mathbf B(\mathbf r)=\frac{B_r}{4\pi}\sum_{f}s_f\int_{A_f}\frac{\mathbf r-\mathbf r'}{|\mathbf r-\mathbf r'|^3}\,dA'.
+\end{equation}
+The finite-body magnetic potential and gravity potential are
+\begin{equation}\label{eq:energy}
+U_{\rm mag}(\mathbf R)=-\frac1{2\mu_0}\int_{V_g}B_i(\mathbf R+\mathbf s)\chi_{ij}B_j(\mathbf R+\mathbf s)\,dV,
+\qquad U_g=\rho_g V_g g z.
+\end{equation}
+\begin{equation}\label{eq:force}
+F_z=-\frac{dU_{\rm mag}}{dz},\quad F_g=\rho_gV_gg,\quad F_z(z_0)-F_g=0,
+\qquad k_{x,y}=\left.\frac{\partial^2 U_{\rm mag}}{\partial (x,y)^2}\right|_{\mathbf R_0}.
+\end{equation}
+For linear response, $\mathbf B\mapsto-\mathbf B$ leaves $U_{\rm mag}$ invariant. Discrete integrals use Gauss-Legendre surface- and plate-order levels and a symmetric finite difference in $z$. The order-residual statistic is $\epsilon_{a,b}=|z_a-z_b|/z_b$; comparing distinct levels does \emph{not} by itself prove continuum error bounds.
+\IfFileExists{AUTO_SCIENCE_CONTRACT.tex}{\input{AUTO_SCIENCE_CONTRACT.tex}}{\noindent The machine-readable equation register is generated at FREEZE.}
+
+% SST-REPORT-SECTION:ALGORITHM
+\section{Algorithm and equation-to-code mapping}
+\begin{enumerate}[label=S\arabic*.]
+\item Verify the embedded Framework manifest and read the SI-valued, hashed baseline configuration.
+\item Generate $2\times 2$ magnets, two faces each, with tensor-product Gauss-Legendre area nodes.
+\item Sum signed face kernels for arbitrary 3D external field points (Eq.~\ref{eq:B}).
+\item Integrate $-\mathbf B^\mathsf T\chi\mathbf B/(2\mu_0)$ over the rigid plate, and solve $F_z=mg$ (Eqs.~\ref{eq:energy}--\ref{eq:force}).
+\item Check global pole inversion $\mathbf B\mapsto-\mathbf B$, far-field decay, approximate external $\nabla\cdot\mathbf B=0$, and lateral curvatures.
+\item Repeat surface-order and plate-order refinement \emph{independently} with no fitted constants.
+\item Export numerical JSON/CSV and plotted diagnostics; run actual device GPU kernel independently if a compatible GPU is available.
+\end{enumerate}
+The figures in the separate visual-diagnostic PDF are generated only from recorded synthetic numerical arrays and are explicitly labeled. Missing experimental observations and unexecuted GPU work are not substituted with synthetic PASS values.
+
+% SST-REPORT-SECTION:SOURCES
+\section{Sources, independence and evidence classes}
+The only run input is \texttt{configs/baseline.json}: a synthetic model specification, not a laboratory dataset. The exact source file is hashed and the full Framework source release is embedded. The articles by Kobayashi--Abe, Fujimoto--Koshino and Ewall-Wice et al. provide background and potential future experimental comparison, but no numerical targets from them are used in these predictions. A quadrature refinement is not an independent physical sample. No Ruban Trefoil, E010 knot atlas, Euler trajectory generator or SST canonical dimensional constant is used because a graphitic solid above external magnets is not an Euler-knot experiment.
+
+% SST-REPORT-SECTION:GATES
+\section{Gate graph and decision criteria}
+\begin{longtable}{p{0.08\linewidth}p{0.45\linewidth}p{0.37\linewidth}}
+\toprule Gate & Test & Interpretation \\\midrule
+G0 & Frozen protocol/source integrity & Framework cryptographic qualification\\
+G1 & Input geometry, SI units, source identity & Synthetic source admission only\\
+G2 & Maxwell reference and convergence & Numerical baseline diagnostics only\\
+G3 & Held-out experimental null test & Unresolved: no measurements\\
+G4 & Independent empirical confirmation & Disabled / not applicable in v0.1\\
+G5 & Native C++ scientific execution & Disabled; no certified native science binding\\
+G6 & Native Intel/CUDA kernel certification & Disabled; external GPU diagnostic separate\\
+G7 & Multiple independent physical source families & Disabled: no empirical dataset\\
+G8 & Independent SST constitutive force closure & Unresolved; cannot be inferred from H0\\
+G9 & Blind reveal & Deferred until qualified prerequisites\\
+G10 & Framework two-backend numerical admission & Unresolved until native executable scientific kernels run\\\bottomrule
+\end{longtable}
+All numerical-control gate PASS statuses are explicitly scoped. The historical 'full scientific qualification' status is impossible with absent G3/G8/G10 inputs. No reveal is permitted on missing SST closure.
+
+% SST-REPORT-SECTION:NUMERICS
+\section{Convergence, errors and stopping rules}
+Surface quadrature orders are $(12,16,20,24)$ nodes per face direction. Independent graphite-area quadrature orders are $(7,11,15,19)$. The absolute height bracket for the selected illustrative geometry is $(0.35,1.50)$ mm and the robust scalar root solver uses fixed SI tolerances. G2 screens surface relative height changes at $5\times10^{-4}$ and plate relative height changes at $5\times10^{-5}$. Both remain engineering diagnostics; a certified error estimate would require analytic bounds or further extrapolation and thickness refinement. A double-sided $\delta z=1\,\mu$m difference estimates lift from the energy. The array is finite and no asymptotic periodic-plane formula is inserted as a source of truth. For a genuine dynamic extension, a fixed physical final time and separate space/time grids will be prerequisites.
+
+% SST-REPORT-SECTION:BACKENDS
+\section{Independent backend authority}
+The NumPy FP64 solver is an executed \texttt{synthetic\_control} reference in this artifact. An independently written CUDA device tensor-quadrature kernel is packaged and can be run by \texttt{run\_a083\_gpu\_cuda.cmd}; this machine has no active NVIDIA GPU, and CUDA was therefore \texttt{NOT\_RUN}. Intel XPU explicitly refuses execution rather than silently using FP32 as DD32. The Framework G10 requires certified native backend records that this development version intentionally does not fabricate. CPU+CPU or synthetic pseudo-replication cannot stand in for the required GPU-hardware validation.
+
+% SST-REPORT-SECTION:BLINDNESS
+\section{Preregistration, blindness and reveal protection}
+A private opaque identifier key and a separate reveal nonce are generated by the official Framework. The private directory is excluded from all shareable source and blind archives. \texttt{FREEZE} hashes the scientific contracts, source contract, run config, gate plan and this TeX. The public record has no empirical targets because none were supplied; blind H1 test scoring is therefore withheld. A future SST closure requires a new version with an independently derived physical law and new blind/held-out measurements. Code modifications after FREEZE require an entirely new version rather than silently modifying the original.
+
+% SST-REPORT-SECTION:STATISTICS
+\section{Statistical model and multiplicity}
+No experimental stochastic ensemble is present; 2x2 magnet geometry and field quadrature are deterministic. Hence no $p$-value, confidence interval, posterior, effect size or physical uncertainty budget can be reported. Numerical residuals are control diagnostics only. A future experimental study must preregister measurement repeats, randomization, laser control/sham conditions, sensor calibration and uncertainty covariance. Lattice pitch and remanence are not selected post-hoc to match a target levitation height.
+
+% SST-REPORT-SECTION:RESULTS
+\section{Results and immutable generated run record}
+\IfFileExists{AUTO_RESULTS.tex}{\input{AUTO_RESULTS.tex}}{\noindent Automatic Framework-run ledger not included in this frozen source.}
+The independent reference runner publishes \texttt{REFERENCE\_RESULTS.json}, convergence CSVs, field samples and figures. These derived output files retain SHA-256 provenance and are never read back as preregistered target data. The visual-diagnostic PDF is a distinct artifact from the Framework's frozen scientific protocol PDF.
+
+% SST-REPORT-SECTION:INTERPRETATION
+\section{Interpretation, uncertainties and falsifiers}
+A positive root where magnetic force drops with height provides a \emph{vertical} stable equilibrium in the rigid-plate approximation. Positive $k_x$ and $k_y$ only show \emph{translational} lateral restoring curvature; tilt stability, thermal fluctuations and dynamic levitation remain untested. Surface quadrature may require high order near face edges. Real remanence, local susceptibility, optical absorption, thermal convection and air currents are all absent. A future SST closure is falsified by blinded deviations beyond preregistered error bars on independent held-out magnet orientations and laser trajectories, but such a test is not performed here.\\
+\textbf{Physical analogy:} The graphite plate sits on an invisible magnetic spring. If one spring weakens under heat, the plate can tilt, but demonstrating this requires a separate thermo-magnetic model and an actual experiment.
+
+% SST-REPORT-SECTION:REPRODUCIBILITY
+\section{Reproducibility and exact local commands}
+On Windows with Python 3.13+ and the registered Framework pinned:
+\begin{verbatim}
+run_a083_reference.cmd
+run_a083_gpu_cuda.cmd
+run_all.cmd FREEZE
+run_all.cmd FULL
+\end{verbatim}
+\texttt{run\_a083\_reference.cmd} executes the six deterministic tests and the physics baseline; the CUDA script fails closed if no NVIDIA device is present. \texttt{run\_all.cmd FULL} publishes official Framework ledgers/PDF/ZIP but returns a nonzero scientific admission status until G10 genuine second-backend evidence exists. Exact source hash and hardware versions must be recorded; this static benchmark must not import a trefoil atlas as an artificial dependency.
+
+\begin{thebibliography}{99}
+\bibitem{Kobayashi2012} M. Kobayashi and J. Abe (2012), ``Optical Motion Control of Maglev Graphite,'' \emph{J. Am. Chem. Soc.} \textbf{134}, 20593--20596. DOI: \url{https://doi.org/10.1021/ja310365k}.
+\bibitem{Fujimoto2019} M. Fujimoto and M. Koshino (2019), ``Diamagnetic levitation and thermal gradient driven motion of graphite,'' \emph{Phys. Rev. B} \textbf{100}, 045405. DOI: \url{https://doi.org/10.1103/PhysRevB.100.045405}.
+\bibitem{EwallWice2019} M. Ewall-Wice et al. (2019), ``Optomechanical Actuation of Diamagnetically Levitated Pyrolytic Graphite,'' \emph{IEEE Trans. Magn.} \textbf{55}. DOI: \url{https://doi.org/10.1109/TMAG.2019.2892332}.
+\bibitem{Chen2016} T. Chen et al. (2016), ``Spin-Torque and Spin-Hall Nano-Oscillators,'' \emph{Proc. IEEE} \textbf{104}, 1919--1945. DOI: \url{https://doi.org/10.1109/JPROC.2016.2554518}.
+\bibitem{Fu2018} X. Fu et al. (2018), ``Optical manipulation of magnetic vortices visualized in situ by Lorentz electron microscopy,'' \emph{Science Advances} \textbf{4}, eaat3077. DOI: \url{https://doi.org/10.1126/sciadv.aat3077}.
+\bibitem{Jackson1999} J. D. Jackson (1999), \emph{Classical Electrodynamics}, 3rd ed., Wiley, ISBN 9780471309321.
+\bibitem{AbramowitzStegun1964} M. Abramowitz and I. A. Stegun (1964), \emph{Handbook of Mathematical Functions}, NBS Applied Mathematics Series 55, \url{https://doi.org/10.2307/2008632}.
+\end{thebibliography}
+\end{document}

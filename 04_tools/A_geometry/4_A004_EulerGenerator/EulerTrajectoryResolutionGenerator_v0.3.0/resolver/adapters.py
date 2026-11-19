@@ -44,8 +44,11 @@ class Adapter:
             e=self.module
             if a075_geometry=='ruban':
                 from experiment import ruban as rb
-                candidate=self.root/'inputs/ruban_t23'/rb.PRIMARY
-                if not candidate.is_file():raise FileNotFoundError('RUBAN_SOURCE_MISSING '+str(candidate))
+                # A075-v0.2.10+ ships the pinned seed under inputs/a007; older trees used inputs/ruban_t23.
+                candidates=[self.root/'inputs'/'a007'/rb.PRIMARY, self.root/'inputs'/'ruban_t23'/rb.PRIMARY]
+                candidate=next((p for p in candidates if p.is_file()), None)
+                if candidate is None:
+                    raise FileNotFoundError('RUBAN_SOURCE_MISSING tried: '+'; '.join(str(p) for p in candidates))
                 self.seed_sha=hash_file(candidate)
                 initial='ruban_isolated';seed_path=str(candidate)
                 from experiment.ruban import load_primary_seed

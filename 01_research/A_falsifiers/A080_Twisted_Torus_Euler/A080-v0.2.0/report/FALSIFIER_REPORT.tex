@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\newcommand{\vswirl}{\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}}
+\newcommand{\rhoF}{\rho_{\!f}}
+\newcommand{\rhoE}{\rho_{\!E}}
+\newcommand{\rhoM}{\rho_{\!m}}
+\newcommand{\rc}{r_c}
+\title{A080-v0.2.0: Physical Twist and Small-Disturbance Growth\\in a Ruban Trefoil Under 3D Euler Dynamics}
+\author{SST-Workbench --- preregistered research protocol}
+\date{30 October 2026}
+\begin{document}\maketitle
+% SST-REPORT-SECTION:IDENTIFICATION
+\section{Identification, scope, and status}
+Candidate ID A080 (requires local catalog collision verification); embedded user-uploaded v1.1.2 runtime; internal release metadata says RC2 (\textbf{not CANONICAL\_FROZEN}). Current scientific status: \textbf{UNRESOLVED}. A physical finite-core velocity/vorticity initial-value problem is evaluated. Neither an equilibrium solution nor a stable knot is assumed.
+% SST-REPORT-SECTION:QUESTION
+\section{Research question and objective}
+Does at least one nonzero integer imposed twist parameter $n\in\{-3,-2,-1,1,2,3\}$ have a smaller small-disturbance growth rate than $n=0$ for otherwise matched Ruban $T(2,3)$ seed geometry in incompressible, inviscid unforced Euler flow?
+% SST-REPORT-SECTION:HYPOTHESES
+\section{Competing hypotheses and allowed conclusions}
+$H_0:\min_{n\ne0}[\sigma(n)-\sigma(0)]\ge0$ (or all negative effects below minimum resolved effect). $H_1:\exists n\ne0$ such that $\Delta\sigma(n)<-0.02\Gamma/R_0^2$ after conservation, convergence, independent perturbation and backend qualification. A failed qualification is UNRESOLVED rather than evidence supporting either hypothesis.
+% SST-REPORT-SECTION:ASSUMPTIONS
+\section{Assumptions, domain of validity, and known edge cases}
+Periodic box, constant $\rho$, no viscosity or forcing; $\nabla\cdot\mathbf u=0$. Finite Gaussian core is imposed as an initial vorticity distribution, not as an artificial time-evolution regularization. $R_0=\Gamma=\rho=1$ are normalized simulation units, not measurements. The Ruban geometric parameter is $b=77/500$ as in the companion geometry script. The centerline may move in the full 3D field. Nearest-branch ambiguity, toroidal self-overlap and finite box aliases require dedicated qualification.
+% SST-REPORT-SECTION:SYMBOLS
+\section{Symbols, units, and dimensional consistency}
+$[R_0]=[a]=[L]=\mathrm m$, $[\Gamma]=\mathrm{m^2\,s^{-1}}$, $[\mathbf u]=\mathrm{m\,s^{-1}}$, $[\boldsymbol\omega]=\mathrm{s^{-1}}$, $[\sigma]=\mathrm{s^{-1}}$, $[n]=1$. Time normalization $t_*=R_0^2/\Gamma$ ensures $\sigma_{\mathrm{SI}}=\sigma_{\mathrm{model}}\Gamma/R_0^2$.
+% SST-REPORT-SECTION:EQUATIONS
+\section{Exact mathematical model and observables}
+\begin{align}
+\partial_t\mathbf u&=\mathcal P[\mathbf u\times(\nabla\times\mathbf u)],\\
+\nabla\cdot\mathbf u&=0,\\
+\boldsymbol\omega_{\rm raw}(r,s)&=\frac{\Gamma}{\pi a^2}e^{-r^2/a^2}\left(\mathbf T(s)+\frac{2\pi nr}{L}\mathbf e_\theta\right),\\
+\hat{\boldsymbol\omega}_{\perp}&=\mathcal P_{\mathbf k}\hat{\boldsymbol\omega}_{\rm raw},\qquad
+\hat{\mathbf u}=\frac{i\mathbf k\times\hat{\boldsymbol\omega}_{\perp}}{|\mathbf k|^2},\\
+\sigma(n)&=\operatorname{Slope}_{t\in[0.25T,0.8T]}\log\frac{\|\mathbf u_n^\epsilon(t)-\mathbf u_n^0(t)\|_2}{\|\mathbf u_n^\epsilon(0)-\mathbf u_n^0(0)\|_2},\\
+\Delta\sigma(n)&=\sigma(n)-\sigma(0).
+\end{align}
+$\mathcal P$ is Fourier Leray projection with wave-number $2/3$ truncation. The field after projection does not necessarily retain exact prescribed field-line winding; $n$ labels the input pitch parameter only. The perturbation is divergence-free and identical for all $n$. The resulting finite-time growth is not automatically a linear-mode eigenvalue.
+% SST-REPORT-SECTION:ALGORITHM
+\section{Exact algorithm: equation-to-code mapping}
+Arclength sample centerline $\to$ KD-tree nearest centerline sample assignment $\to$ smooth finite-core raw vorticity $\to$ Fourier solenoidal projection $\to$ inversion to velocity $\to$ paired 4th-order Runge--Kutta Euler integration $\to$ distance traces $\to$ fixed-window linear regression $\to$ comparison to $n=0$. Code: \texttt{experiment/euler\_twist.py}. Spatial/time/core convergence and independent native implementation are not yet automated, so no full physics PASS is possible.
+% SST-REPORT-SECTION:SOURCES
+\section{Source, provenance, and independence contract}
+One analytic $T(2,3)$ family, $b=77/500$. E010-v0.4.0 data are optionally available as research geometry, but not automatic production evidence. The same analytic family at multiple grid resolutions is not an independent source. Include source SHA-256 for every executable/configuration; record raw initial data and prior-version provenance before publication.
+% SST-REPORT-SECTION:GATES
+\section{Gate DAG and decision semantics}
+G0 frozen integrity; G1 admitted inputs; G2 Euler divergence/energy/helicity, resolved core; G3 primary $\Delta\sigma$; G4 held-out perturbations; G5 independent C++17 native 64-bit floating point parity; G6 GPU check; G7 independent geometry families; G8 space/time/core limits and topology; G9 reveal. G0--G1 technical PASS do not imply G2--G9 physics PASS. Framework v1.1.2 requires $\ge2$ genuinely executed backend categories.
+% SST-REPORT-SECTION:NUMERICS
+\section{Numerical certification, convergence, and error budget}
+Minimum planned $N\in\{112,128,160\}$, fixed $T=0.5$, $\Delta t$ halving, $a/R_0\in\{0.12,0.10,0.08\}$ with resolution checks. \textbf{These grids are candidate starting levels, not guaranteed adequate.} Refine until $\Delta\sigma$ agrees to 10\% spatial, 5\% temporal; bound relative energy drift $<10^{-3}$, helicity drift $<5\times10^{-3}$ where nonzero. Check physical vorticity winding after projection, plus measured cross-sectional circulation matching to 1\% across all n. For near-zero $\Delta\sigma$ use absolute error floor; never use relative tolerance alone.
+% SST-REPORT-SECTION:BACKENDS
+\section{Backend authority and parity}
+Only Python NumPy 64-bit spectral Euler science kernel exists in this release. C++ and GPU scientific kernels are explicitly \texttt{NOT\_IMPLEMENTED}; native compilation tests or the framework's synthetic Biot--Savart backend do not count. The second independent solver must solve \emph{this same} Euler initial-value problem and meet numerical parity before certification.
+% SST-REPORT-SECTION:BLINDNESS
+\section{Blindness, opaque identifiers, and reveal}
+The public sweep intentionally names the preregistered integer $n$; no hidden experimental target is present. The framework's reveal policy remains enabled and G9 blocked until actual blind evaluation/commitment exists. Do not label an unblinded run as blind confirmation.
+% SST-REPORT-SECTION:STATISTICS
+\section{Statistical/null model and multiplicity}
+Seven integer values; pre-registered $\min_{n\ne0}\Delta\sigma$. Held-out, independent divergence-free perturbation modes and amplitudes $10^{-4},10^{-5},10^{-6}$ required. Do not treat numerical grid levels as independent replicates. Candidate positive claim requires uncertainty intervals that exclude zero for the selected negative difference, with correction for six comparisons and independent confirmation.
+% SST-REPORT-SECTION:RESULTS
+\section{Results and automatic run provenance}
+\IfFileExists{AUTO_RESULTS.tex}{\input{AUTO_RESULTS.tex}}{\emph{No certified science results available at preregistration.}}
+% SST-REPORT-SECTION:INTERPRETATION
+\section{Interpretation, limits, falsifiable predictions, and minimal follow-up experiments}
+A numerical benefit in paired-trajectory growth alone is not proof of shape stability, a steady translating solution, a knot-invariant conserved core, an SST particle, or a preferred $n=3$. Add centerline reconstruction, knot isotopy, translational symmetry reduction, and alternative finite-core profiles. A geometrically twisted ribbon without changed vorticity is the negative control.\IfFileExists{POST_RUN_DISCUSSION.tex}{\input{POST_RUN_DISCUSSION.tex}}{}
+% SST-REPORT-SECTION:REPRODUCIBILITY
+\section{Reproducibility and exact commands}
+In the portable instance built from the attached v1.1.2 ZIP: \texttt{run\_all.cmd BACKEND\_PREFLIGHT}; \texttt{ATLAS\_VERIFY} if E010 admitted; tests; \texttt{FREEZE}; \texttt{BASIC}; \texttt{FULL}; \texttt{CERTIFY}. Framework emits unique output roots and PDF/ZIP reports; a 1-of-3 source run must fail closed for scientific certification.
+\section{References}
+\begin{thebibliography}{99}
+\bibitem{Ruban2018} V.~P. Ruban (2018), ``Long-lived quantum vortex knots,'' \emph{JETP Letters} \textbf{107}. DOI: \url{https://doi.org/10.1134/S0021364018050120}.
+\bibitem{Moffatt1969} H.~K. Moffatt (1969), ``The degree of knottedness of tangled vortex lines,'' \emph{Journal of Fluid Mechanics} \textbf{35}, 117--129. DOI: \url{https://doi.org/10.1017/S0022112069000991}.
+\bibitem{Orszag1971} S.~A. Orszag (1971), ``On the elimination of aliasing in finite-difference schemes by filtering high-wavenumber components,'' \emph{Journal of the Atmospheric Sciences} \textbf{28}, 1074. DOI: \url{https://doi.org/10.1175/1520-0469(1971)028<1074:OTEOAI>2.0.CO;2}.
+\bibitem{Turkington1989} B.~Turkington (1989), ``Vortex Rings with Swirl: Axisymmetric Solutions of the Euler Equations with Nonzero Helicity,'' \emph{SIAM Journal on Mathematical Analysis} \textbf{20}, 57--73. DOI: \url{https://doi.org/10.1137/0520005}.
+\end{thebibliography}
+\end{document}

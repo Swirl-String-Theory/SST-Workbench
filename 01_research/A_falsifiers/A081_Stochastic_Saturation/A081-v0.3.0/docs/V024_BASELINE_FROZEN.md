@@ -1,0 +1,1 @@
+A081-v0.2.4 remains a separate, immutable gatepatch: its G5 temporal screen PASS uses archived v0.2.3 passive-marker data. These archived files are NOT fresh v0.3.0 finite-core Euler evidence. v0.3.0 requires new source-pinned material-field Euler solves in Python and Intel Arc/CUDA.

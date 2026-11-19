@@ -1,0 +1,81 @@
+% AUTO-GENERATED. Do not edit; generated from frozen science_contract.json.
+\subsection*{Machine-readable science contract}
+\begin{description}
+\item[Research question] Can independently calibrated graphite chi(T), optical absorptance and 3D magnetic induction predict precommitted, held-out laser-driven 6DOF graphite trajectories beyond sham and airflow controls, without fitting trajectories? Numerical Maxwell/material H0 only; SST H1 still lacks independent closure.
+\item[Objective] Preregister independent calibration, prediction sealing and blinded hold-out tests. Any H0 fit is separate from future independent SST H1. No empirical records are distributed and G3 stays UNRESOLVED. v0.3.1 adds source-specific literature evidence and diagnostics, never merged as same-specimen calibration without a documented transfer model.
+\item[$H_0$] H0: a independently calibrated Maxwell/material thermo-mechanical model predicts the randomized laser/sham trajectory time series within preregistered 99\% error envelope, accounting for measured instrumental covariance and nuisance controls.
+\item[$H_1$] H1 is NOT\_EVALUABLE until SST derives a separate fluid-structure material and optical coupling without Maxwell/chi(T) substitution.
+\end{description}
+\subsubsection*{Registered equations}
+\paragraph{E1: Static finite-cuboid magnetic induction}
+\begin{equation}
+\mathbf B(\mathbf r)=\frac{B_r}{4\pi}\sum_f s_f\int_{A_f}\frac{\mathbf r-\mathbf r_f}{|\mathbf r-\mathbf r_f|^3}dA_f
+\end{equation}
+\noindent\textit{Dimensional check:} Field scale B\_r is tesla; integral is dimensionless.\\
+\paragraph{E2: Areal heat balance with Neumann boundaries}
+\begin{equation}
+\rho_g c_p h\,\partial_t T=k_\parallel h\,\nabla^2_{xy} T-h_\mathrm{loss}(T-T_0)+q\prime\prime_\mathrm{laser}
+\end{equation}
+\noindent\textit{Dimensional check:} Every term is W/m\textasciicircum{}2.\\
+\paragraph{E3: Finite laser Gaussian source}
+\begin{equation}
+q\prime\prime_\mathrm{laser}=AP(2/\pi w^2)\exp(-2r^2/w^2)
+\end{equation}
+\noindent\textit{Dimensional check:} P/w\textasciicircum{}2 is W/m\textasciicircum{}2; no renormalization to truncated plate.\\
+\paragraph{E4: Temperature-dependent anisotropic chi}
+\begin{equation}
+\chi_{\parallel,\perp}(T)=\chi_{\parallel,\perp,0}+\beta_{\parallel,\perp}(T-T_0)
+\end{equation}
+\noindent\textit{Dimensional check:} chi is dimensionless, beta is K\textasciicircum{}-1.\\
+\paragraph{E5: Photothermal magnetic potential}
+\begin{equation}
+U(q,T)=-\frac{1}{2\mu_0}\int_V B_i(q)\chi_{ij}(T)B_j(q)\,dV
+\end{equation}
+\noindent\textit{Dimensional check:} B\textasciicircum{}2/mu0 is J/m\textasciicircum{}3, integrated gives J.\\
+\paragraph{E6: Magnetic force and torque at fixed material temperature}
+\begin{equation}
+Q_a^{\rm thermal}=-\sum_i(\beta_\parallel\partial_{q_a}C_{i,\parallel}+\beta_\perp\partial_{q_a}C_{i,\perp})\Delta T_i
+\end{equation}
+\noindent\textit{Dimensional check:} Generalized force is N for translations, Nm for angular coordinates.\\
+\paragraph{E7: Linearized 6DOF small-amplitude response}
+\begin{equation}
+M\ddot q+D\dot q+Kq=Q^{\rm thermal}(t)+Q_0
+\end{equation}
+\noindent\textit{Dimensional check:} Translational rows N; rotational rows Nm.\\
+\paragraph{E8: Thermal internal energy conservation}
+\begin{equation}
+E_{\rm th}(t)-E_{\rm th}(0)=E_{\rm abs}(t)-E_{\rm loss}(t)
+\end{equation}
+\noindent\textit{Dimensional check:} J on all sides.\\
+\paragraph{E9: Independent weighted susceptibility calibration}
+\begin{equation}
+\hat{\boldsymbol\theta}=(X^T\Sigma^{-1}X)^{-1}X^T\Sigma^{-1}\boldsymbol\chi,\quad \chi(T)=\chi_0+\beta(T-T_0)
+\end{equation}
+\noindent\textit{Dimensional check:} chi dimensionless, beta K\textasciicircum{}\{-1\}; covariance chi\textasciicircum{}2 and K\textasciicircum{}\{-2\}.\\
+\paragraph{E10: Independent optical power balance}
+\begin{equation}
+A=1-(P_{\rm refl}+P_{\rm trans})/P_{\rm inc}
+\end{equation}
+\noindent\textit{Dimensional check:} A dimensionless; all powers W.\\
+\paragraph{E11: Independent magnetic field map calibration}
+\begin{equation}
+\hat B_r=\frac{\sum_i w_i \mathbf b_i\cdot\mathbf B_i^{\rm obs}}{\sum_i w_i\|\mathbf b_i\|^2},\quad \mathbf b_i=\mathbf B(\mathbf r_i;B_r=1\,\mathrm T)
+\end{equation}
+\noindent\textit{Dimensional check:} B\_r in T, field residual in T.\\
+\paragraph{E12: Sealed held-out predictive comparison with time-correlated covariance}
+\begin{equation}
+Q=(\mathbf y_{\rm obs}-\mathbf y_{\rm pred})^T C^{-1}(\mathbf y_{\rm obs}-\mathbf y_{\rm pred}),\quad Q_{0.99}=\chi^2_{\nu,0.99}
+\end{equation}
+\noindent\textit{Dimensional check:} Q dimensionless because C has squared observable units.\\
+\subsubsection*{Registered code-to-mathematics steps}
+\begin{enumerate}
+\item \textbf{S1} [G1; equations E1]: Freeze input JSON, kernel sources and native binary digests
+\item \textbf{S2} [G2; equations E1, E5]: Calculate magnetic source quadrature and cold six-dimensional energy Hessian
+\item \textbf{S3} [G2; equations E2, E3]: Calculate finite-volume Gaussian laser input and explicit 2D heat diffusion
+\item \textbf{S4} [G2; equations E4, E6]: Evaluate chi(T) and energy derivative coefficients at cold equilibrium
+\item \textbf{S5} [G2; equations E7]: Integrate six-dimensional small-angle dynamics with explicit damping
+\item \textbf{S6} [G2; equations E8]: Test zero-laser, grid/time refinements, and thermal energy conservation
+\item \textbf{S7} [G5; equations E2, E6, E7]: Compare Python/C++ transient vectors including temperature, force, torque and motion
+\item \textbf{S8} [G6; equations E2, E6, E7]: Execute Intel Arc SYCL DD32 thermal/mechanical kernel, no fallback
+\item \textbf{S9} [G10; equations E2, E7]: Evaluate G10 only AFTER actual backend matrix and retain blind evidence
+\end{enumerate}

@@ -1,0 +1,135 @@
+{
+  "schema": "SST-SCIENCE-CONTRACT-2",
+  "research_question": "Can a 1e-15 m Euler knotted structure reproduce pointlike quark scattering at 1e-20 m?",
+  "objective": "Falsify literal geometry; qualify proxy form factors and the missing microscopic interaction-current bridge.",
+  "null_hypothesis": "A 1e-15 m normalized interaction density has nontrivial form factors at q around 1e15 m^-1; a hidden environment may decouple and then is nonidentifiable.",
+  "alternative_hypothesis": "A well-derived interaction current can render effective scattering pointlike despite extended fluid geometry.",
+  "assumptions": [
+    "Incompressible inviscid Euler for nonzero vorticity",
+    "Proxy density is nonnegative, normalized, static; not a derived quark current",
+    "A075 Ruban source must be SHA256 pinned",
+    "q range is wave number not automatically experimental mass compositeness limit"
+  ],
+  "symbols": [
+    {
+      "symbol": "r_c",
+      "meaning": "canonical swirl core radius",
+      "si_unit": "m",
+      "dimensions": "L"
+    },
+    {
+      "symbol": "q",
+      "meaning": "momentum transfer divided by hbar",
+      "si_unit": "m^-1",
+      "dimensions": "L^-1"
+    },
+    {
+      "symbol": "F",
+      "meaning": "normalized dimensionless proxy form factor",
+      "si_unit": "1",
+      "dimensions": "1"
+    }
+  ],
+  "equations": [
+    {
+      "id": "E1",
+      "purpose": "Euler flow",
+      "latex": "\\\\partial_t\\\\mathbf v+(\\\\mathbf v\\\\cdot\\\\nabla)\\\\mathbf v=-\\\\nabla p/\\\\rho_f,\\\\quad\\\\nabla\\\\cdot\\\\mathbf v=0",
+      "inputs": [
+        "v",
+        "p",
+        "rho_f"
+      ],
+      "outputs": [
+        "v"
+      ],
+      "dimensional_check": "both acceleration m/s^2"
+    },
+    {
+      "id": "E2",
+      "purpose": "proxy form factor",
+      "latex": "F(\\\\mathbf q)=\\\\exp(-\\\\sigma^2q^2/2)\\\\sum_jw_j\\\\exp(i\\\\mathbf q\\\\cdot\\\\mathbf x_j)",
+      "inputs": [
+        "q",
+        "sigma",
+        "w_j",
+        "x_j"
+      ],
+      "outputs": [
+        "F"
+      ],
+      "dimensional_check": "phase and sigma*q dimensionless"
+    },
+    {
+      "id": "E3",
+      "purpose": "Fourier quadrature resolve gate",
+      "latex": "q\\\\max_j|\\\\mathbf x_{j+1}-\\\\mathbf x_j|\\\\leq\\\\pi/4",
+      "inputs": [
+        "q",
+        "x_j"
+      ],
+      "outputs": [
+        "resolved"
+      ],
+      "dimensional_check": "dimensionless"
+    }
+  ],
+  "observables": [
+    {
+      "id": "O1",
+      "definition": "F(q) in three directions",
+      "equation_refs": [
+        "E2"
+      ],
+      "unit": "1"
+    }
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "operation": "verify the Framework and source manifests",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G0"
+    },
+    {
+      "id": "S2",
+      "operation": "form factor NumPy reference independent of accelerator kernel",
+      "formula_refs": [
+        "E2",
+        "E3"
+      ],
+      "gate": "G2"
+    },
+    {
+      "id": "S3",
+      "operation": "source-pinned Ruban Euler evolution where available",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G4"
+    }
+  ],
+  "falsification_criteria": [
+    {
+      "id": "F1",
+      "criterion": "r_c greater than horn outer radius invalidates literal finite-core embedding",
+      "conclusion_if_met": "FAIL_LITERAL_GEOMETRY"
+    },
+    {
+      "id": "F2",
+      "criterion": "failure to resolve q wave numbers invalidates direct real-space scattering inference",
+      "conclusion_if_met": "BLOCK_DIRECT_RESOLUTION"
+    }
+  ],
+  "edge_cases": [
+    "Horn torus exactly R=a has a cusp; avoid as smooth finite-core tube",
+    "Full 3D q resolution infeasible at 1e20 m^-1 without multiscale or analytical reduction",
+    "Extended gauge-neutral fluid may be invisible to scattering"
+  ],
+  "predictions": [
+    "A generic positively coupled 1e-15 m proxy structure differs from F=1 at finite q",
+    "Without current coupling the physical quark claim remains UNRESOLVED"
+  ]
+}

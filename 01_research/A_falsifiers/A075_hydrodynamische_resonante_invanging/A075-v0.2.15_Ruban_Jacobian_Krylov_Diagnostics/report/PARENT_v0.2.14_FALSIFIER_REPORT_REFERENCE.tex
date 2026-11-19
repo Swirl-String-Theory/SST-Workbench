@@ -1,0 +1,214 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[dutch]{babel}
+\usepackage{lmodern,microtype,amsmath,amssymb,bm,booktabs,longtable,tabularx}
+\usepackage{graphicx,float,caption,enumitem,fancyhdr,xcolor,seqsplit}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.42em}
+\setlength{\emergencystretch}{3em}
+\definecolor{sstblue}{HTML}{173A58}
+\definecolor{sstred}{HTML}{7E2331}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize A075-v0.2.14 / Ruban $T(2,3)$}
+\fancyhead[R]{\footnotesize SST-Workbench --- 30 oktober 2026}
+\fancyfoot[L]{\footnotesize Ontwikkelstatus --- spectrum geblokkeerd}
+\fancyfoot[R]{\footnotesize\thepage}
+\newcommand{\vswirl}{\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}}
+\newcommand{\rhoF}{\rho_{\!f}}
+\newcommand{\rhoE}{\rho_{\!E}}
+\newcommand{\rhoM}{\rho_{\!m}}
+\newcommand{\rc}{r_c}
+\title{\textbf{A075 --- Ruban $T(2,3)$}\\[4pt]
+\large Gauge-Fixed Gauss--Legendre Newton--Krylov Reoptimization\\[4pt]
+\normalsize Falsifier Report --- Framework v1.1.0 section-aligned, standalone addon}
+\author{SST-Workbench / A007--A075 onderzoekslijn}
+\date{30 oktober 2026}
+\begin{document}
+\maketitle
+\noindent\rule{\linewidth}{.8pt}
+\textbf{WETENSCHAPPELIJKE UITKOMST:} {\color{sstred}\textbf{EQUILIBRIUM\_UNRESOLVED / SPECTRUM\_BLOCKED}}.\\
+Op drie apart geoptimaliseerde kernopgeloste roosters blijft het normale residu bij $6\times10^{-7}$ en is de Newton-stopstatus \texttt{MAX\_NEWTON}. Geen continuüm-evenwicht, fysische stabiliteit of spectrum gecertificeerd.
+
+\textbf{Rapportstatus:} dit TeX-document en de automatische meetbijlagen volgen inhoudelijk de Framework v1.1.0-rapportstructuur. Het is \emph{niet} uitgevoerd via de officiële \texttt{FREEZE/BASIC/FULL/CERTIFY}-keten; geen onafhankelijke twee-van-drie backendcertificatie. De A007-seed en A075-v0.2.9-referentie zijn byte-gecontroleerd; de v0.2.13-bronversie blijft ongewijzigd.
+\noindent\rule{\linewidth}{.4pt}
+
+% SST-REPORT-SECTION:IDENTIFICATION
+\section{Identificatie, scope en status}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{.35\linewidth}X}
+Catalogus en versie & A075-v0.2.14, niet-destructieve addon\\
+Geometrie & A007 $T(2,3)$, $B_0=77/500$; analytische reconstructie\\
+Dynamisch model & Ruban (2018), geregulariseerde Biot--Savart plus lokale inductie\\
+Onderzochte niveaus & $N=1280$, $1536$, $2048$, ieder apart geoptimaliseerd\\
+Vooraf gebruikte stopgrens & $\varepsilon\leq10^{-8}$ en formele Newton-convergentie\\
+Backend & Python/NumPy float64 met Numba rekenkern; niet twee onafhankelijke fysische backends\\
+Spectrum & \textsf{BLOCKED\_UNQUALIFIED\_BASE\_STATE}\\
+\end{tabularx}
+
+% SST-REPORT-SECTION:QUESTION
+\section{Onderzoeksvraag en doel}
+Kan een vrije normaal-grafiekvorm van de Ruban-trefoil, beginnend bij de A007-seed en de v0.2.12-kandidaat, \emph{zelf} op minstens drie ruimtelijk voldoende nauwkeurige roosters naar een relatief evenwicht van de onafhankelijk geverifieerde Gauss--Legendre-operator convergeren? Niet alleen kwadratuurovereenkomst, maar een kleine oplossing van de volledige niet-lineaire evenwichtsvoorwaarde met convergente vorm en beweging moet worden aangetoond. Pas daarna kan een lineair spectrum zinvol geïnterpreteerd worden.
+
+% SST-REPORT-SECTION:HYPOTHESES
+\section{Concurrerende hypothesen en stopregels}
+\textbf{$H_0$:} het numeriek bereikte kleine residu is nog geen convergent relatief-evenwicht (mogelijk door Jacobiaanconditionering, nulmoden, gauge, tijd- of eindige-ruimtediscretisatie).\\
+\textbf{$H_1$:} alle drie aparte Newton-systemen sluiten met $\varepsilon\leq10^{-8}$, nauwkeurige holdout-kwadratuur, voldoende kerndekking en onderlinge overeenstemming in vorm en axiale frame-snelheid.\\
+\textbf{Operationele beslissing:} schending van $H_1$-gates blokkeert de spectrale studie, maar falsifieert het bestaan van een mogelijke andere, exact stationaire knoop niet. Incomplete iteratie is \textsf{UNRESOLVED}, niet fysisch instabiel.
+
+% SST-REPORT-SECTION:ASSUMPTIONS
+\section{Aannames, randvoorwaarden en beperkingen}
+\begin{enumerate}[label=A\arabic*.,leftmargin=*]
+\item Het gesloten $T(2,3)$-filament heeft $R_0=1$, $\Gamma=2\pi$ en $\delta=0.05$ in Rubans modelnormalisatie. Dit zijn geen rechtstreeks SI gekalibreerde laboratoriumparameters.
+\item Dezelfde gladde Fourier-geïnterpoleerde kromme wordt op elk rooster met $N$ uniforme $\theta$-samples weergegeven. De A007-XYZ is met gecontroleerde spline naar die coördinaten vertaald.
+\item Er is geen reconnection of fysieke kernontwikkeling in deze filamentevenwichtstest; de volledige driedimensionale Euler-dynamica is \textsf{NOT\_RUN}.
+\item De normal-grafiek-chart is lokaal, met een maximale verplaatsing van $0.55R_0$. De axiale translatie/rotatie zijn ge-gauge-gefixeerd; andere neutrale richtingen kunnen overblijven.
+\item De v0.2.12-kandidaat is een gemeenschappelijke \emph{startschatting}; elk rooster wordt werkelijk opnieuw geoptimaliseerd. Hierdoor zijn de roosters geen onafhankelijke fysische datasets.
+\end{enumerate}
+
+% SST-REPORT-SECTION:SYMBOLS
+\section{Symbolen, eenheden en dimensiecontrole}
+\begin{longtable}{p{.18\linewidth}p{.48\linewidth}p{.25\linewidth}}
+\toprule Symbool & Betekenis & Dimensionale grootheid\\\midrule\endhead
+$R_0$ & Hoofdradius, modelwaarde $1$ & lengte $[L]$\\
+$B_0$ & Torus-nevenradius gedeeld door hoofdradius & dimensieloos\\
+$\Gamma$ & Circulatie, modelwaarde $2\pi$ & $[L^2/T]$\\
+$\delta$ & Filamentregularisator, modelwaarde $0.05$ & $[L]$\\
+$\widetilde\Lambda_0$ & Lokale inductieco\"effici\"ent (renormalisatie) & dimensieloos\\
+$U,\Omega$ & Axiale translatie- en hoeksnelheid & $[L/T]$, $[1/T]$\\
+$\varepsilon_N$ & Genormaliseerde RMS van normaalresidu & dimensieloos\\
+$h_{\max}/\delta$ & Grootste filamentsampleafstand / regularisatie & dimensieloos\\
+\bottomrule
+\end{longtable}
+Met $\Gamma/R_0$ als snelheidsschaal heeft het residu $[L/T]/[L/T]=1$; de lokale inductieterm heeft $[\Gamma\kappa]=[L/T]$.
+
+% SST-REPORT-SECTION:EQUATIONS
+\section{Exact model, operator en beslisobservabelen}
+\paragraph{E1 --- bronkromme.}
+\begin{equation}
+\mathbf X_B(\theta)=R_0\!\begin{pmatrix}(1+B\cos3\theta)\cos2\theta\\(1+B\cos3\theta)\sin2\theta\\B\sin3\theta\end{pmatrix},\quad B=77/500.
+\end{equation}
+\paragraph{E2 --- Ruban-velocityoperator.}
+\begin{equation}
+\mathcal V_{\delta}[\mathbf X](\theta)=\frac{\Gamma}{4\pi}\oint \frac{\mathrm d\mathbf X(\phi)\times(\mathbf X(\theta)-\mathbf X(\phi))}{(|\mathbf X(\theta)-\mathbf X(\phi)|^2+\delta^2)^{3/2}}
++\frac{\Gamma\widetilde\Lambda_0}{4\pi}\frac{\mathbf X'\times\mathbf X''}{|\mathbf X'|^3},\quad
+\widetilde\Lambda_0=\Lambda-\ln(R_0/\delta).
+\end{equation}
+\paragraph{E3 --- relatieve evenwichtsvoorwaarde.}
+\begin{equation}
+\mathcal F(\mathbf X,U,\Omega)=P_{\perp}\bigl(\mathcal V_{\delta}[\mathbf X]-U\mathbf e_z-\Omega\mathbf e_z\times\mathbf X\bigr)=0,
+\quad P_{\perp}=I-\mathbf t\mathbf t^\mathsf T.
+\end{equation}
+De te zoeken onbekenden zijn $2N$ vrije normale verplaatsingen plus $U,\Omega$. Twee fasevoorwaarden verwijderen axiale translatie- en rotatie-gauges. De extra op nul gelegde tangenti\"ele snelheid dient alleen de herparametrisatie.
+\paragraph{E4 --- Newton--Krylov-stap.}
+\begin{equation}
+D\mathcal F(\mathbf y_k)\,\Delta\mathbf y_k\simeq-\mathcal F(\mathbf y_k),\quad
+\mathbf y_{k+1}=\mathbf y_k+\alpha_k\Delta\mathbf y_k, \qquad 0<\alpha_k\leq1.
+\end{equation}
+Het Jacobiaan-vectorproduct is analytisch afgeleid van E2 en van de bewegingsprojectie en gecontroleerd tegenover centrale eindige verschillen. Een roterende Fourier-preconditioner verandert uitsluitend de zoekco\"ordinaten.
+\paragraph{E5 --- residu en holdout-operator.}
+\begin{align}
+\varepsilon_N^{(q)}&=\frac{R_0}{|\Gamma|}\left[\frac1L\oint\|\mathcal F_N^{(q)}\|^2\,ds\right]^{1/2},\\
+d_N^{(4,6)}&=\frac{R_0}{|\Gamma|}\left[\frac1L\oint\|P_{\perp}(\mathcal V_N^{\mathrm{GL4}}-\mathcal V_N^{\mathrm{GL6}})\|^2\,ds\right]^{1/2}.
+\end{align}
+GL4 wordt tijdens het oplossen gebruikt. GL6 is een afzonderlijk uitgevoerde integratie met directe trigonometische evaluatie buiten de collocatienodes. De kernvoorwaarde is $h_{\max}/\delta\leq0.25$.
+\IfFileExists{AUTO_SCIENCE_CONTRACT.tex}{\input{AUTO_SCIENCE_CONTRACT.tex}}{}
+
+% SST-REPORT-SECTION:ALGORITHM
+\section{Exact algoritme en equation-to-code mapping}
+\begin{enumerate}[label=S\arabic*.,leftmargin=*]
+\item Verifieer A007- en A075-v0.2.9-bronhashes (E1,E2) via \texttt{runner.verify}.
+\item Leid elke $N$-startvorm afzonderlijk af van de gehashte v0.2.12 $N=1024$-kandidaat. Initialiseer $2N+2$ onbekenden in \texttt{free\_gauge\_nk.GaugeSlice} (E3).
+\item Gebruik \texttt{gauss\_fast.field\_gauss\_fast} met GL4 binnen iedere functie-evaluatie (E2).
+\item Gebruik \texttt{gauss\_jvp.evaluate\_and\_jvp} en rotatie-preconditioned GMRES in \texttt{gauss\_newton.solve\_gl} (E3,E4).
+\item Meet de residu- en gauge-geschiedenis van elk afzonderlijk opgelost probleem (E5).
+\item Neem de eindvorm en controleer GL6 via de \emph{andere} routine \texttt{independent\_quadrature.field\_gauss} (E2,E5).
+\item Vergelijk $h_{\max}/\delta$, $U$, $\Omega$ en vorminterpolatie tussen alle niveaus; registreer alle gates.
+\item Doe \emph{geen} eigenwaardeberekening wanneer het basisevenwicht niet gekwalificeerd is.
+\end{enumerate}
+
+% SST-REPORT-SECTION:SOURCES
+\section{Bronnen, herkomst en onafhankelijkheid}
+De A007-bronseed SHA-256 is
+\texttt{\seqsplit{127de915c8eaae59325b8bd2697a0ab50c71eb1c5cf0a91fc55ed44de70fcc89}}.
+De ongewijzigde A075-v0.2.9-filamentreferentie SHA-256 is
+\texttt{\seqsplit{27cad14f87262d496b1f3b3cb0d13b63fff0163e8face210d3463f053f860411}}.
+De v0.2.12-kandidaat is de startschatting, niet een onafhankelijk fysisch meetpunt. GL4 en GL6 delen dezelfde gladde kromme en het lokale-inductiemodel: hun onafhankelijkheid betreft de \emph{kwadratuurimplementatie} en niet de onderliggende natuurwet.
+
+% SST-REPORT-SECTION:GATES
+\section{Gates, stopcriteria en afhankelijkheden}
+\begin{longtable}{p{.09\linewidth}p{.61\linewidth}p{.19\linewidth}}
+\toprule Gate & Vooraf vastgelegde toets & Status\\\midrule\endhead
+G0 & Bronintegriteit en juiste Ruban-parameters & PASS\\
+G1 & Drie roosters met $h_{\max}/\delta\leq0.25$ & PASS\\
+G2 & $d_N^{(4,6)}\le10^{-7}$ op alle roosters & PASS\\
+G3 & $\varepsilon_N^{(4)},\varepsilon_N^{(6)}\le10^{-8}$ op alle roosters & FAIL\\
+G4 & Formele Newton-eindstatus \texttt{FINITE\_N\_GAUSS\_ROOT} op elk rooster & FAIL\\
+G5 & Axiale snelheden tussen roosters binnen $5\cdot10^{-5}$ & PASS\\
+G6 & Vormverschil tussen de ruimtelijke grids kleiner dan $10^{-3}$ & PASS\\
+G7 & Analytische continu\"umexistentiestelling & NOT PROVEN\\
+G8 & Basisevenwicht gekwalificeerd v\'o\'or lineaire eigenwaarden & BLOCKED\\
+\bottomrule
+\end{longtable}
+Een diagnostische PASS voor G1 of G2 promoot G3 en G4 niet. De geblokkeerde eigenwaardefase kan geen wetenschappelijke stabiliteitsuitspraak opleveren.
+
+% SST-REPORT-SECTION:NUMERICS
+\section{Ruimtelijke convergentie, solverstatus en foutbudget}
+Alle drie roosters controleren dezelfde $\delta=0.05$ en hetzelfde $\Lambda$. De ratios $0.2301$, $0.1917$, $0.1438$ zijn kleiner dan $0.25$, zodat de geometrische bemonstering als voldoende \emph{engineering-screen} geldt. Een volledige asymptotische convergentieorde is \emph{niet} afgeleid: de $N$-verhouding is geen opeenvolgende verdubbeling en de resterende solverfout domineert de ruimtelijke verschillen.
+
+De experimenten gebruiken maximaal twee Newton-stappen per rooster met limieten op de Krylov-dimensie; stopstatus \texttt{MAX\_NEWTON} is daarom niet gelijk aan \texttt{LINESEARCH\_STALLED} of een strikt onoplosbare vergelijking. Er is ook geen bewijs dat verdere iteraties \emph{wel} of \emph{niet} naar nulresidu zouden leiden.
+
+\begin{longtable}{p{.32\linewidth}p{.33\linewidth}p{.26\linewidth}}
+\toprule Foutbron & Diagnostiek & Gevolg\\\midrule\endhead
+Veldkwadratuur & GL4 versus GL6 $\sim10^{-14}$ & Onder controle\\
+Kernbemonstering & $h_{\max}/\delta<0.25$ op alle drie & Screen PASS\\
+Niet-lineair residu & $\varepsilon\sim6\cdot10^{-7}$ & OPEN\\
+Newton-stop & Maximum van twee stappen bereikt & OPEN\\
+Geometrische topologie & Geen onafhankelijk dynamisch invariant & NOT RUN\\
+Tijdstap/3D Euler & Geen dynamische trajectberekening & NOT RUN\\
+\bottomrule
+\end{longtable}
+
+% SST-REPORT-SECTION:BACKENDS
+\section{Backendautoriteit en pariteit}
+De uitvoering gebruikt Python/NumPy float64, SciPy GMRES en optionele Numba just-in-time CPU-kernen. NumPy en Numba zijn geen twee onafhankelijke fysische uitvoeringsbackends in de betekenis van Framework v1.1.0. Er is geen geclaimde native C++-pariteit, Intel XPU-berekening of volledige 2-uit-3 Framework-certificatie.
+
+% SST-REPORT-SECTION:BLINDNESS
+\section{Blindheidsprotocol en onthulling}
+De bronvorm en $B_0$ zijn vooraf bekend en het huidige onderzoek betreft deterministische reproduceerbaarheid, niet een blinde verzameling kandidaatidentiteiten. Het Framework-blind/reveal-protocol is \textbf{niet uitgevoerd}. \textsf{NOT\_APPLICABLE} impliceert geen gate-PASS.
+
+% SST-REPORT-SECTION:STATISTICS
+\section{Statistische interpretatie en multipliciteit}
+Drie rekenroosters zijn geen drie onafhankelijke fysische herhalingen. Geen Bootstrap, $p$-waarde of kans op stabiliteit is berekend. Bronverstoringen zoals in Rubans originele figuur zijn niet gereproduceerd. De waargenomen verbetering is het resultaat van een numerieke methode en vormt geen bewezen stabiliteitsvenster rond $B=0.154$.
+
+% SST-REPORT-SECTION:RESULTS
+\section{Automatische resultaten en meetplots}
+\IfFileExists{AUTO_RESULTS.tex}{\input{AUTO_RESULTS.tex}}{\textbf{AUTO\_RESULTS.tex ontbreekt; voer tools/build\_report.py uit.}}
+
+% SST-REPORT-SECTION:INTERPRETATION
+\section{Interpretatie, falsificatie en volgende test}
+De onafhankelijke GL-kwadratuur en kerngeresolveerde ruimtelijke grids zijn nu niet de voornaamste blokkade. Het residu is met een roterende Krylov-preconditioner verder verlaagd, maar de formele Newton-stop, het striktere residucriterium en het correcte spectrale basisevenwicht blijven onbeslist. Een volgende versie moet de lineaire nulruimte/adjoint-solvabiliteit en de vaste impuls/hoekimpuls constraints expliciet onderzoeken, zonder daarbij een oplossing kunstmatig af te dwingen. Spectraal resultaat en fysische Euler-stabiliteit worden niet geclaimd.
+\IfFileExists{POST_RUN_DISCUSSION.tex}{\input{POST_RUN_DISCUSSION.tex}}{}
+
+% SST-REPORT-SECTION:REPRODUCIBILITY
+\section{Reproduceerbaarheid}
+\begin{verbatim}
+run_all.cmd SELFTEST
+run_all.cmd VERIFY
+set OPENBLAS_NUM_THREADS=1
+set OMP_NUM_THREADS=1
+run_all.cmd REOPTIMIZE --n-levels 1280,1536,2048 ^
+ --max-newton 2 --restart 20 --cycles 1 ^
+ --allow-expensive --run-id LOCAL_GL_001
+python tools\build_report.py --run-dir ^
+ A075_Hydrodynamische_Resonante_Invanging_v0.2.14-outputs\LOCAL_GL_001
+\end{verbatim}
+Geen automatische achtergrondtaak, geen bestaande run-ID-overschrijving. Elke run produceert een nieuwe map, een resultatenarchief, manifest en checksum.
+
+\section{Referenties}
+\begin{thebibliography}{99}
+\bibitem{Ruban2018} V. P. Ruban (2018), ``Long-lived quantum vortex knots,'' \emph{JETP Letters} \textbf{107}, 307--311. DOI: \url{https://doi.org/10.1134/S0021364018050120}.
+\bibitem{Ruban2018b} V. P. Ruban (2018), ``Quasi-stable configurations of torus vortex knots and links,'' \emph{Journal of Experimental and Theoretical Physics} \textbf{127}, 581--586. DOI: \url{https://doi.org/10.1134/S106377611809008X}.
+\bibitem{SaadSchultz1986} Y. Saad and M. H. Schultz (1986), ``GMRES: A generalized minimal residual algorithm for solving nonsymmetric linear systems,'' \emph{SIAM Journal on Scientific and Statistical Computing} \textbf{7}(3), 856--869. DOI: \url{https://doi.org/10.1137/0907058}.
+\end{thebibliography}
+\end{document}

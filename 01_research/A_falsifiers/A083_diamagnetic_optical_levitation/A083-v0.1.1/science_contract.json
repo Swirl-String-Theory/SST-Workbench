@@ -1,0 +1,233 @@
+{
+  "schema": "SST-SCIENCE-CONTRACT-2",
+  "research_question": "For an independently specified synthetic 2x2 alternating-pole cuboid array and anisotropic pyrolytic graphite plate, do magnetostatic quadrature, finite-plate energy and two refinement axes yield a reproducible stable translational force-balance point? Can any SST alternative predict it independently?",
+  "objective": "A083 v0.1.1 establishes a non-fitted Maxwell/material reference and tests dimensionality, pole inversion, convergence and horizontal restoring curvature. No real measurement, optical dynamics, SST electromagnetic closure or physical SST certification is claimed.",
+  "null_hypothesis": "H0: linear anisotropic diamagnetic energy U_mag=-(1/2mu0) integral B_i chi_ij B_j dV together with gravity determines synthetic equilibrium; the numerical implementation converges. This is a computational control, not a test against experiment.",
+  "alternative_hypothesis": "H1: SST-derived independent energy functional predicts the measured equilibrium and transport without importing the Maxwell energy or measured susceptibilities. For v0.1.1 no such functional or measured data exists; H1 is NOT_EVALUABLE.",
+  "assumptions": [
+    "Four uniformly z-magnetized cuboids; all top faces alternate + - / - + in a static array; air gaps and edge effects explicitly represented by cuboid surface-charge quadrature.",
+    "Thin rigid square graphite plate; magnetic response linear with diagonal tensor chi_parallel,chi_parallel,chi_perpendicular; weak material response; no temperature variation.",
+    "External field points strictly outside cuboids; B computed by Gauss-Legendre surface quadrature; plate-integrated B^T chi B via Gauss-Legendre quadrature in x and y and midpoint in thickness.",
+    "Gravity constant, only translation considered. Pitch/roll stiffness and full 6-DoF stability are not established.",
+    "All physical material/geometry values are explicitly synthetic demonstration inputs; no fit or experimental measurement is included."
+  ],
+  "symbols": [
+    {
+      "symbol": "B",
+      "meaning": "External induction",
+      "si_unit": "T",
+      "dimensions": "kg s^-2 A^-1"
+    },
+    {
+      "symbol": "chi",
+      "meaning": "Dimensionless material susceptibility tensor",
+      "si_unit": "1",
+      "dimensions": "1"
+    },
+    {
+      "symbol": "mu_0",
+      "meaning": "Vacuum magnetic permeability",
+      "si_unit": "H/m",
+      "dimensions": "kg m s^-2 A^-2"
+    },
+    {
+      "symbol": "V",
+      "meaning": "Graphite volume",
+      "si_unit": "m^3",
+      "dimensions": "m^3"
+    },
+    {
+      "symbol": "U",
+      "meaning": "Potential energy",
+      "si_unit": "J",
+      "dimensions": "kg m^2 s^-2"
+    },
+    {
+      "symbol": "z",
+      "meaning": "Plate center height over top magnet face",
+      "si_unit": "m",
+      "dimensions": "m"
+    }
+  ],
+  "equations": [
+    {
+      "id": "E1",
+      "purpose": "External magnetic induction from cuboid faces",
+      "latex": "B(r)=\\frac{B_r}{4\\pi}\\sum_{f} s_f\\int_{A_f}\\frac{r-r_f}{|r-r_f|^3}dA_f",
+      "inputs": [
+        "remanence_T",
+        "magnet faces",
+        "positions"
+      ],
+      "outputs": [
+        "B_T"
+      ],
+      "dimensional_check": "Surface integral m^-1, integrand (r-rprime)/|r-rprime|^3 has m^-2 and area m^2 so dimensionless; B_r carries tesla."
+    },
+    {
+      "id": "E2",
+      "purpose": "Anisotropic magnetic potential of finite plate",
+      "latex": "U_{mag}=-\\frac1{2\\mu_0}\\int_V B_i\\chi_{ij}B_j\\,dV",
+      "inputs": [
+        "B_T",
+        "chi tensor",
+        "plate volume"
+      ],
+      "outputs": [
+        "U_mag_J"
+      ],
+      "dimensional_check": "B^2/mu0 has J/m^3; integral dV gives J."
+    },
+    {
+      "id": "E3",
+      "purpose": "Lift and weight force balance",
+      "latex": "F_z(z)=-\\frac{dU_{mag}}{dz},\\quad F_g=\\rho_g Vg,\\quad F_z(z_0)=F_g",
+      "inputs": [
+        "U_mag_J",
+        "density_kg_m3",
+        "g_m_s2"
+      ],
+      "outputs": [
+        "z_eq_m",
+        "lift_force_N"
+      ],
+      "dimensional_check": "dU/dz = J/m = N and rho V g = kg*m/s^2 = N."
+    },
+    {
+      "id": "E4",
+      "purpose": "Lateral curvature and pole inversion invariance",
+      "latex": "k_x=\\partial_x^2U_{mag},\\ k_y=\\partial_y^2U_{mag},\\quad U_{mag}[-B]=U_{mag}[B]",
+      "inputs": [
+        "finite volume potential at displaced positions"
+      ],
+      "outputs": [
+        "k_x_N_m",
+        "k_y_N_m",
+        "pole_inversion_error"
+      ],
+      "dimensional_check": "d^2U/dx^2 has J/m^2=N/m; reversal compares energies in J."
+    },
+    {
+      "id": "E5",
+      "purpose": "Quadrature error estimates",
+      "latex": "\\epsilon_q=\\frac{|z_{q_2}-z_{q_1}|}{z_{q_2}},\\quad \\epsilon_p=\\frac{|z_{p_2}-z_{p_1}|}{z_{p_2}}",
+      "inputs": [
+        "equilibria at two surface and two plate orders"
+      ],
+      "outputs": [
+        "relative quadrature errors"
+      ],
+      "dimensional_check": "Ratios of lengths yield dimensionless errors."
+    }
+  ],
+  "observables": [
+    {
+      "id": "O1",
+      "definition": "z_eq from root of F_lift(z) - rho V g, SI meters",
+      "equation_refs": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "unit": "m"
+    },
+    {
+      "id": "O2",
+      "definition": "k_x,k_y finite difference curvature at equilibrium",
+      "equation_refs": [
+        "E2",
+        "E4"
+      ],
+      "unit": "N/m"
+    },
+    {
+      "id": "O3",
+      "definition": "order-refinement and pole reversal residual",
+      "equation_refs": [
+        "E4",
+        "E5"
+      ],
+      "unit": "1"
+    }
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "operation": "Verify released 163-source v1.1.2 canonical frozen runtime manifest and preregister baseline geometry; no fit parameters.",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G1"
+    },
+    {
+      "id": "S2",
+      "operation": "Construct independent top/bottom surface charge patches for each cuboid with Gauss-Legendre tensor quadrature and compute B.",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G2"
+    },
+    {
+      "id": "S3",
+      "operation": "Integrate B^T chi B over graphite square and solve F_z=mg for reference height.",
+      "formula_refs": [
+        "E2",
+        "E3"
+      ],
+      "gate": "G2"
+    },
+    {
+      "id": "S4",
+      "operation": "Check pole inversion and finite lateral energy curvature of the rigid plate.",
+      "formula_refs": [
+        "E4"
+      ],
+      "gate": "G2"
+    },
+    {
+      "id": "S5",
+      "operation": "Repeat independently for surface orders 12,16,20,24 and plate orders 7,11,15,19.",
+      "formula_refs": [
+        "E5"
+      ],
+      "gate": "G2"
+    },
+    {
+      "id": "S6",
+      "operation": "When target GPU exists, execute true CUDA FP64 independent torch GPU field kernel; do not mark unrun GPU PASS.",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G10"
+    }
+  ],
+  "falsification_criteria": [
+    {
+      "id": "F1",
+      "criterion": "If physical formulas are dimensionally inconsistent or B does not reverse under simultaneous pole inversion to preregistered tolerance, the numerical Maxwell control FAILS.",
+      "conclusion_if_met": "FAIL_NUMERIC_CONTROL"
+    },
+    {
+      "id": "F2",
+      "criterion": "If either independent quadrature refinement fails preregistered relative error bounds, equilibrium height is NOT_CONVERGED.",
+      "conclusion_if_met": "FAIL_NUMERIC_CONTROL"
+    },
+    {
+      "id": "F3",
+      "criterion": "No SST-specific refutation or support is permitted until an independent SST functional is preregistered and experiment held-out data exists.",
+      "conclusion_if_met": "UNRESOLVED_SST"
+    }
+  ],
+  "edge_cases": [
+    "Near-surface field quadrature can be ill conditioned; do not evaluate on magnet surfaces or inside solids.",
+    "Plate thickness midpoint approximation remains a separate non-certified modelling error until thickness convergence is checked.",
+    "Magnet grades, remanence variation, hysteresis and finite temperature-dependent chi are not tested.",
+    "Stable translation is not full rotational or dynamic stability."
+  ],
+  "predictions": [
+    "For given synthetic geometry, vertical force balance yields a finite positive equilibrium height near 0.5 mm subject to numerical convergence.",
+    "Whole-array pole inversion changes B sign but leaves U_mag and height unchanged.",
+    "A finite graphite plate may have positive x,y static stiffness at the symmetric center.",
+    "No claim is made that these predictions uniquely support SST."
+  ]
+}

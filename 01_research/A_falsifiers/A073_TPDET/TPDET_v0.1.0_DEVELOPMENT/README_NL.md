@@ -29,10 +29,10 @@ De labels worden **vóór** de vier berekeningen met een willekeurig geheim gema
 
 Voor de filament-surrogaat wordt berekend
 
-\[
+\$$
 H_a=\frac{\rho_f}{8\pi}\sum_{i,j}\Gamma_i\Gamma_j
 \oint_{C_i}\oint_{C_j}\frac{d\boldsymbol\ell_i\cdot d\boldsymbol\ell_j}{\sqrt{|\mathbf x_i-\mathbf x_j|^2+a^2}}.
-\]
+\$$
 
 Hier geldt expliciet **\(\rho_f=1\) in dimensieloze simulatie-eenheden**. Dit is niet automatisch de ruimtelijke energiedichtheid van een volledig Euler-veld en niet het aangetoonde transport door een fysisch controleoppervlak. De max. verandering van een componentgewijze zelfenergie, gedeeld door `H_a(t=0)`, heet daarom **`self_energy_exchange_proxy`**, niet bewezen energieoverdracht. De term `H_a` in de software is een discreet benaderde Hamiltoniaan en geen gecertificeerd exact behouden numeriek invariant.
 

@@ -2,7 +2,15 @@
 from __future__ import annotations
 import numpy as np, pytest
 import torch
-from resolver.gpu_core import TorchField,device_preflight,estimate_vram_gib,_ds_add
+from resolver.gpu_core import (
+    TorchField,
+    device_preflight,
+    equal_even_ladder,
+    estimate_vram_gib,
+    max_even_n_for_budget,
+    _ds_add,
+)
+from resolver.gpu_studies import plan_runs
 
 class TinySim:
     def __init__(self,n=16,L=8):
@@ -25,6 +33,23 @@ def test_gpu_memory_estimate_monotonic_and_blocks_large_grid():
     assert estimate_vram_gib(96)<estimate_vram_gib(170)<estimate_vram_gib(260)
     with pytest.raises(MemoryError,match='VRAM_PREFLIGHT_FAIL'):
         device_preflight('cpu-test',.5,260,cpu_test=True)
+
+def test_equal_even_ladder_from_96_to_budget():
+    from resolver.gpu_core import effective_vram_budget_gib
+    n_max=max_even_n_for_budget(12.0,32.0)
+    hard=effective_vram_budget_gib(12.0)
+    assert n_max%2==0 and estimate_vram_gib(n_max)<=hard+1e-12
+    assert estimate_vram_gib(n_max+2)>hard or n_max>=512
+    ladder=equal_even_ladder(96,n_max,5)
+    assert ladder[0]==96 and ladder[-1]==n_max and len(ladder)>=2
+    assert all(n%2==0 for n in ladder)
+    assert list(ladder)==sorted(ladder)
+    rows=plan_runs('a077','pilot',['spatial'],4,False,.02,.001,16,1,spatial_ns=ladder)
+    assert [r['n'] for r in rows]==list(ladder)
+
+def test_equal_even_ladder_rejects_inverted_range():
+    with pytest.raises(ValueError,match='below min'):
+        equal_even_ladder(128,96,4)
 
 def test_cpu_fallback_forbidden():
     with pytest.raises(RuntimeError,match='UNSUPPORTED_GPU_PROVIDER'):

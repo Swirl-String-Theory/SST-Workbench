@@ -8,7 +8,12 @@ import argparse, datetime, hashlib, json, math, subprocess, sys, zipfile
 from pathlib import Path
 import numpy as np
 from .adapters import check_source, hash_file
-from .gpu_core import estimate_vram_gib as estimate_gib
+from .gpu_core import (
+    equal_even_ladder,
+    estimate_host_init_gib,
+    estimate_vram_gib as estimate_gib,
+    max_even_n_for_budget,
+)
 
 VERSION='v0.3.0'
 SCHEMA='SST-EULER-XPU-INDEPENDENT-LADDERS-3'
@@ -27,9 +32,13 @@ def case_for(provider:str, case_a077:str='toroidal_plus'):
     return 'ruban' if provider=='a075' else case_a077
 
 def plan_runs(provider:str, profile:str, studies:list[str], target_cells:float, effective:bool,
-              tf:float, dt:float, markers:int, seed:int, case_a077:str='toroidal_plus')->list[dict]:
+              tf:float, dt:float, markers:int, seed:int, case_a077:str='toroidal_plus',
+              spatial_ns:tuple[int,...]|None=None)->list[dict]:
     base=32 if profile=='smoke' else (96 if profile=='pilot' else target_resolution(provider,target_cells,effective))
     n_levels=(16,24,32) if profile=='smoke' else ((48,64,96) if profile=='pilot' else tuple(sorted({even_up(base*f) for f in (1.,1.2,1.4)})))
+    if spatial_ns is not None:
+        n_levels=tuple(spatial_ns)
+        base=n_levels[-1]
     case=case_for(provider,case_a077)
     run=[]
     def add(study,tag,n=base,step_dt=dt,core_factor=1.,box_factor=1.,pert=0.,trial_seed=seed):
@@ -37,7 +46,7 @@ def plan_runs(provider:str, profile:str, studies:list[str], target_cells:float, 
         entry={'provider':provider,'case':case,'study':study,'tag':tag,'n':n,
                't_final':tf,'dt_request':step_dt,'box_length':b,'core_factor':core_factor,
                'perturb':pert,'seed':trial_seed,'markers':markers,'memory_estimate_gib':round(estimate_gib(n),2),
-               'host_initialization_estimate_gib':round(1.5+384*n**3/2**30,2),
+               'host_initialization_estimate_gib':round(estimate_host_init_gib(n),2),
                'geometric_radius_over_dx':round(SMALL_RADIUS[provider]*n/b,5),
                'spectral_effective_radius_cells':round(SMALL_RADIUS[provider]*n/b*2/3,5)}
         run.append(entry)
@@ -174,12 +183,23 @@ def main(argv=None):
     p.add_argument('--precision',choices=['fp32','dd32-tracer'],default='dd32-tracer')
     p.add_argument('--skip-unaffordable',action='store_true',help='skip rather than fake running over-memory jobs')
     p.add_argument('--allow-memory',action='store_true')
+    p.add_argument('--spatial-from',type=int,default=None,help='override spatial ladder: start N (even), grow in equal steps')
+    p.add_argument('--spatial-to',type=int,default=None,help='override spatial ladder end N; default=max affordable for --memory-limit-gib/--ram-limit-gib')
+    p.add_argument('--spatial-levels',type=int,default=5,help='number of inclusive equal-step spatial grids when --spatial-from is set')
     a=p.parse_args(argv)
     if a.allow_memory:p.error('--allow-memory forbidden for GPU; VRAM gate cannot be bypassed')
     if a.device=='cpu-test' and not a.cpu_test:p.error('CPU test mode requires --cpu-test')
     if a.time<=0 or a.dt<=0 or a.markers<1 or a.target_cells<=0 or a.memory_limit_gib<=0:
         p.error('positive time/dt/markers/cells/memory required')
+    if a.spatial_levels is not None and a.spatial_levels<2:p.error('--spatial-levels must be >=2')
+    if a.spatial_to is not None and a.spatial_from is None:p.error('--spatial-to requires --spatial-from')
     studies=['spatial','temporal','core','box','perturb'] if 'all' in a.studies else list(dict.fromkeys(a.studies))
+    spatial_ns=None
+    if a.spatial_from is not None:
+        n_max=a.spatial_to if a.spatial_to is not None else max_even_n_for_budget(a.memory_limit_gib,a.ram_limit_gib)
+        try:spatial_ns=equal_even_ladder(a.spatial_from,n_max,a.spatial_levels)
+        except ValueError as exc:p.error(str(exc))
+        print('Spatial ladder override:',spatial_ns,'max_affordable_N=',n_max,'vram_limit_gib=',a.memory_limit_gib)
     paths={'a075':a.a075_root,'a077':a.a077_root}
     sources={}
     plans={}
@@ -187,12 +207,13 @@ def main(argv=None):
         if not paths[provider]:p.error(f'--{provider}-root required')
         root=Path(paths[provider]).resolve()
         sources[provider]={'root':str(root),'sha256':check_source(provider,root)}
-        plans[provider]=plan_runs(provider,a.profile,studies,a.target_cells,a.effective_resolution,a.time,a.dt,a.markers,a.seed,a.a077_case)
+        plans[provider]=plan_runs(provider,a.profile,studies,a.target_cells,a.effective_resolution,a.time,a.dt,a.markers,a.seed,a.a077_case,spatial_ns=spatial_ns)
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     base=Path(a.output_parent).resolve();out=base/f'EulerTrajectoryResolutionGenerator_{VERSION}-outputs'/(f'STUDIES_{stamp}')
     out.mkdir(parents=True,exist_ok=False)
     plan={'schema':SCHEMA,'version':VERSION,'sources':sources,'profile':a.profile,'time_end':a.time,
           'temporal_step_base':a.dt,'target_cells':a.target_cells,'spectral_effective_target':a.effective_resolution,
+          'spatial_ladder':list(spatial_ns) if spatial_ns else None,
           'studies':studies,'runs':plans,'executed':False,'scientific_claim':'NONE; GPU FP32 field and optional compensated DD32 tracer positions only',
           'device_requested':a.device,'precision_requested':a.precision,
           'limitations':['Memory estimates are indicative; stop on RAM/CFL limit',
@@ -206,6 +227,7 @@ def main(argv=None):
     for provider in a.providers:
         print(provider,'N_target=',target_resolution(provider,a.target_cells,a.effective_resolution),'L=',BASE_BOX[provider],
               'r_minor=',SMALL_RADIUS[provider])
+        if spatial_ns:print(provider,'spatial_ns=',list(spatial_ns))
     if not a.execute:
         print('PLAN_ONLY',out);return 0
     if not a.skip_unaffordable and any((x['memory_estimate_gib']>a.memory_limit_gib or x['host_initialization_estimate_gib']>a.ram_limit_gib) for x in all_runs):
@@ -230,7 +252,8 @@ def main(argv=None):
                 cmd.append('--cpu-test')
             # No bypass for GPU VRAM guard; a memory estimate above the limit is always refused.
             print(f"[RUN] {provider} {r['study']} {r['tag']} N={r['n']}",flush=True)
-            with (subroot/'RUN_STDOUT.log').open('w',encoding='utf-8') as logfile:
+            log_path=subroot/'RUN_STDOUT.log'
+            with log_path.open('w',encoding='utf-8') as logfile:
                 proc=subprocess.run(cmd,stdout=logfile,stderr=subprocess.STDOUT,check=False)
             candidates=list(subroot.glob(f'EulerTrajectoryResolutionGenerator_{VERSION}-outputs/*/RUN_MANIFEST.json'))
             if proc.returncode==0 and len(candidates)==1:run_dirs[r['tag']]=candidates[0].parent
@@ -240,6 +263,14 @@ def main(argv=None):
             (out/'RUN_LEDGER.json').write_text(json.dumps(ledger,indent=2,allow_nan=False)+'\n')
             if entry['execution']=='FAILED':
                 (out/'CAMPAIGN_STATUS.json').write_text(json.dumps({'status':'PARTIAL_FAIL_CLOSED','failure':entry},indent=2)+'\n')
+                try:
+                    tail='\n'.join(log_path.read_text(encoding='utf-8',errors='replace').splitlines()[-20:])
+                except OSError:
+                    tail='(could not read RUN_STDOUT.log)'
+                print(f"[FAIL] {provider} {r['study']} {r['tag']} return_code={proc.returncode}",flush=True)
+                print(f"[FAIL] log={log_path}",flush=True)
+                if tail.strip():
+                    print(tail,flush=True)
                 return proc.returncode or 3
         try:evaluations[provider]=evaluate(records,run_dirs,a.target_cells,a.effective_resolution)
         except Exception as exc:

@@ -1,0 +1,180 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm]{geometry}
+\usepackage{amsmath,amssymb,bm,booktabs,longtable,array,enumitem}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\newcommand{\vswirl}{\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}}
+\newcommand{\rhoF}{\rho_{\!f}}
+\newcommand{\rhoE}{\rho_{\!E}}
+\newcommand{\rhoM}{\rho_{\!m}}
+\newcommand{\rc}{r_c}
+\newcommand{\meth}{\textsf{MODEL}}
+\newcommand{\phys}{\textsf{PHYSICAL}}
+\newcommand{\blocked}{\textsf{UNRESOLVED}}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{A078 / v0.2.0}
+\rhead{Matched-history falsification}
+\cfoot{\thepage/\pageref{LastPage}}
+\title{\textbf{A078 --- Hidden-Mode Memory and Energy Backflow}\\
+\large Matched-history ring controls, finite-core diagnostics and source-adversarial qualification\\
+\normalsize Falsification protocol and automatic blind run report}
+\author{SST-Workbench --- Independent research protocol}
+\date{v0.2.0 --- 6 November 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\fcolorbox{black}{gray!8}{\parbox{.87\linewidth}{\centering\textbf{DEVELOPMENT ONLY / MODEL SCREENING / NOT EULER CERTIFIED}\\
+A positive reduced-model history statistic does not establish a new fluid phenomenon, actual energy backflow, memory of a finite-core Euler environment, extracted work, or a Swirl Clock.}}
+\end{center}
+\tableofcontents
+\newpage
+
+% SST-REPORT-SECTION:IDENTIFICATION
+\section{Identification, scope and release status}
+This is A078-v0.2.0, a new frozen protocol preserving A078-v0.1.0. The instance uses a hash-verified \emph{reconstructed subset} of SST Falsifier Framework v1.1.0, not a certified byte-identical copy of its entire upstream distribution. Source admission is a separate gate. The portable E010-v0.4.0 atlas and the pinned PKLSA Universal Atlas Adapter v0.1.0 remain read-only external dependencies. All numerical simulations in the main conditional-history branch are the explicitly specified, dimensionless reduced ring model. No dynamic outcome is inferred from an E010 seed merely because it can be read.
+
+% SST-REPORT-SECTION:QUESTION
+\section{Falsifiable question}
+Can two ensembles of observable coaxial vortex rings with identical \emph{instantaneous} positions \emph{and} velocities have statistically different future positions when conditioned on measurements of the ring at an earlier time? If so, is the effect a generic consequence of projecting out hidden circulation degrees of freedom, and can it survive a separate, converged, source-independent three-dimensional (3D) Euler test? The first question is evaluated in a manufactured, conservative-looking reduced model. The second is not solved by this package.
+
+% SST-REPORT-SECTION:HYPOTHESES
+\section{Competing hypotheses and falsification logic}
+\textbf{$H_0^{\rm model}$:} the conditional future distributions of the first ring's axial coordinate under two history labels are exchangeable after matching the observed state $X(0)$ and $\dot X(0)$. \textbf{$H_1^{\rm model}$:} two-time information improves future prediction in the controlled, partially observed model according to the pre-registered Jensen--Shannon statistic. The physically stronger $H_0^{\rm Euler}$ concerns fully coupled, finite-core Euler dynamics; no result of this reduced calculation alone can reject it. The analogue of hidden information is a different distribution of \emph{conserved circulation labels} across unobserved rings, not measured micellar bath relaxation. Prior history is reconstructed by integrating the dynamical model backward in absolute simulation time.
+
+% SST-REPORT-SECTION:ASSUMPTIONS
+\section{Assumptions, confounders and applicability}
+There are two visible, circular coaxial rings and seven hidden coaxial circular rings. Their centerline positions are $X=(R_i,z_i)$, their circulations $\Gamma_i$ are constant, and the geometry remains axisymmetric. The only velocity comes from all rings through a regularized discretized Biot--Savart law. No heat bath, viscosity, stochastic forces, driving, boundary stress, reconnection, or work-extraction controller is included. Observation noise is added \emph{after} deterministic evolution. These choices do not implement a freely deformable 3D background filament array. They isolate the observability question at substantially lower numerical cost. The singular-core $a\to0$ limit is not presumed to be convergent.
+
+% SST-REPORT-SECTION:SYMBOLS
+\section{Symbols, SI units and dimensional reduction}
+\begin{center}\begin{tabular}{lll}\toprule
+Symbol & Meaning & SI unit\\\midrule
+$R_i,z_i$ & radius and axial position & m\\
+$\Gamma_i$ & circulation & $\mathrm{m^2\,s^{-1}}$\\
+$\rhoF$ & effective fluid density & $\mathrm{kg\,m^{-3}}$\\
+$a$ & core regularization & m\\
+$\dot R_i,\dot z_i$ & ring observable velocity & $\mathrm{m\,s^{-1}}$\\
+$E_{ij}$ & regularized line-energy surrogate & J\\
+$D_{\rm JS}$ & Jensen--Shannon divergence & nat (dimensionless)\\\bottomrule
+\end{tabular}\end{center}
+The code uses $R_{\rm ref}=\Gamma_{\rm ref}=\rho_{\rm ref}=1$ only as \emph{reference scales}: time $t_{\rm ref}=R_{\rm ref}^2/\Gamma_{\rm ref}$ and energy $E_{\rm ref}=\rho_{\rm ref}\Gamma_{\rm ref}^2R_{\rm ref}$. No numerical SST constants are fit to these model units. An independently measured conversion to physical metres/seconds is required before any numerical comparison to a physical swirl clock.
+
+% SST-REPORT-SECTION:EQUATIONS
+\section{Equation register and mathematical construction}
+\subsection{Physical target: inviscid incompressible Euler (not executed here)}
+\begin{equation}\partial_t\mathbf v+(\mathbf v\cdot\nabla)\mathbf v=-\frac{\nabla p}{\rhoF},\qquad \nabla\cdot\mathbf v=0.\label{eq:euler}\end{equation}
+\subsection{Finite-core axisymmetric ring-screening model}
+\begin{equation}
+\mathbf u(\mathbf x)=\sum_{j=1}^{9}\frac{\Gamma_j}{4\pi}\oint_{K_j}\frac{d\boldsymbol\ell\times(\mathbf x-\mathbf r)}{\bigl(|\mathbf x-\mathbf r|^2+a^2\bigr)^{3/2}},\qquad
+\dot R_i=u_R(R_i,0,z_i),\quad\dot z_i=u_z(R_i,0,z_i).\label{eq:biot}
+\end{equation}
+The induced velocity has the required SI dimensions $[\Gamma]\,[d\ell\,r]/[r^3]=(\mathrm{m^2/s})(\mathrm{m^{-1}})=\mathrm{m/s}$. Circular rings are sampled as straight segments with midpoint evaluation. A fourth-order Runge--Kutta method advances the reduced dynamical state. The C++17 implementation computes the same law independently, while a GPU branch uses device-resident PyTorch tensor operations.
+\subsection{Exact observable matching without matching the hidden state}
+Define $X=(R_1,z_1,R_2,z_2)$ and $Y=(\Gamma_3,\ldots,\Gamma_9)$. At fixed geometry and visible circulations, the instantaneous velocity depends linearly on $Y$. Let
+\begin{equation}
+A_{\alpha j}=\frac{\partial \dot X_{\alpha}}{\partial\Gamma_{j+2}},\quad
+A\in\mathbb R^{4\times7},\qquad
+A\delta\bm\Gamma_B=\mathbf0.\label{eq:null}
+\end{equation}
+A singular-value decomposition verifies $\mathrm{rank}(A)=4$, leaving a three-dimensional nullspace. Two backgrounds $\bm\Gamma_B^{\pm}=\bm\Gamma_B^0\pm\delta\bm\Gamma_B$ are then distinct while the two visible ring positions and all four visible ring velocity components coincide to roundoff. Pointwise initial velocity agreement follows from the \emph{imposed circular/axisymmetric ansatz}; it is not proven for free 3D filaments. Matching only the instantaneous state does not assert that its hidden circulation distribution is physically generated by any specific earlier interaction.
+\subsection{Delayed measurement and prediction}
+We integrate backward to $t=-\delta t$, where $\delta t=0.4\,t_{\rm ref}$, to obtain the earlier binary observation
+\begin{equation}
+M_1={\mathbb 1}\!\left[z_1(-\delta t)\ge z_{1,\mathrm{base}}(-\delta t)\right].\label{eq:history}
+\end{equation}
+The comparison threshold is from the unperturbed reference evolution, not a future-conditioned choice. A second observation of the eight-component $X(0),\dot X(0)$ yields the same value across groups. The test quantity is a noisy observation of $z_1(T)$ at the fixed $T=0.4\,t_{\rm ref}$. There are 40 trials for each circulation sign with independent nuisance amplitudes in a second null direction.
+\subsection{Conditional-information statistic and controls}
+With $Q=(P_0+P_1)/2$ and $P_m$ the empirical distribution of final $z_1$ given history label $m$,
+\begin{equation}
+D_{\mathrm{JS}}(P_0,P_1)=\frac12D_{\mathrm{KL}}(P_0\Vert Q)+\frac12D_{\mathrm{KL}}(P_1\Vert Q).\label{eq:js}
+\end{equation}
+The distribution uses 24 fixed bins covering $z_{1,\mathrm{base}}(T)\pm0.001$ and a pseudocount of $0.5$ per bin; final measurement noise has $\sigma=4\times10^{-5}R_{\rm ref}$. A total of 499 label permutations form a no-history null, and 399 stratified bootstrap repetitions give an uncertainty interval. An \emph{identical-hidden-state} negative control also randomizes history labels. Every model parameter, seed and threshold was fixed in the source before the frozen campaign; post-selection is forbidden.
+\subsection{Interaction energy is not automatically extractable work}
+For a symmetric regularized line-energy surrogate,
+\begin{equation}
+E_{ij}=\frac{\rhoF\Gamma_i\Gamma_j}{8\pi}
+\oint_{K_i}\oint_{K_j}\frac{d\bm\ell_i\cdot d\bm\ell_j}{\sqrt{|\mathbf r_i-\mathbf r_j|^2+a^2}},\qquad
+E_\mathrm{tot}=E_\mathrm{visible}+E_\mathrm{hidden}+E_\mathrm{int}.\label{eq:energy}
+\end{equation}
+Both cross-blocks are included exactly once in $E_\mathrm{int}$. The discrete surrogate has units $\rho\Gamma^2L=\mathrm J$. Changes in $E_\mathrm{visible}$ cannot be equated to work drawn from the hidden rings without measuring $E_\mathrm{hidden}$, the interaction term, and total numerical drift. The original paper's $k_{\rm B}TI$ bound assumes an isothermal feedback protocol and is not applied to this deterministic inviscid screening system.
+
+% SST-REPORT-SECTION:ALGORITHM
+\section{Executable algorithm}
+\begin{enumerate}[nosep]
+\item Freeze and verify local runtime source manifest, protocol source and private commitment.
+\item In parallel, verify the independent, explicitly pinned E010-v0.4.0 read-only geometry intake; do not feed its 3\_1 trefoil into circular-ring trajectories.
+\item Construct $A$ and its hidden nullspace with a fixed algebraic projection; require rank 4 and positive background circulations.
+\item Generate 80 deterministic physical-model trajectories. For each: compute $z_1(-\delta t)$ and $z_1(T)$ at the same visible initial state and matched $\dot X(0)$, then apply final measurement noise.
+\item Compute $D_{\rm JS}$, null permutation distribution, bootstrap CI, and identical-hidden negative control.
+\item Independently compare $\Delta t$, segment number and regularization sensitivity, without changing final physical simulation time.
+\item Reproduce the same finite-time endpoint with Python, C++17/pybind11, and when present a real Intel XPU or NVIDIA CUDA kernel. Never count a smoke test as execution.
+\item Preserve machine-readable raw trajectories, source reconciliation, energy budgets, exact gate outcomes, backend hashes and archived output ZIPs.
+\end{enumerate}
+
+% SST-REPORT-SECTION:SOURCES
+\section{E010 and source-provenance contract}
+\textbf{Repair relative to v0.1.0:} the Framework source ledger now points to the actual E010-v0.4.0 \texttt{project.json}, which belongs to the version directory regardless of whether the portable atlas is supplied as a ZIP or extracted directory. The read-only adapter separately identifies the actual atlas payload, verifies its bytes/index and loads one admissible historical \texttt{3\_1} record. The expected index SHA-256 is
+\begin{center}\texttt{70af49e67406e26187607eef5c624a88989e8fd5938d0c6f42ba3b2d23b75341}.\end{center}
+A stale or absent version file, missing adapter, index mismatch, research-only record, or missing geometry is a G1 \blocked{} state. The main ring model uses an analytic circle and cannot be promoted to an E010-derived Euler result. Multiple seeds from one source family are not independent physical replication.
+
+% SST-REPORT-SECTION:GATES
+\section{Adversarial scientific gates}
+\begin{center}\small\begin{tabular}{p{12mm}p{.77\linewidth}}\toprule
+Gate & Qualification meaning\\\midrule
+G0 & Frozen source and framework runtime integrity\\
+G1 & E010 project/atlas-index/adapter reconciliation, intake only\\
+G2 & Reduced numerical matching and energy closure sanity\\
+G3 & Preregistered reduced-model matched-history null test\\
+G4 & Disjoint independent provider confirmation (not synthetic replicas)\\
+G5 & Reduced spatial and temporal convergence, separate axes\\
+G6 & Actual XPU/CUDA finite-time GPU kernel and measured parity\\
+G7 & Source-independent dynamical embedding/geometry confirmation\\
+G8 & Full 3D Euler finite-core physical evidence and conservation\\
+G9 & Reveal after all private commitments and scientific prerequisites\\\bottomrule
+\end{tabular}\end{center}
+G3 depends on G2 but not E010 G1: it tests a standalone, explicitly manufactured analytic system. G8 depends transitively on source, numerical, GPU and independent confirmation, preventing a synthetic/model PASS from becoming a physical PASS. The Framework runs diagnostic evaluators even when prerequisities fail and records the scientific \emph{qualification} separately from the measured status.
+
+% SST-REPORT-SECTION:NUMERICS
+\section{Spatial, temporal and finite-core numerics}
+All comparisons use $T=0.4\,t_{\rm ref}$: time steps $0.04,0.02,0.01$ at 32 segments; spatial quadratures 16,32,64 segments at $\Delta t=0.02$; core sensitivities $a=0.12,0.16,0.20$ at 32 segments. The spatial convergence comparison keeps circulation and geometry \emph{fixed}; it logs any loss of initial-state matching at a different quadrature resolution. The temporal gate requires order above $2.5$ and finest difference below $10^{-6}$. Spatial screening requires difference between 32 and 64 segments below $5\times10^{-5}$ and coarse/fine error ratio above $1.5$. These are predeclared model screening tolerances, not Euler consistency or the $a\to0$ limit.
+
+% SST-REPORT-SECTION:BACKENDS
+\section{Distinct computation paths}
+Python/NumPy binary64 provides an independent Runge--Kutta reference. C++17 uses a separate source \texttt{native/cpp/ring\_integrator.hpp} exposed through a pybind11 module; a portable C++ command-line executable can also test mathematics but does not count as a pybind11-backed Framework execution. An Intel Arc PyTorch XPU kernel or explicitly selected NVIDIA CUDA kernel integrates the same dynamical system on the actual device using binary32; it is separately checked against the Python output at $\epsilon_{\rm relative}<3\times10^{-4}$. No CPU simulation of GPU arithmetic qualifies. The Framework v1.1.0 execution contract requires two genuine scientific implementation categories, but the local research standard additionally calls for a genuine GPU validation before a high-level physics claim. A positive kernel parity test alone does not address either 3D dynamics or physical closure.
+
+% SST-REPORT-SECTION:BLINDNESS
+\section{Blindness, preregistration and reveal discipline}
+All diagnostic labels are computed from actual prior observations; the computational experiment does not pretend that a random bit encodes a genuine unknown physical target. A fresh, nonced private commitment freezes the reveal payload and forbidden term list; private keys are excluded from the blind archive. The v0.2.0 source code deliberately exposes the manufactured nullspace construction, so this is a \emph{transparent controlled numerical test}, not an independent double-blind experimental discovery. A separate REVEAL is withheld whenever eligible blind gates remain unresolved.
+
+% SST-REPORT-SECTION:STATISTICS
+\section{Statistical decision and failure modes}
+Screening PASS requires $\|X_+-X_-\|_\infty\le10^{-13}$, $\|\dot X_+-\dot X_-\|_\infty\le10^{-11}$, at least 20 trajectories per history class, $D_{\rm JS}>0.03$, $D_{\rm JS}$ greater than the 99th percentile of the shuffled-history control and permutation $p\le0.01$. The identical-hidden negative control must have $p>0.01$. Every failure yields a model rejection or unresolved status, not a forced positive SST conclusion. The constructed hidden-circulation differences can produce a model signal even when no bath memory is physically present: the relevant scientific effect is \emph{projection-induced non-Markovianity}, not proof of a new universal medium.
+
+% SST-REPORT-SECTION:RESULTS
+\section{Automatic, provenance-bound results}
+The Framework writes the actual run ID, recorded backend evidence, gate outcomes, source hashes and publication checks here. Values displayed below are automatically inserted only after the frozen source is executed; they are not preregistered as predictions.
+\IfFileExists{AUTO_RESULTS.tex}{\input{AUTO_RESULTS.tex}}{\emph{No scientific run result has yet been attached to this frozen protocol.}}
+\IfFileExists{AUTO_SCIENCE_CONTRACT.tex}{\subsection*{Machine-readable contract register}\input{AUTO_SCIENCE_CONTRACT.tex}}{}
+
+% SST-REPORT-SECTION:INTERPRETATION
+\section{Interpretation and prohibited inferences}
+Even if G3 is marked PASS, the assertion is conditional: this specific reduced system with hidden \emph{circulation labels} has distinguishable history-conditioned trajectories. It is a mathematical/model construction; it does not demonstrate a bath storing recoverable thermodynamic work as in Muruga \emph{et al.}, nor a physical core carrying stable hidden oscillations, knot self-confinement, holography, quantum quantization, or emergent SST time. A source-intake PASS does not convert analytic rings into E010-native dynamics. A total energy-surrogate drift cannot be interpreted as a genuine external energy source. Future experiments should replace the manufactured nullspace with a physical full-field paired-history preparation at identical measured ring geometry and velocity.
+
+% SST-REPORT-SECTION:REPRODUCIBILITY
+\section{Reproducibility, version boundaries and minimum next experiment}
+Use \texttt{run\_all.cmd BACKEND\_PREFLIGHT}, \texttt{ATLAS\_VERIFY}, \texttt{python -m pytest -q tests}, \texttt{FREEZE}, \texttt{BASIC}, \texttt{FULL}, and \texttt{CERTIFY} on the Windows target with the actual E010 v0.4.0 atlas and pinned read-only bridge. Use a real Intel Arc device with a compatible PyTorch XPU distribution, or select CUDA \emph{before freezing}; changing device provider after a frozen run requires a new version. Retain raw conditional data, input hashes, source version manifests, backend binaries, compiler flags, unique blind ZIP/PDF archives and their SHA-256 sidecars. The next physical step is matched-history Euler dynamics from a truly source-qualified circular-ring preparation with independently resolved background deformation and conserved energy including interaction terms; no such physical qualification occurs here.
+
+\begin{thebibliography}{99}
+\bibitem{Muruga2026} L.~Muruga, F.~Ginot, S.~A.~M.~Loos and C.~Bechinger, ``The extraction of work from hidden degrees of freedom,'' \emph{Nature Physics} (2026), \url{https://doi.org/10.1038/s41567-026-03442-w}.
+\bibitem{Saffman1992} P.~G.~Saffman, \emph{Vortex Dynamics}, Cambridge University Press (1992), \url{https://doi.org/10.1017/CBO9780511624063}.
+\bibitem{Mori1965} H.~Mori, ``Transport, Collective Motion, and Brownian Motion,'' \emph{Progress of Theoretical Physics} \textbf{33}, 423--455 (1965), \url{https://doi.org/10.1143/PTP.33.423}.
+\bibitem{Zwanzig1973} R.~Zwanzig, ``Nonlinear generalized Langevin equations,'' \emph{Journal of Statistical Physics} \textbf{9}, 215--220 (1973), \url{https://doi.org/10.1007/BF01008729}.
+\bibitem{Lin1991} J.~Lin, ``Divergence measures based on the Shannon entropy,'' \emph{IEEE Transactions on Information Theory} \textbf{37}, 145--151 (1991), \url{https://doi.org/10.1109/18.61115}.
+\end{thebibliography}
+\end{document}

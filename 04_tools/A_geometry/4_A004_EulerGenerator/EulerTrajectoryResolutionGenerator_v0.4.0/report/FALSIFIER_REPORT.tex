@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{graphicx,amsmath,amssymb,bm,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\definecolor{sstnavy}{HTML}{142B42}
+\definecolor{sstblue}{HTML}{1B657A}
+\newcommand{\vswirl}{\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}}
+\newcommand{\rhoF}{\rho_{\!f}}
+\newcommand{\rhoE}{\rho_{\!E}}
+\newcommand{\rhoM}{\rho_{\!m}}
+\newcommand{\rc}{r_c}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\textcolor{sstnavy}{SST / Euler Trajectory Resolution}}\fancyhead[R]{\textcolor{sstblue}{Framework v1.1.2}}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\hypersetup{pdftitle={Euler Trajectory Resolution - Scientific Diagnostic Report},pdfauthor={SST-Workbench}}
+\begin{document}
+\begin{center}
+{\Huge\bfseries\color{sstnavy} Euler Trajectory Resolution}\par\vspace{6pt}
+{\Large\color{sstblue} Scientific numerical audit and diagnostic report}\par\vspace{12pt}
+\rule{0.83\linewidth}{0.8pt}\par\vspace{7pt}
+{\normalsize A075 / A077 \quad\textbar\quad Canonical Frozen Framework v1.1.2}\par\vspace{5pt}
+{\small Retrospective output evaluation; no new independent backend certification}
+\end{center}
+
+% SST-REPORT-SECTION:IDENTIFICATION
+\section{Identification, scope, and status}
+This scientific document follows the report structure and equation-to-code discipline of the source-pinned SST Falsifier Framework v1.1.2. It is a \textbf{retrospective diagnostic report} of Euler Trajectory Resolution Generator data, not a replay of the Framework's \texttt{FREEZE}, \texttt{FULL} or \texttt{CERTIFY} pipeline. The canonical Framework source is verified externally by its unchanged 163-entry SHA-256 package manifest and supplied freeze attestation. The underlying A075/A077 solver bytes are not modified.
+
+% SST-REPORT-SECTION:QUESTION
+\section{Research question and objective}
+Can passive material trajectory observables of periodic, inviscid, incompressible three-dimensional Euler fields be reproduced across resolution, time step, core-width, domain size and perturbed initial conditions? Do the recorded GPU kernels actually execute on Intel XPU, and what do their discrete diagnostics support? This report deliberately does \emph{not} attempt to establish stable material vortex tubes, discrete electron states or spin-$1/2$.
+
+% SST-REPORT-SECTION:HYPOTHESES
+\section{Competing hypotheses and allowed conclusions}
+$H_0$: recorded trajectories and apparent convergence may depend substantially on discretization, model regularization, domain images, perturbations, or floating-point precision. $H_1$: specified numerical observables approach a reproducible limit on independently refined grids and time steps, with bounded conservation defects and independently validated solvers. The existence of a valid ZIP/JSON record and an XPU execution token is not sufficient to reject $H_0$; where a full asymptotic ladder or independent high-precision comparison is absent the corresponding gate remains \texttt{UNRESOLVED}.
+
+% SST-REPORT-SECTION:ASSUMPTIONS
+\section{Assumptions, domain and known limits}
+The numerical domain is periodic and the model unforced, incompressible and inviscid. A075 uses a source-locked Ruban geometry and Gaussian-core initialization; A077 starts from two regularized coaxial-ring configurations with independently adjustable azimuthal motion. A periodic spectral Galerkin method represents the Euler field; RK4 integrates field and passive tracers. The Fourier/RK4 field arithmetic is \textbf{FP32 with complex64 FFT}; compensated DD32 addition is restricted to tracer positions. Thus the Euler velocity itself does not acquire DD32 precision. No physical SI calibration or independently demonstrated Lagrangian core surface is implied by the dimensionless simulation units.
+
+% SST-REPORT-SECTION:SYMBOLS
+\section{Symbols, units and dimensional consistency}
+\begin{tabular}{@{}llll@{}}\toprule Symbol & Definition & SI dimension & Unit\\\midrule
+$\mathbf u$ & fluid velocity & $LT^{-1}$ & $\mathrm{m\,s^{-1}}$ \\
+$\boldsymbol\omega$ & vorticity & $T^{-1}$ & $\mathrm{s^{-1}}$ \\
+$\mathbf X$ & passive material tracer & $L$ & m \\
+$t,\Delta t$ & absolute solver time / step & $T$ & s \\
+$L,a,\Delta x$ & box, core width, mesh spacing & $L$ & m \\
+$E$ & kinetic energy & $ML^2T^{-2}$ & J \\
+$\mathcal H$ & kinematic helicity integral & $L^4T^{-2}$ & $\mathrm{m^4s^{-2}}$\\\bottomrule\end{tabular}
+\par\smallskip
+All software values in the attached runs are normalized model units: they are not asserted to be measured SI quantities.
+
+% SST-REPORT-SECTION:EQUATIONS
+\section{Exact mathematical model and observables}
+\begin{align}
+\partial_t\mathbf u&=\mathcal P_N(\mathbf u\times\boldsymbol\omega),\\
+\boldsymbol\omega&=\nabla\times\mathbf u,\qquad\nabla\cdot\mathbf u=0,\\
+\frac{d\mathbf X_j}{dt}&=\mathbf u(\mathbf X_j(t),t),\\
+E&=\frac{\rhoF}{2}\int_\Omega |\mathbf u|^2\,dV,\\
+\mathcal H&=\int_\Omega \mathbf u\cdot\boldsymbol\omega\,dV,\\
+\kappa_a&=\frac{a}{\Delta x}=\frac{a N}{L},\qquad \kappa_{a,\mathrm{eff}}\approx\frac23\kappa_a.
+\end{align}
+Here $\mathcal P_N$ is the dealiased solenoidal spectral projection. The dimensions of both sides of the Euler equation are $LT^{-2}$. The left and right sides of the tracer equation are $LT^{-1}$. $E$ has dimension $ML^2T^{-2}$, and $\mathcal H$ has $L^4T^{-2}$ for kinematic helicity. The spectral coverage $\kappa_a$ is dimensionless. The $2/3$ factor approximates the cutoff's effective retained spatial scales; it is not a certification criterion.
+
+% SST-REPORT-SECTION:ALGORITHM
+\section{Equation-to-code sequence}
+\begin{enumerate}
+\item Hash-verify source files and provider identity (\texttt{resolver/adapters.py}).
+\item Generate the initial three-dimensional field on the CPU and transfer its spectral state to Intel XPU (\texttt{resolver/gpu\_run.py}).
+\item Evolve the full periodic spectral Euler field, including FFTs, projection and RK4 stages, on XPU (\texttt{resolver/gpu\_core.py}).
+\item Advect passive Lagrangian tracers through synchronized Euler stages; optionally use compensated DD32 addition for the stored tracer position.
+\item Export \texttt{trajectory.npz}, \texttt{conservation.csv}, run manifest, provider fingerprint, and verified file hashes.
+\item Evaluate recorded grid, step, box, width and perturbation comparisons without accepting zero drift alone as stability evidence.
+\item Render the source-pinned report with a generated \texttt{AUTO\_RESULTS.tex} fragment; never rewrite the registered mathematical scope after observing results.
+\end{enumerate}
+
+% SST-REPORT-SECTION:SOURCES
+\section{Provenance and independence contract}
+All source identities and numerical results originate from A075/A077 registered source hashes and generated output manifests. Repetitions on one GPU are reproducibility checks, not independent physical experiments. Grid refinements share the same model family. Geometrically distinct initial states cannot be promoted to independent physics providers without additional source qualification. A075 and A077 compute different fields and do not establish each other's material-core stability by agreement in generic diagnostic summaries.
+
+% SST-REPORT-SECTION:GATES
+\section{Gate dependencies and scientific ceilings}
+The imported GPU data may support hash-integrity and XPU-execution diagnostics. A full Framework scientific backend gate needs \emph{two actually executed, scientifically equivalent} implementations with matched input hashes, physical final times and numerical parity. A DD32 Biot--Savart kernel on its own cannot corroborate an FP32 Euler FFT solver. The unresolved boundaries are independent full-field precision parity, converged material-tube transport, topology, spinorial state and electron interpretations.
+
+% SST-REPORT-SECTION:NUMERICS
+\section{Numerical certification and error budget}
+The study controller varies (i) spatial mesh $N$, (ii) time step $\Delta t$ at fixed $t_f$, (iii) prescribed core width, (iv) periodic box size and (v) initial perturbation. Genuine refinement demands independent space/time ladders at fixed physical final time and sufficiently resolved cores at \emph{all} levels. Finite-width variation and box variation are parameter sensitivity tests, not direct convergence tests. Error sources include FP32 spectral roundoff, pointwise trilinear interpolation, FFT cutoff, periodic-image interactions, insufficient sample time and ambiguous physical core boundaries.
+
+% SST-REPORT-SECTION:BACKENDS
+\section{Backend authority}
+Intel Arc \texttt{torch.xpu} evidence establishes executed GPU work when output manifests and scientific-execution metadata agree. Source Framework v1.1.2 supports DD32/FP64 policy and independent kernel testing, but this does not retroactively change the legacy GPU solver precision. The current external tool lacks independent binary64 Euler kernel parity and full-field DD32 certification. The official two-of-three framework qualification and physical claims therefore remain \texttt{NOT EXECUTED}/\texttt{UNRESOLVED}, respectively.
+
+% SST-REPORT-SECTION:BLINDNESS
+\section{Blinding and reveal isolation}
+The existing v0.3.0 archives are retrospectively inspected. Their previous release history is retained, and no new blind provenance is inferred from this later report. The provided import does not trigger a reveal, infer private labels, or alter immutable A075/A077 versions.
+
+% SST-REPORT-SECTION:STATISTICS
+\section{Null model and uncertainty}
+The unit of replication for perturbation campaigns is an independently seeded full-field trajectory realization, not a timestep or meshpoint. Deterministic repeats at matched settings test repeatability but cannot establish source independence. Without predeclared power, statistical calibration and long-time verified material states, the study cannot assign evidence to intrinsic quantized particle energy or spinorial holonomy.
+
+% SST-REPORT-SECTION:RESULTS
+\section{Registered output audit and measurements}
+The automatically generated results below are calculated exclusively from the verified output manifests. Source-bound, non-finite and missing-artifact checks fail closed. These tables are attached after execution and do not rewrite the fixed theoretical protocol.
+\input{AUTO_RESULTS.tex}
+
+% SST-REPORT-SECTION:INTERPRETATION
+\section{Scientific interpretation and next falsifiers}
+Future work requires longer dynamically meaningful observation windows, spatial refinement with fully resolved physical core, independent time refinement, box/core perturbation and material vortex-tube surface tracking with vorticity-normal flux and Kelvin circulation. Any extrapolation to SST-specific intrinsic time or spin-$1/2$ needs a separately derived and testable state representation.
+
+% SST-REPORT-SECTION:REPRODUCIBILITY
+\section{Reproduction and retained artifacts}
+Verify the complete embedded Canonical Framework v1.1.2 source inventory with \texttt{python framework\_preflight.py}. Run \texttt{python -m pytest -q tests} before a numerical campaign. Import a sealed external dataset with \texttt{python -m resolver.framework\_report --archive DATA.zip --output-dir reports}; this operation does not modify the source data. An XPU execution uses the source-pinned \texttt{python -m resolver.gpu\_run --provider a077 --source ROOT --device xpu --execute} interface, with validated dependencies and configured memory cap. Every output is identified by its source SHA-256, numeric setup, run ID, and retention manifest. No post-run reveal or target-tuned parameter adjustment is permitted within this retrospective audit.
+
+% SST-REPORT-SECTION:REFERENCES
+\begin{thebibliography}{9}
+\bibitem{Helmholtz1858} H. von Helmholtz (1858), ``\"Uber Integrale der hydrodynamischen Gleichungen, welche den Wirbelbewegungen entsprechen'', \emph{Journal f\"ur die reine und angewandte Mathematik} 55, 25--55. DOI: \href{https://doi.org/10.1515/crll.1858.55.25}{10.1515/crll.1858.55.25}.
+\bibitem{Saffman1992} P. G. Saffman (1992), \emph{Vortex Dynamics}, Cambridge University Press. DOI: \href{https://doi.org/10.1017/CBO9780511624063}{10.1017/CBO9780511624063}.
+\bibitem{HouLi2007} T. Y. Hou and R. Li (2007), ``Computing nearly singular solutions using pseudo-spectral methods'', \emph{Journal of Computational Physics} 226, 379--397. DOI: \href{https://doi.org/10.1016/j.jcp.2007.04.015}{10.1016/j.jcp.2007.04.015}.
+\bibitem{Dekker1971} T. J. Dekker (1971), ``A Floating-Point Technique for Extending the Available Precision'', \emph{Numerische Mathematik} 18, 224--242. DOI: \href{https://doi.org/10.1007/BF01397083}{10.1007/BF01397083}.
+\end{thebibliography}
+\end{document}

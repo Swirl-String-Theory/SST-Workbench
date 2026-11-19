@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=22mm}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,array,xcolor,hyperref,listings}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\definecolor{deepblue}{RGB}{24,53,74}
+\lstset{basicstyle=\ttfamily\tiny,breaklines=true,breakatwhitespace=false,columns=fullflexible,showstringspaces=false,keepspaces=true,frame=single}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=3em
+\begin{document}
+\begin{center}
+{\LARGE\bfseries SST-FV03A - EulerFeedback Conditional Vorticity Stretching}\\[8pt]
+{\large SST Workbench Research Reporting Service (app\_07 v0.2.1)}\\[6pt]
+{\color{deepblue}\bfseries REPORT ONLY / NO SCIENTIFIC STATUS PROMOTION}\\[8pt]
+\end{center}
+\noindent\textbf{Family:} SST-FV03A / v0.1.0\quad\textbf{Plugin:} generic\\
+\textbf{Framework (claimed):} Lean 4, Mathlib, NavierStokesAndEuler formalization 4.34.0-rc2\quad\textbf{Scientific status:} UNRESOLVED\\
+\textbf{Input contract SHA-256:} {\ttfamily\scriptsize 39f8097f041e37d9ec36d0c05d3374abebe303873bdbed63e772e791c4129b6d}
+\bigskip\hrule\bigskip
+\section{Research question, hypotheses and scope}
+\textbf{Research question:} Does a uniform upper bound on material integrated vorticity stretching imply a finite bound on actual Eulerian vorticity before a possible singular endpoint?
+
+
+\textbf{Hypothesis:} A conditional bounded-stretching implication follows for material vorticity, and propagates to full space when flow coverage is separately established.
+
+
+\textbf{Falsification criterion:} Fail the formal stage on Lean typecheck errors, disallowed axioms, missing audit, or an invalid transported-vorticity premise; no physical stability claim is permitted without demonstrating the uniform stretching cap.
+
+
+Conditional proof only; finite time t<T. No established pressure-Hessian closure, no Ruban stability claim, no numerical solver execution.
+\section{Source identity and provenance}
+\textbf{Framework evidence:} PASS\_LOCAL\_LEAN\_SOURCE\_ATTESTED. \par
+\textbf{Reporter role:} RENDER\_ONLY\_NO\_SCIENCE\_PROMOTION.
+\begin{longtable}{>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.45\textwidth}}\toprule Evidence & Verification & Origin\\\midrule\endhead
+{\ttfamily\scriptsize source\_0} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../StretchingBoun\allowbreak{}d.lean (full path in JSON)\\
+{\ttfamily\scriptsize source\_1} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../VorticityBound\allowbreak{}.lean (full path in JSON)\\
+{\ttfamily\scriptsize source\_2} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../EulerianTransf\allowbreak{}er.lean (full path in JSON)\\
+{\ttfamily\scriptsize local\_build\_\newline log} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../sstformal\_eule\allowbreak{}rfeedback\_v0.1.0\_b\allowbreak{}uild.log (full path in JSON)\\
+{\ttfamily\scriptsize local\_\newline validation} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../VALIDATION\_FV0\allowbreak{}3A\_LOCAL.json (full path in JSON)\\
+\bottomrule\end{longtable}
+\section{Methods and mathematical definitions}
+\subsection{Unforced incompressible Euler}
+Continuum reference model; the Lean conditional bounds do not themselves construct a 3D Euler solution.
+\begin{equation}
+\partial_t\mathbf u+(\mathbf u\cdot\nabla)\mathbf u=-\nabla P,\quad\nabla\cdot\mathbf u=0
+\end{equation}
+\textit{Equation classification:} STANDARD. 
+\subsection{Material vorticity stretching}
+Assumed Euler trajectory identity for the operator A(t)=grad u along a material trajectory; this must later be proved in the PDE bridge.
+\begin{equation}
+\frac{D\boldsymbol\omega}{Dt}=A\boldsymbol\omega,\qquad A=\nabla\mathbf u
+\end{equation}
+\textit{Equation classification:} STANDARD. 
+\subsection{Aligned stretching and cumulative stretching}
+The aligned stretching rate is defined only when nonzero vorticity; the Lean squared-norm identity avoids dividing by zero.
+\begin{equation}
+\sigma_{\parallel}=\frac{\langle\boldsymbol\omega,A\boldsymbol\omega\rangle}{\|\boldsymbol\omega\|^2},\quad \Phi(t)=\int_0^t\sigma_{\parallel}(s)\,ds
+\end{equation}
+\textit{Equation classification:} DEFINED. sigma [s\textasciicircum{}-1]; Phi dimensionless.
+\subsection{Conditional stretching bound}
+Proved for a material-vector ODE when the aligned-rate primitive exists and is uniformly upper bounded on the half-open interval.
+\begin{equation}
+\Phi(t)\leq C\quad(0\leq t<T)\quad\Longrightarrow\quad \|\boldsymbol\omega(t)\|\leq \|\boldsymbol\omega(0)\|e^C
+\end{equation}
+\textit{Equation classification:} DEFINED. Not proved that any specific Euler solution satisfies Phi <= C.
+\subsection{Full-space transfer}
+A spatial supremum bound additionally requires exact trajectory coverage and identification of the transported field.
+\begin{equation}
+X(t,\cdot)\ \text{surjective},\qquad \boldsymbol\omega(t,X(t,a))=\boldsymbol\omega_a(t)
+\end{equation}
+\textit{Equation classification:} DEFINED. These hypotheses are OPEN for the Euler PDE bridge.
+\section{Recorded run inventory}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.32\textwidth}}\toprule Run ID & Backend & Status & Note\\\midrule\endhead
+{\ttfamily\scriptsize FV03A\_LOCAL\_\newline LEAN} & Lean 4 / Mathlib (local user) & {\ttfamily\scriptsize PASS} & User-local axioms and source hashes only; no independent assistant execution.\\
+\bottomrule\end{longtable}
+\section{Evidence-backed results and gates}
+\begin{center}\includegraphics[width=.92\linewidth]{figures/gates.png}\end{center}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}}\toprule Gate & Imported verdict & Justification\\\midrule\endhead
+{\ttfamily\scriptsize G0\_SOURCE} & {\ttfamily\scriptsize PASS} & SHA256 checks only byte identity, not theorem correctness.\\
+{\ttfamily\scriptsize G1\_LEAN} & {\ttfamily\scriptsize PASS} & A verified matching local audit plus build log is required for PASS. No independent CI check.\\
+{\ttfamily\scriptsize G2\_MATERIAL\_ODE} & {\ttfamily\scriptsize NOT\_EXECUTED} & This stage assumes D\_t omega = (grad u) omega; no PDE bridge is provided.\\
+{\ttfamily\scriptsize G3\_HESSIAN} & {\ttfamily\scriptsize UNRESOLVED} & The scalar primitive upper bound is a premise, not an Euler pressure-Hessian consequence.\\
+{\ttfamily\scriptsize G4\_FLOW} & {\ttfamily\scriptsize NOT\_EXECUTED} & Coverage is explicit in the eulerian transfer theorem and not yet discharged.\\
+{\ttfamily\scriptsize G5\_RUBAN} & {\ttfamily\scriptsize NOT\_EXECUTED} & No Ruban geometry, seed, or Euler trajectory supplied.\\
+{\ttfamily\scriptsize G6\_GPU} & {\ttfamily\scriptsize NOT\_EXECUTED} & Formal Lean code does not execute numerical backends.\\
+{\ttfamily\scriptsize G7\_INDEPENDENT} & {\ttfamily\scriptsize NOT\_EXECUTED} & The report service renders attestations and checks file hashes only.\\
+\bottomrule\end{longtable}
+\section{Time-series availability}
+No measured numeric time-series array was supplied in the mandatory contract. A synthetic saturation curve or retrospective fit has therefore not been invented.
+\section{Conclusion, limitations and recommended experiments}
+\textbf{Framework-supplied scientific status:} UNRESOLVED. \par
+\textbf{Observed:} Formal stretching implication has been prepared; local Lean acceptance is attested and audited.. \par
+\textbf{Unresolved:} No physical mechanism establishes the required upper bound on integrated stretching. No actual free Ruban Euler evolution is proved to satisfy it.. \par
+\textbf{Next falsifiable experiment:} FV03-B formal pressure-Hessian/strain coupling, then FV03-C Ruban Euler trajectories with independent reference and GPU validation..
+\subsection{Limitations}
+\noindent\textbullet\ A formal conditional upper bound does not prove stability of every smooth Euler solution.\par
+\noindent\textbullet\ The premise Phi<=C may fail for the constructed finite-time Euler blowup solution.\par
+\noindent\textbullet\ The full spatial bound needs surjective flow coverage and material identification.\par
+\noindent\textbullet\ No continuity at T has been assumed or proved.\par
+\noindent\textbullet\ PDF generation is not an independent proof execution.\par
+\section{References}
+\begin{thebibliography}{99}
+\bibitem{BKM1984} J. T. Beale, T. Kato, A. Majda (1984), Remarks on the breakdown of smooth solutions for the 3-D Euler equations, Communications in Mathematical Physics 94, 61-66. DOI 10.1007/BF01212349.
+\bibitem{Saffman1992} P. G. Saffman (1992), Vortex Dynamics, Cambridge University Press. DOI 10.1017/CBO9780511624063.
+\bibitem{EulerFormal2026} OpenAI (2026), Finite Time Blowup for the Euler Equation, formalization repository https://github.com/openai/NavierStokesAndEuler.
+\end{thebibliography}
+\clearpage\appendix
+\section{Complete, verbatim machine-readable report contract}
+The JSON below is included in full, with no omitted keys or sampled values. Its source file is also included byte-for-byte in the report package. This document does not validate the scientific claims independently.
+\lstinputlisting{report_contract.json}
+\end{document}

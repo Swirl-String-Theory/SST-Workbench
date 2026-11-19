@@ -1,0 +1,60 @@
+% AUTO-GENERATED. Do not edit; generated from frozen science_contract.json.
+\subsection*{Machine-readable science contract}
+\begin{description}
+\item[Research question] Does any nonzero integer n in [-3,3] reduce small-perturbation growth rate relative to n=0 for a closed Ruban T(2,3) finite-core vortex under unforced 3D incompressible inviscid Euler evolution?
+\item[Objective] Adversarial twist-sign/strength test with identical centerline, axial circulation surrogate, Gaussian core, perturbation, fixed final time, and numerical refinement gates. This standalone release uses only the analytic locally bundled seed, not any remote E010 resource. Native C++17/FP64 full-field Euler solver is primary; NumPy is a BASIC-only short parity control. Historical v0.3.6 added explicit Intel torch\_xpu float32 screening beside native cpp float64 reference, never equates FP32 with DD32. Two additional non-authoritative GPU precision research campaigns are available via run\_gpu\_dd32.cmd (Intel xpu binary32x2 manual spectral FFT) and run\_gpu\_cuda\_fp64.cmd (NVIDIA CUDA float64/complex128 spectral FFT). These are OUTSIDE the immutable framework native SYCL/CUDA worker identity contract and cannot be promoted as native worker certification.
+\item[$H_0$] H0: min\_\{n != 0\} [sigma(n) - sigma(0)] >= 0 or no effect survives registered numerical/independence thresholds.
+\item[$H_1$] H1: exists n != 0 with certified delta\_sigma(n) < -0.02 in units Gamma/R0\textasciicircum{}2 and stable sign under independent validation.
+\end{description}
+\subsubsection*{Registered equations}
+\paragraph{E1: Euler rotational form}
+\begin{equation}
+partial_t u = P(u times (nabla times u)); div(u)=0
+\end{equation}
+\noindent\textit{Dimensional check:} L/T\textasciicircum{}2 both sides\\
+\paragraph{E2: finite-core initial vorticity}
+\begin{equation}
+omega_raw = exp(-(r/a)^2) Gamma/(pi a^2) (T + 2 pi n r/L e_theta)
+\end{equation}
+\noindent\textit{Dimensional check:} 1/T\\
+\paragraph{E3: solenoidal projection and velocity inversion}
+\begin{equation}
+omega_hat_perp=P_k FFT(omega_raw); u_hat=i k cross omega_hat_perp / |k|^2
+\end{equation}
+\noindent\textit{Dimensional check:} L/T\\
+\paragraph{E4: finite-time perturbation growth}
+\begin{equation}
+sigma(n)=slope_{t in [0.25T,0.8T]} log(||u_pert(t)-u_ref(t)||_2/||delta u(0)||_2)
+\end{equation}
+\noindent\textit{Dimensional check:} 1/T\\
+\paragraph{E5: primary decision}
+\begin{equation}
+Delta sigma(n)=sigma(n)-sigma(0)
+\end{equation}
+\noindent\textit{Dimensional check:} 1/T\\
+\paragraph{E6: Euler Generator v0.4.0 RK4-shared API versus existing A080 spectral RK4 one-step comparison}
+\begin{equation}
+\epsilon_{\mathrm{RK4}}=\frac{\left\|\widehat{\mathbf{u}}_{\mathrm{generator}}(\Delta t)-\widehat{\mathbf{u}}_{\mathrm{A080}}(\Delta t)\right\|_2}{\max(\left\|\widehat{\mathbf{u}}_{\mathrm{A080}}(\Delta t)\right\|_2,10^{-20})}
+\end{equation}
+\noindent\textit{Dimensional check:} Fourier norms have identical velocity dimensions and their ratio is dimensionless; tracer displacement has length units in normalized coordinates.\\
+\paragraph{E7: Experimental double-single compensated FFT and double-single Runge-Kutta}
+\begin{equation}
+x=x_{hi}+x_{lo},\;\widehat u=\mathrm{FFT}^{DD32}_{radix2}(u),\;u_{j+1}=\mathrm{RK4}^{DD32}(u_j,\Delta t)
+\end{equation}
+\noindent\textit{Dimensional check:} Precision representation does not change the dimensions of Euler velocity (L/T).\\
+\paragraph{E8: CUDA FP64 full Euler FFT and RK4}
+\begin{equation}
+\widehat{u}_{j+1}=\mathcal P\mathrm{RK4}_{\mathrm{CUDA,FP64}}[\widehat{u}_{j},\Delta t]
+\end{equation}
+\noindent\textit{Dimensional check:} RHS Euler dimensions L/T\textasciicircum{}2 times dt [T] yield L/T.\\
+\subsubsection*{Registered code-to-mathematics steps}
+\begin{enumerate}
+\item \textbf{S1} [G1; equations E2]: Construct arclength sampled Ruban T(2,3) centerline and Gaussian raw vorticity
+\item \textbf{S2} [G2; equations E3]: Project omega to divergence-free Fourier space; invert curl to velocity
+\item \textbf{S3} [G3; equations E1, E4]: Run paired unforced 3D Euler RK4 for all integer n
+\item \textbf{S4} [G8; equations E5]: Compare delta-sigma and independently certify convergence
+\item \textbf{S\_NATIVE} [G5; equations E1, E2, E3, E4]: The native C++17/pybind11 extension executes the entire Euler RK4/FFT/finite-core initial-value calculation. The Python launcher performs only regression and report serialization; BASIC may run a short Python reference.
+\item \textbf{S\_GEN} [G1; equations E1, E6]: Validate complete local generator manifest or byte-identical bundled resolver files; run generator v0.4.0 rk4\_shared with an A080 provider adapter and compare one field+tracer step against A080 EulerFFT.step; never count as a second physical backend.
+\item \textbf{S\_DD32\_RESEARCH} [G6; equations E1, E7]: Optional independent experimental Intel XPU DD32 spectral FFT/projection/RK4 diagnostic command; excludes native framework worker certification.
+\item \textbf{S\_CUDA\_FP64\_RESEARCH} [G6; equations E1, E8]: Optional independent NVIDIA CUDA float64/complex128 FFT/projection/RK4 diagnostic command; excludes native framework worker certification.
+\end{enumerate}

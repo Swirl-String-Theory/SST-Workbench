@@ -1,0 +1,18 @@
+# A084-v0.1.2 - mandatory telemetry and evidence-first reports
+
+## Problems corrected after user N208 Intel Arc FP32 run
+
+- `run.json` is no longer the only run result: every successful CLI execution automatically emits a PDF diagnostic `FALSIFIER_REPORT.pdf`, a versioned `report_contract.json` compatible with **the user's existing app_07-v0.2.0 schema**, `APP07_STATUS.json` and a checksum inventory.
+- Native Intel oneAPI SYCL-DD32 worker output is streamed to the console instead of `capture_output=True`. The unchanged worker sends `[A080][NATIVE-SYCL-DD32] n=... step=... t=...` to stderr every ten steps; progress is translated into A084 heartbeat receipts.
+- `HEARTBEAT.json` + append-only `PROGRESS.jsonl` on CPU, PyTorch FP32/FP64 and native DD32 paired lanes. An independent watchdog emits `ALIVE` every eight seconds without falsifying percent-completion during a long GPU kernel.
+- A code-level `G2_DIVERGENCE_CONSERVATION` tolerance miss is `FAIL`, not silently `BLOCKED`. Separate high-level hypothesis remains `UNRESOLVED`.
+- Original v0.1.0 results can be audited without re-running through `run_audit_uploaded.cmd` (reads a ZIP, SHA-256 binds source, exports app07 contract, writes independent audit `FALSIFIER_REPORT.pdf` and full `contract.pdf`).
+- Source-pinned existing A080 native SYCL DD32 Euler research worker is reused, not rewritten. It evolves **two nonlinear fields**, not a tangent-linear eigenmode.
+- CPU paired reference is separately executable. An unexecuted Arc backend never becomes PASS.
+- New tests for heartbeats, report schema and correct G2 failure interpretation.
+
+## Source and scientific boundaries
+
+This version uses the canonical v1.1.2 and generator v0.4.0 **source/freeze manifest and optional official preflight**, but **has not executed the strict Framework FREEZE/CERTIFY scientific workflow**. For that, a frozen `FALSIFIER_REPORT.tex` scientific protocol and all required machine contracts must be registered in an actual Framework v1.1.2 instance. The offline app_07 v0.2.0 renderer is a presentation layer, not a science certification authority. This release deliberately does not invent a frozen framework instance or claim that A999 DD32 tests are full Euler-DD32 certification.
+
+The uploaded user's N208 Intel XPU FP32 run provides an energy drift of 1.14428585379e-4 and divergence RMS of 2.92091699521e-5 against tolerance 1e-8, so **G2 FAIL** (numerical) and **G4 BLOCKED** (no mode). Neither a physical falsification nor proof of an SST Swirl Clock exists.

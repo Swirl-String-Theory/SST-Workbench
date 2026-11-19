@@ -1,0 +1,203 @@
+{
+  "schema": "SST-SCIENCE-CONTRACT-2",
+  "research_question": "At matched full observable ring state (geometry and instantaneous velocity), do earlier background-filament configurations predict subsequent ring evolution, beyond history-blind controls, under converged incompressible inviscid Euler dynamics?",
+  "objective": "Test projected hidden-mode history effects, separately from initial-velocity confounding, numerical regularization and external reservoir work. Preliminarily demonstrate only reduced-filament analytic controls.",
+  "null_hypothesis": "Conditional future distributions are equal at matched X0 and all nuisance variables (relative memory signal zero within permutation baseline); no qualified effect until convergence.",
+  "alternative_hypothesis": "At least one preregistered nonzero measurement delay yields a positive held-out Jensen-Shannon history statistic beyond its permutation null while matched X0, with converged energy diagnostics.",
+  "assumptions": [
+    "Full unforced incompressible Euler is the ultimate physical provider; regularized filament dynamics is development screening only.",
+    "Finite-core regularization and consistent physical time and length scales are explicit nuisance parameters.",
+    "Ring geometry plus instantaneous ring velocity must be matched; centerline geometry alone is insufficient.",
+    "E010-v0.4.0 is read-only and its geometry records carry no dynamics qualification.",
+    "Only independent geometry providers count as independent sources; synthetic resampling is not a new provider."
+  ],
+  "symbols": [
+    {
+      "symbol": "X",
+      "meaning": "Observable ring geometry and instantaneous ring velocity",
+      "si_unit": "m, m/s",
+      "dimensions": "L, L/T"
+    },
+    {
+      "symbol": "Y",
+      "meaning": "Hidden surrounding filament geometry and circulation",
+      "si_unit": "m, m^2/s",
+      "dimensions": "L, L^2/T"
+    },
+    {
+      "symbol": "Gamma",
+      "meaning": "Filament circulation",
+      "si_unit": "m^2/s",
+      "dimensions": "L^2/T"
+    },
+    {
+      "symbol": "a",
+      "meaning": "Regularization radius",
+      "si_unit": "m",
+      "dimensions": "L"
+    },
+    {
+      "symbol": "E",
+      "meaning": "Kinetic energy or regularized surrogate",
+      "si_unit": "J",
+      "dimensions": "M L^2/T^2"
+    }
+  ],
+  "equations": [
+    {
+      "id": "E1",
+      "purpose": "Incompressible Euler target equation",
+      "latex": "\\partial_t\\mathbf v+(\\mathbf v\\cdot\\nabla)\\mathbf v=-\\nabla p/\\rho_{\\!f},\\quad \\nabla\\cdot\\mathbf v=0",
+      "inputs": [
+        "v",
+        "p",
+        "rho_f"
+      ],
+      "outputs": [
+        "velocity evolution"
+      ],
+      "dimensional_check": "Every acceleration term has dimensions L/T^2."
+    },
+    {
+      "id": "E2",
+      "purpose": "Finite-core regularized filament screening (not Euler)",
+      "latex": "\\mathbf v(\\mathbf x)=\\sum_j\\frac{\\Gamma_j}{4\\pi}\\oint_{K_j}\\frac{d\\boldsymbol\\ell\\times(\\mathbf x-\\mathbf r)}{(|\\mathbf x-\\mathbf r|^2+a^2)^{3/2}}",
+      "inputs": [
+        "Gamma",
+        "r",
+        "a"
+      ],
+      "outputs": [
+        "v"
+      ],
+      "dimensional_check": "(L^2/T)(L^2/L^3)=L/T."
+    },
+    {
+      "id": "E3",
+      "purpose": "Symmetric interaction-energy surrogate",
+      "latex": "E_{ij}=\\frac{\\rho_{\\!f}\\Gamma_i\\Gamma_j}{8\\pi}\\oint_{K_i}\\oint_{K_j}\\frac{d\\boldsymbol\\ell_i\\cdot d\\boldsymbol\\ell_j}{\\sqrt{|\\mathbf r_i-\\mathbf r_j|^2+a^2}}",
+      "inputs": [
+        "rho_f",
+        "Gamma",
+        "r",
+        "a"
+      ],
+      "outputs": [
+        "Eij"
+      ],
+      "dimensional_check": "rho Gamma^2 length = (M/L^3)(L^4/T^2)L=M L^2/T^2=J."
+    },
+    {
+      "id": "E4",
+      "purpose": "Normalized Jensen-Shannon memory diagnostic",
+      "latex": "\\mathcal M(\\delta t)=\\frac{1}{T_{\\mathrm obs}}\\int_0^{T_{\\mathrm obs}}D_{\\mathrm{JS}}[P_{ij}(X,t),\\widetilde P_{ij}(X,t)]\\,dt",
+      "inputs": [
+        "history-conditioned distributions",
+        "matched history-blind controls"
+      ],
+      "outputs": [
+        "M"
+      ],
+      "dimensional_check": "JS is dimensionless and dt/Tobs is dimensionless."
+    },
+    {
+      "id": "E5",
+      "purpose": "Conservative energy-budget decomposition",
+      "latex": "E_{\\mathrm{total}}=E_K+E_B+E_{\\mathrm{int}},\\qquad \\dot E_K=-\\dot E_B-\\dot E_{\\mathrm{int}}",
+      "inputs": [
+        "Eij"
+      ],
+      "outputs": [
+        "exchange ledger"
+      ],
+      "dimensional_check": "All terms energy J; their derivatives W."
+    }
+  ],
+  "observables": [
+    {
+      "id": "O1",
+      "definition": "Ring centroid trajectory and ring pointwise velocity",
+      "equation_refs": [
+        "E2"
+      ],
+      "unit": "R0, Gamma0/R0"
+    },
+    {
+      "id": "O2",
+      "definition": "Self, background and interaction energy budget",
+      "equation_refs": [
+        "E3",
+        "E5"
+      ],
+      "unit": "rho Gamma0^2 R0"
+    },
+    {
+      "id": "O3",
+      "definition": "History-conditioned Jensen-Shannon divergence (future extension)",
+      "equation_refs": [
+        "E4"
+      ],
+      "unit": "1"
+    }
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "operation": "Read exact E010 v0.4.0 geometry through the pinned read-only bridge; separately mark research-only and dynamic-status flags.",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G1"
+    },
+    {
+      "id": "S2",
+      "operation": "Run closed-ring and closed-hairpin regularized Biot-Savart midpoint control at fixed dimensionless T=0.048 and compare N=24,32,48; dt=0.008 and 0.004.",
+      "formula_refs": [
+        "E2",
+        "E3"
+      ],
+      "gate": "G2"
+    },
+    {
+      "id": "S3",
+      "operation": "Compare two history states with matched ring centroids; quantify and report instantaneous velocity mismatch as confound, never classify as history discrimination.",
+      "formula_refs": [
+        "E2",
+        "E4"
+      ],
+      "gate": "G3"
+    },
+    {
+      "id": "S4",
+      "operation": "Require a future full-Euler source-verified, velocity-matched held-out ensemble and convergence study before rejecting H0.",
+      "formula_refs": [
+        "E1",
+        "E4",
+        "E5"
+      ],
+      "gate": "G8"
+    }
+  ],
+  "falsification_criteria": [
+    {
+      "id": "F1",
+      "criterion": "No held-out history statistic above preregistered 95th-percentile permutation null after fully matched X0, convergence and independent source confirmation.",
+      "conclusion_if_met": "FAIL_ALTERNATIVE_WITHIN_SCOPE"
+    },
+    {
+      "id": "F2",
+      "criterion": "Failure of spatial, temporal, finite-core or energy-conservation thresholds prevents any physical memory or stability conclusion.",
+      "conclusion_if_met": "UNRESOLVED_NUMERICALLY"
+    }
+  ],
+  "edge_cases": [
+    "Zero background cannot produce background-mediated memory.",
+    "Identical ring centerline does not imply equal instantaneous ring velocity.",
+    "Persistent conservative recurrences need not decay for very large delay.",
+    "Open vorticity lines must not terminate within an unbounded ideal fluid; closed hairpin controls use explicit distant return paths."
+  ],
+  "predictions": [
+    "Any qualified positive signal must survive matching velocities and perturbing regularization.",
+    "A nonzero purely geometric contrast with velocity mismatch is not a memory falsifier."
+  ]
+}

@@ -1,0 +1,225 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\newcommand{\vswirl}{\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}}
+\newcommand{\rhoF}{\rho_{\!f}}
+\newcommand{\rhoE}{\rho_{\!E}}
+\newcommand{\rhoM}{\rho_{\!m}}
+\newcommand{\rc}{r_c}
+\title{A080-v0.3.13: Physical Twist and Small-Disturbance Growth\\in a Ruban Trefoil Under 3D Euler Dynamics}
+\author{SST-Workbench --- preregistered research protocol}
+\date{12 November 2026}
+\begin{document}\maketitle
+% SST-REPORT-SECTION:IDENTIFICATION
+\section{Identification, scope, and status}
+Candidate ID A080 (requires local catalog collision verification); embedded user-uploaded v1.1.2 runtime; internal release metadata says RC2 (\textbf{not CANONICAL\_FROZEN}). Current scientific status: \textbf{UNRESOLVED}. A physical finite-core velocity/vorticity initial-value problem is evaluated. Neither an equilibrium solution nor a stable knot is assumed.
+% SST-REPORT-SECTION:QUESTION
+\section{Research question and objective}
+Does at least one nonzero integer imposed twist parameter $n\in\{-3,-2,-1,1,2,3\}$ have a smaller small-disturbance growth rate than $n=0$ for otherwise matched Ruban $T(2,3)$ seed geometry in incompressible, inviscid unforced Euler flow?
+% SST-REPORT-SECTION:HYPOTHESES
+\section{Competing hypotheses and allowed conclusions}
+$H_0:\min_{n\ne0}[\sigma(n)-\sigma(0)]\ge0$ (or all negative effects below minimum resolved effect). $H_1:\exists n\ne0$ such that $\Delta\sigma(n)<-0.02\Gamma/R_0^2$ after conservation, convergence, independent perturbation and backend qualification. A failed qualification is UNRESOLVED rather than evidence supporting either hypothesis.
+% SST-REPORT-SECTION:ASSUMPTIONS
+\section{Assumptions, domain of validity, and known edge cases}
+Periodic box, constant $\rho$, no viscosity or forcing; $\nabla\cdot\mathbf u=0$. Finite Gaussian core is imposed as an initial vorticity distribution, not as an artificial time-evolution regularization. $R_0=\Gamma=\rho=1$ are normalized simulation units, not measurements. The Ruban geometric parameter is $b=77/500$ as in the companion geometry script. The centerline may move in the full 3D field. Nearest-branch ambiguity, toroidal self-overlap and finite box aliases require dedicated qualification.
+% SST-REPORT-SECTION:SYMBOLS
+\section{Symbols, units, and dimensional consistency}
+$[R_0]=[a]=[L]=\mathrm m$, $[\Gamma]=\mathrm{m^2\,s^{-1}}$, $[\mathbf u]=\mathrm{m\,s^{-1}}$, $[\boldsymbol\omega]=\mathrm{s^{-1}}$, $[\sigma]=\mathrm{s^{-1}}$, $[n]=1$. Time normalization $t_*=R_0^2/\Gamma$ ensures $\sigma_{\mathrm{SI}}=\sigma_{\mathrm{model}}\Gamma/R_0^2$.
+% SST-REPORT-SECTION:EQUATIONS
+\section{Exact mathematical model and observables}
+\begin{align}
+\partial_t\mathbf u&=\mathcal P[\mathbf u\times(\nabla\times\mathbf u)],\\
+\nabla\cdot\mathbf u&=0,\\
+\boldsymbol\omega_{\rm raw}(r,s)&=\frac{\Gamma}{\pi a^2}e^{-r^2/a^2}\left(\mathbf T(s)+\frac{2\pi nr}{L}\mathbf e_\theta\right),\\
+\hat{\boldsymbol\omega}_{\perp}&=\mathcal P_{\mathbf k}\hat{\boldsymbol\omega}_{\rm raw},\qquad
+\hat{\mathbf u}=\frac{i\mathbf k\times\hat{\boldsymbol\omega}_{\perp}}{|\mathbf k|^2},\\
+\sigma(n)&=\operatorname{Slope}_{t=t_j,\,j=0,\ldots,5}\log\frac{\|\mathbf u_n^\epsilon(t)-\mathbf u_n^0(t)\|_2}{\|\mathbf u_n^\epsilon(0)-\mathbf u_n^0(0)\|_2},\\
+\Delta\sigma(n)&=\sigma(n)-\sigma(0),\\
+t_j&=T(0.30+0.10j),\quad j=0,\ldots,5.
+\end{align}
+$\mathcal P$ is Fourier Leray projection with wave-number $2/3$ truncation. The field after projection does not necessarily retain exact prescribed field-line winding; $n$ labels the input pitch parameter only. The perturbation is divergence-free and identical for all $n$. The resulting finite-time growth is not automatically a linear-mode eigenvalue.
+% SST-REPORT-SECTION:ALGORITHM
+\section{Exact algorithm: equation-to-code mapping}
+Arclength sample centerline $\to$ KD-tree nearest centerline sample assignment $\to$ smooth finite-core raw vorticity $\to$ Fourier solenoidal projection $\to$ inversion to velocity $\to$ paired 4th-order Runge--Kutta Euler integration $\to$ distance traces $\to$ six actually integrated common observation times $\to$ primary log-separation regression without interpolation $\to$ comparison to $n=0$. Code: native C++ solver \texttt{native/cpp/native.cpp}, Python binding \texttt{experiment/euler\_cpp.py}, and actual device-resident GPU solver \texttt{experiment/euler\_gpu.py}. The generator v0.4.0 RK4 reference one-step check is executed under G1; spatial/time/core convergence and physical winding certification are not automated; GPU FP32 is only screening. Experimental supplemental GPU research lanes use Intel PyTorch XPU binary32x2 including a compensated radix-2 FFT, and NVIDIA PyTorch CUDA IEEE binary64 with complex128 FFT; neither is a Framework-native SYCL/CUDA worker and neither can alone qualify G6. No full physics PASS is possible.
+% SST-REPORT-SECTION:SOURCES
+\section{Source, provenance, and independence contract}
+One analytic $T(2,3)$ family, $b=77/500$. The user-supplied Euler Trajectory Resolution Generator v0.4.0 source is SHA-256 verified through its 208-file manifest (when installed), with a byte-identical three-file resolver subset bundled for self-contained reference. A080 supplies a local adapter to invoke the original \texttt{resolver.run.rk4\_shared} on a small A080 Fourier field and coupled tracers. This is a \textbf{reference one-step API cross-check only}: v0.4.0 has no stock A080 provider, and the C++/GPU FULL campaign does not use the generator to prepare its initial fields. E010-v0.4.0 data are optionally available as research geometry, but not automatic production evidence. The same analytic family at multiple grid resolutions is not an independent source. Include source SHA-256 for every executable/configuration; record raw initial data and prior-version provenance before publication.
+% SST-REPORT-SECTION:GATES
+\section{Gate DAG and decision semantics}
+G0 frozen integrity; G1 admitted inputs; G2 Euler divergence/energy/helicity, resolved core; G3 primary $\Delta\sigma$; G4 held-out perturbations; G5 independent C++17 native 64-bit floating point parity; G6 GPU FP32-screening numerical parity check; supplementary DD32 and CUDA FP64 research checks remain outside the Framework-native identity chain; G7 independent geometry families; G8 space/time/core limits and topology; G9 reveal. G0--G1 technical PASS do not imply G2--G9 physics PASS. Framework v1.1.2 requires $\ge2$ genuinely executed backend categories.
+% SST-REPORT-SECTION:NUMERICS
+\section{Numerical certification, convergence, and error budget}
+Minimum planned $N\in\{64,128,256\}$, fixed $T=0.5$, $\Delta t$ halving, $a/R_0\in\{0.12,0.10,0.08\}$ with resolution checks. \textbf{These grids are candidate starting levels, not guaranteed adequate.} Refine until $\Delta\sigma$ agrees to 10\% spatial, 5\% temporal; bound relative energy drift $<10^{-3}$, helicity drift $<5\times10^{-3}$ where nonzero. Check physical vorticity winding after projection, plus measured cross-sectional circulation matching to 1\% across all n. For near-zero $\Delta\sigma$ use absolute error floor; never use relative tolerance alone.
+% SST-REPORT-SECTION:BACKENDS
+\section{Backend authority and parity}
+An independent native C++17 IEEE binary64 full-field spectral Euler kernel is the reference. A separate PyTorch GPU pseudo-spectral implementation executes Leray projection, FFT, and RK4 directly on Intel Arc XPU (or NVIDIA CUDA if explicitly configured). The frozen Framework science adapter continues to pin GPU \texttt{float32} as \texttt{SCREENING\_ONLY} for technical continuity. The additional v0.3.8 commands \texttt{run\_gpu\_dd32.cmd} and \texttt{run\_gpu\_cuda\_fp64.cmd} independently run full Euler device computations with double-single compensated FFT and CUDA IEEE binary64 respectively. These commands are research diagnostics outside the frozen native worker identity contract; they never claim \texttt{sycl-native-dd32} or \texttt{cuda-native-fp64} execution admission. No silent GPU or precision fallback is permitted. CPU host preprocessing of the analytic initial field is disclosed. The two real backend categories, if verified, satisfy only execution admission; numerical parity, precision validity, convergence, and any physical claim remain unqualified.
+% SST-REPORT-SECTION:BLINDNESS
+\section{Blindness, opaque identifiers, and reveal}
+The public sweep intentionally names the preregistered integer $n$; no hidden experimental target is present. The framework's reveal policy remains enabled and G9 blocked until actual blind evaluation/commitment exists. Do not label an unblinded run as blind confirmation.
+\paragraph{Primary actual-state growth measurement (v0.3.8).}
+The superseding preregistered primary observable is a centered ordinary least-squares slope
+of $\log(d(t)/d(0))$ at six common physical times $t_j=T(0.30+0.10j)$,
+$j=0,\ldots,5$. The Euler integrator's next RK4 time increment is clipped to
+land exactly on each observation time; the primary fit uses only genuinely
+integrated states, not values interpolated from stored trajectories.
+A run that lacks any actual observation fails the primary measurement gate.
+Each fit records original array indices, original timestamps, source trajectory
+SHA-256, measurement contract SHA-256, and fit evidence hash. The previous
+v0.3.6 twelve-point interpolated fit remains available as an explicitly
+non-authoritative diagnostic. These additional time-step boundaries change
+step partitions relative to v0.3.6; cross-version comparisons therefore are
+not a pure postprocessing experiment and cannot certify physical convergence.
+
+\paragraph{Historical interpolated measurement (v0.3.6, diagnostic only).}
+The physical window $[0.25T,0.80T]$ is held fixed, but the legacy implementation
+regressed on the \emph{integration-step output times}, which change when $\Delta t$
+changes. The legacy diagnostic measurement first interpolates $\log(d(t)/d(0))$ linearly
+onto twelve fixed times
+\[ t_j=T\left(0.25+j\frac{0.55}{11}\right),\quad j=0,\ldots,11. \]
+This is a deterministic \emph{diagnostic measurement operator}; interpolated
+points are correlated, not new independent Euler data. A fit is accepted only
+when at least six actually integrated observations fall inside the fitting
+window, and the maximum bracketing gap is at most $0.15T$. Otherwise the
+new primary slope is null, with a separately labeled sparse diagnostic and
+original legacy slope retained for audit. Fit $R^2$ is descriptive only and
+not a confidence interval. The short $N=16/32$ research runs cannot establish temporal or spatial convergence; earlier frozen release results remain unchanged;
+post-hoc comparisons are labeled as reanalyses, not preregistered confirmations.
+
+\paragraph{Native Intel SYCL-DD32 launcher input correction (v0.3.11).}
+The native C++/SYCL full-Euler worker retains the v0.3.10 scientific kernel and double-single arithmetic unchanged. The host launcher now explicitly selects and records the divergence-free perturbation mode (default \texttt{k1}, optional \texttt{k2}) before constructing the initial fields. A separate \texttt{--check-input-only} validation reports a source hash and geometric provenance without claiming GPU science execution. Intel Arc native Euler integrations at several resolutions in v0.3.11 were evidenced by user-supplied run receipts; the newly mirrored v0.3.12 runs have not yet been executed on Intel or CUDA hardware. These local diagnostic executions do not establish certification. Scientific status remains \textbf{UNRESOLVED}.
+
+
+\section{Chirality-sign gate (v0.3.12, research diagnostic)}
+The original oriented torus curve has measured geometric windings
+$(w_\varphi,w_\vartheta)=(+2,-3)$, whereas its $z$-reflected and
+reverse-traversed counterpart has $(-2,-3)$. These two curves have opposite
+geometric handedness, while local circulation retains the same sign along
+the \emph{oriented} tangent. Let $M=\operatorname{diag}(1,1,-1)$ and
+$\mathbf x'=M\mathbf x$. The original and mirror velocity seeds obey
+\begin{align}
+ \mathbf u_{0,m}(\mathbf x')&=M\mathbf u_{0,o}(\mathbf x),\\
+ \mathbf u_{1,m}(\mathbf x')&=-M\mathbf u_{1,o}(\mathbf x),\\
+ \mathbf k_m(\mathbf x')&=M\mathbf k_o(\mathbf x),\\
+ \mathbf u_{m,-n}(\mathbf x')&=M\mathbf u_{o,n}(\mathbf x).
+\end{align}
+Here $\mathbf k$ is the matched divergence-free perturbation, \emph{not}
+a Fourier wavenumber. For a properly mirrored perturbation, corresponding
+Euler runs should satisfy $\sigma_m(-n)=\sigma_o(n)$ within numerical error,
+so $\Delta\sigma_m(-n)=\Delta\sigma_o(n)$: \emph{do not negate the measured growth rate}.
+This gate is a \emph{post-sweep exploratory amendment}, introduced after the
+v0.3.11 k1 twist sweep; it is not retroactively preregistered or a source
+of independent geometry evidence. The v0.3.12 host gate separately verifies CS01 (geometric integer winding),
+CS02 (baseline and pitch velocity parity after Fourier solenoidal projection),
+CS03 (perturbation reflection), and optionally CS04 (short-time Euler mirror parity).
+A failure blocks the standalone native and GPU research lanes before expensive
+GPU integration; the full result and hash are recorded in \texttt{CHIRALITY\_SIGN\_GATE.json}.
+The mathematical centerline winding and projected-field mirror parity do
+\textbf{not} establish physical vortex field-line winding, isotopy,
+long-time stability, or Framework-native science certification.
+The dedicated field-line winding/topology gate remains \textbf{UNRESOLVED}.
+
+
+% SST-REPORT-SECTION:PHYSICAL_WINDING_v0313
+\section{Projected-vorticity field-line winding gate (v0.3.13)}
+\textbf{Status: diagnostic initial-state measurement only, not a certified integer invariant.}
+We now measure the vorticity field \emph{after} Fourier solenoidal projection and
+$2/3$ de-aliasing, not the prescribed Gaussian pitch alone. For the same
+projected velocity $\mathbf u_{n,0}$ that initializes the Euler solver, define
+\begin{equation}
+\boldsymbol\omega_{n,\perp}(\mathbf x,0)=\nabla\times\mathbf u_{n,0}(\mathbf x).
+\end{equation}
+Actual fieldlines obey the arclength-parameterized equation
+\begin{equation}
+\frac{d\mathbf X_f}{d\ell}=\frac{\boldsymbol\omega_{n,\perp}(\mathbf X_f,0)}
+{|\boldsymbol\omega_{n,\perp}(\mathbf X_f,0)|},
+\qquad |\boldsymbol\omega_{n,\perp}|>\omega_{\min}.
+\end{equation}
+The field is interpolated periodically from the actual three-dimensional
+Fourier-projected grid. Fourth-order Runge--Kutta (RK4) traces seeded at
+multiple core radii and normal-plane phases are followed past one or more
+reference centerline circuits. A \emph{specified periodic toroidal radial
+normal frame} defines the signed normal-plane angle $\vartheta_f$, and the
+finite-pass rotation observable is
+\begin{equation}
+\nu_n^{(K)}=\frac{\vartheta_f(s_0+KL)-\vartheta_f(s_0)}{2\pi K},
+\quad \delta\nu_n^{(K)}=\nu_n^{(K)}-\nu_0^{(K)}.
+\end{equation}
+No integer is rounded into existence. $\delta\nu_n\simeq n$ is an
+\emph{input-pitch consistency hypothesis}, not a topological theorem.
+The local-frame value is convention-dependent; its explicit frame and
+matched $n=0$ subtraction are retained in all outputs. A genuine closed
+vortex line and a material tube would require separate closure/isotopy tests.
+
+\paragraph{Fail-closed qualifications.}
+A tracer is \texttt{UNRESOLVED} if it leaves the admitted core, approaches
+the centerline too closely to resolve angle, becomes weak or reverses the
+reference-tube orientation, aliases an angular step, or fails to complete
+all requested centerline circuits. This is not converted to zero winding.
+Further resolution (at least $N=64\to128$), interpolation-order,
+RK4 arclength-step, seed-radius, multiple-pass, chirality/reflection, and
+Euler-evolved field checks are required for physical winding certification.
+The supplied tool is a \emph{host-side independent diagnostic}, not a
+Framework native SYCL/CUDA worker and not a second executed Euler backend.
+\textbf{G8 field-line winding/topology remains UNRESOLVED.}
+The v0.3.12 chirality gate only established mirror sign consistency, not
+whole-number field-line winding; it remains intact.
+
+% SST-REPORT-SECTION:STATISTICS
+\section{Statistical/null model and multiplicity}
+Seven integer values; pre-registered $\min_{n\ne0}\Delta\sigma$. Held-out, independent divergence-free perturbation modes and amplitudes $10^{-4},10^{-5},10^{-6}$ required. Do not treat numerical grid levels as independent replicates. Candidate positive claim requires uncertainty intervals that exclude zero for the selected negative difference, with correction for six comparisons and independent confirmation.
+% SST-REPORT-SECTION:RESULTS
+\section{Results and automatic run provenance}
+\IfFileExists{AUTO_RESULTS.tex}{\input{AUTO_RESULTS.tex}}{\emph{No certified science results available at preregistration.}}
+% SST-REPORT-SECTION:INTERPRETATION
+\section{Interpretation, limits, falsifiable predictions, and minimal follow-up experiments}
+A numerical benefit in paired-trajectory growth alone is not proof of shape stability, a steady translating solution, a knot-invariant conserved core, an SST particle, or a preferred $n=3$. Add centerline reconstruction, knot isotopy, translational symmetry reduction, and alternative finite-core profiles. A geometrically twisted ribbon without changed vorticity is the negative control.\IfFileExists{POST_RUN_DISCUSSION.tex}{\input{POST_RUN_DISCUSSION.tex}}{}
+\paragraph{Separate GPU run reports (v0.3.8, research diagnostic only).}
+The standalone precision lanes now publish per-run \texttt{REPORT.pdf} and a
+run-identified \texttt{\_DIAGNOSTIC\_FALSIFIER\_REPORT.pdf} sidecar. The
+unchanged scientific protocol is rendered with run-derived
+\texttt{AUTO\_RESULTS.tex}; if a LaTeX engine is absent, a conspicuously
+degraded diagnostic PDF is published instead. Neither output is a formal
+Framework native-worker attestation. The run-specific result fragment and
+its provenance/hash manifest are included in the diagnostic archive.
+
+% SST-REPORT-SECTION:REPRODUCIBILITY
+\section{Reproducibility and exact commands}
+In the portable instance built from the attached v1.1.2 ZIP (without external Framework paths), use \texttt{run\_all.cmd EULER\_CHECK} for 208-file source verification and \texttt{EULER\_API\_CHECK} for a v0.4.0 one-step coupled field/tracer reference check: \texttt{run\_all.cmd BACKEND\_PREFLIGHT}; \texttt{ATLAS\_VERIFY} if E010 admitted; tests; \texttt{FREEZE}; \texttt{BASIC}; \texttt{FULL}; \texttt{CERTIFY}. Framework emits unique output roots and PDF/ZIP reports; a 1-of-3 source run must fail closed for scientific certification.
+\paragraph{Experimental GPU precision check.} The independent v0.3.8 research lanes use
+\(x\simeq x_{\mathrm{hi}}+x_{\mathrm{lo}}\) with two explicitly
+binary32 real/imaginary fields for all Fourier butterflies, projection, and
+Runge--Kutta operations, and CUDA \texttt{float64}/\texttt{complex128}
+for a genuine binary64 device Euler solver. A one-step numerical comparison is
+required before expensive long-time studies. CUDA on Pascal GTX 1060 uses a
+CUDA 12.6-capable software build; CUDA 13 defaults are unsuitable. CUDA GPU
+performance and memory limitations must be measured, not assumed.
+% SST-REPORT-SECTION:NATIVE_SYCL_OPTIMIZATION_v039
+\section{Experimental native C++/Intel SYCL DD32 research lane (v0.3.10)}
+An optional independent C++/SYCL spectral Euler implementation is provided in
+the \texttt{native/sycl/} source directory. Its binary32x2 compensated
+radix-2 fast Fourier transform uses shared local memory within one GPU work-group
+per one-dimensional transform line. The same device-resident numerical lane
+includes the solenoidal projection, curl, nonlinearity and paired fourth-order
+Runge--Kutta integrator. Python initializes the analytic fields and assembles
+measurement/diagnostic reports. The original Framework 1.1.2 SYCL worker only
+supports its separate Biot--Savart contract; this new implementation does not
+claim that worker's identity or certification. Neither hardware execution,
+numerical parity, performance improvement nor physical stabilization has been
+established by source inspection or host-only tests. A failing native SYCL
+build, probe or run must be reported as NOT EXECUTED / BLOCKED, never PASS.
+
+
+\section{References}
+\begin{thebibliography}{99}
+\bibitem{EulerTrajectoryGenerator040} O. Iskandarani (2026), ``Euler Trajectory Resolution Generator v0.4.0, \emph{SST-Workbench local software release} (unpublished source archive \texttt{4\_A004\_EulerGenerator.zip}; exact code digests recorded in \texttt{SOURCE\_FILE\_MANIFEST.json}; no DOI assigned).
+\bibitem{Dekker1971} T.~J. Dekker (1971), ``A Floating-Point Technique for Extending the Available Precision,'' \emph{Numerische Mathematik} \textbf{18}, 224--242. DOI: \url{https://doi.org/10.1007/BF01397083}.
+\bibitem{CooleyTukey1965} J.~W. Cooley and J.~W. Tukey (1965), ``An algorithm for the machine calculation of complex Fourier series,'' \emph{Mathematics of Computation} \textbf{19}, 297--301. DOI: \url{https://doi.org/10.1090/S0025-5718-1965-0178586-1}.
+\bibitem{Ruban2018} V.~P. Ruban (2018), ``Long-lived quantum vortex knots,'' \emph{JETP Letters} \textbf{107}. DOI: \url{https://doi.org/10.1134/S0021364018050120}.
+\bibitem{Moffatt1969} H.~K. Moffatt (1969), ``The degree of knottedness of tangled vortex lines,'' \emph{Journal of Fluid Mechanics} \textbf{35}, 117--129. DOI: \url{https://doi.org/10.1017/S0022112069000991}.
+\bibitem{Orszag1971} S.~A. Orszag (1971), ``On the elimination of aliasing in finite-difference schemes by filtering high-wavenumber components,'' \emph{Journal of the Atmospheric Sciences} \textbf{28}, 1074. DOI: \url{https://doi.org/10.1175/1520-0469(1971)028<1074:OTEOAI>2.0.CO;2}.
+\bibitem{Turkington1989} B.~Turkington (1989), ``Vortex Rings with Swirl: Axisymmetric Solutions of the Euler Equations with Nonzero Helicity,'' \emph{SIAM Journal on Mathematical Analysis} \textbf{20}, 57--73. DOI: \url{https://doi.org/10.1137/0520005}.
+\end{thebibliography}
+\end{document}

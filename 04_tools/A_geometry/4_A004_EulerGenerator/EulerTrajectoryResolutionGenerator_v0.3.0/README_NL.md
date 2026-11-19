@@ -26,7 +26,7 @@ python -m pytest -q tests
 
 ### GPU-CMD’s en venv-selectie
 
-`run_gpu_studies.cmd` en `framework_preflight.cmd` kiezen automatisch de interpreter via `set_sst_python.cmd`:
+`run_gpu.cmd`, `run_gpu_studies.cmd` en `framework_preflight.cmd` kiezen automatisch de interpreter via `set_sst_python.cmd`:
 
 1. Bestaande omgevingsvariabele `SST_PYTHON` (wint altijd).
 2. Anders lokale `.env` in deze map (`SST_PYTHON`, `SST_GPU_LANE`, optioneel `SST_WORKBENCH_ROOT`).
@@ -35,27 +35,52 @@ python -m pytest -q tests
 
 Kopieer `.env.example` naar `.env` om te overriden. Ontbreekt het gekozen `python.exe`, dan stoppen de GPU-CMD’s met een fout (geen stille fallback naar systeem-Python).
 
-Gebruik exact de werkelijke paden naar je A075- en A077-bronmappen.
+Er zijn **twee** GPU-entrypoints (geen `run_studies.cmd` zoals in v0.2):
 
-### Eerste echte A077-GPU-run
+| CMD | Module | Doel |
+|---|---|---|
+| `run_gpu.cmd` | `resolver.gpu_run` | één run: `--provider` + `--source` + `--grid` … |
+| `run_gpu_studies.cmd` | `resolver.gpu_studies` | studiecampagne: `--a075-root` / `--a077-root` (+ optioneel `--providers`) |
+
+Gebruik exact bestaande bronmappen; placeholders zoals `C:\WERKELIJK_PAD\...` bestaan niet. Voor A075-v0.2.10 moet de Ruban-seed aanwezig zijn onder `inputs\a007\` (oudere trees: `inputs\ruban_t23\`).
+
+### Eerste echte A077-GPU-run (single)
 
 ```bat
 run_gpu.cmd --provider a077 --source "C:\workspace\projects\SST-Workbench\01_research\A_falsifiers\A077_Electron_Layer_Leapfrogging\A077-v0.1.2" --grid 64 --time 0.02 --dt 0.002 --markers 16 --precision dd32-tracer --vram-limit-gib 12 --ram-limit-gib 16 --execute
 ```
 
-### Eerste echte A075-GPU-run
+### Eerste echte A075-GPU-run (single)
 
 ```bat
-run_gpu.cmd --provider a075 --source "C:\WERKELIJK_PAD\A075-v0.2.10" --grid 64 --time 0.02 --dt 0.002 --markers 16 --precision dd32-tracer --vram-limit-gib 12 --ram-limit-gib 16 --execute
+run_gpu.cmd --provider a075 --source "C:\workspace\projects\SST-Workbench\01_research\A_falsifiers\A075_hydrodynamische_resonante_invanging\A075-v0.2.10" --grid 64 --time 0.02 --dt 0.002 --markers 16 --precision dd32-tracer --vram-limit-gib 12 --ram-limit-gib 16 --execute
 ```
 
 ### Studieplanner; géén berekeningen totdat --execute expliciet is opgegeven
 
+Standaard plant `--providers a075 a077`, dus beide roots zijn verplicht. Alleen A077:
+
 ```bat
-run_gpu_studies.cmd --a075-root "C:\WERKELIJK_PAD\A075-v0.2.10" --a077-root "C:\workspace\projects\SST-Workbench\01_research\A_falsifiers\A077_Electron_Layer_Leapfrogging\A077-v0.1.2" --profile pilot --studies all --memory-limit-gib 12 --ram-limit-gib 16
+run_gpu_studies.cmd --providers a077 --a077-root "C:\workspace\projects\SST-Workbench\01_research\A_falsifiers\A077_Electron_Layer_Leapfrogging\A077-v0.1.2" --profile pilot --studies all --memory-limit-gib 12 --ram-limit-gib 16
 ```
 
-Voeg na beoordeling van het plan `--execute --skip-unaffordable` toe. `--skip-unaffordable` maakt een onvolledige campagne, geen PASS.
+Beide providers (eerst plan zonder `--execute`):
+
+```bat
+run_gpu_studies.cmd --a075-root "C:\workspace\projects\SST-Workbench\01_research\A_falsifiers\A075_hydrodynamische_resonante_invanging\A075-v0.2.10" --a077-root "C:\workspace\projects\SST-Workbench\01_research\A_falsifiers\A077_Electron_Layer_Leapfrogging\A077-v0.1.2" --profile pilot --studies all --memory-limit-gib 12 --ram-limit-gib 16
+```
+
+Voeg na beoordeling van het plan `--execute --skip-unaffordable` toe. `--skip-unaffordable` maakt een onvolledige campagne, geen PASS. Profile `qualification` plant grotere N (vaak >16–32 GiB); zonder hogere limiet of `--skip-unaffordable` weigert de planner fail-closed.
+
+### Spatial ladder vanaf N=96 tot VRAM-grens
+
+Op een Arc A770 (16 GB, tool reserveert 25% → effectief ~11.7 GiB) met gelijke stappen:
+
+```bat
+run_gpu_studies.cmd --providers a077 --a077-root "C:\workspace\projects\SST-Workbench\01_research\A_falsifiers\A077_Electron_Layer_Leapfrogging\A077-v0.1.2" --profile pilot --studies spatial --spatial-from 96 --spatial-levels 5 --memory-limit-gib 12 --ram-limit-gib 32
+```
+
+`--spatial-to` is optioneel (default = grootste even N binnen `--memory-limit-gib` / `--ram-limit-gib`). Daarna dezelfde regel + `--execute`.
 
 ### Framework DD32 SYCL-rooktest (afzonderlijke Biot–Savart-kernel)
 

@@ -1,0 +1,351 @@
+{
+  "schema": "SST-SCIENCE-CONTRACT-2",
+  "research_question": "Can two axisymmetric finite-core vortex ring ensembles have identical observable ring position and instantaneous velocity at t=0 but statistically different subsequent ring trajectories conditioned on a binary observation at t=-delta, and does that persist in converged full Euler dynamics?",
+  "objective": "Falsify sufficiency of a measured instantaneous ring state under a precisely specified reduced Biot-Savart model; independently test numerical convergence, source provenance, and hardware backends. Do not infer full Euler memory, thermodynamic work or SST Swirl Clock.",
+  "null_hypothesis": "H0_model: conditioned future position distributions given the same X0 and Xdot0 are exchangeable under shuffled earlier labels, at the preregistered measurement noise. H0_physical is unresolved until true E010-derived Euler dynamics qualifies.",
+  "alternative_hypothesis": "H1_model: JSD between M1-conditioned future z outcomes is above the 99th percentile of a 499-permutation null with p<=0.01 and exceeds 0.03 nat; fully-identical-hidden control must not reject.",
+  "assumptions": [
+    "All 9 loops are exactly coaxial and circular; the first two are observable, 7 form hidden environment, with fixed strictly positive circulations. This is a model ansatz, not a full 3D incompressible Euler solution.",
+    "No forcing, viscosity, reconnection or numerical remeshing is introduced. Regularized Biot-Savart midpoint segment integration is a screening approximation.",
+    "All model numbers are dimensionless: length R_ref, circulation Gamma_ref, time R_ref^2/Gamma_ref; energy rho_ref Gamma_ref^2 R_ref. No canonical SST constants are fitted into the model.",
+    "Initial observation X0 contains both observable radii and axial positions (4 components) AND corresponding derivatives (4 components); under coaxial symmetry these determine the pointwise ring initial velocities.",
+    "Velocity-matching is enforced via a rank-4 response operator with a 3-dimensional hidden circulation nullspace; hidden total circulation configurations differ.",
+    "Binary earlier measurement M1 is the sign of the first ring z at t=-0.4 relative to a base-reference threshold independent of history labels. The second measurement at t=0 has equal X0 and Xdot0 in both ensembles.",
+    "At t=0 no externally controlled actuation occurs. Measurement noise in final observed z is Gaussian sigma=4e-5. Exactly 40 trials for each hidden-perturbation sign; random seeds fixed before observation.",
+    "E010 v0.4.0 read-only index pin and adapter v0.1.0 provide a DISTINCT trefoil geometry intake branch; that geometry is NOT used by the synthetic circular-ring trajectory model and has no dynamical admission.",
+    "All output statistics are exploratory for a manufactured model nullspace, not an independent experiment and not evidence for a distinct SST physical mechanism."
+  ],
+  "symbols": [
+    {
+      "symbol": "R_i",
+      "meaning": "radius of coaxial ring i",
+      "si_unit": "m",
+      "dimensions": "L"
+    },
+    {
+      "symbol": "z_i",
+      "meaning": "axial center of ring i",
+      "si_unit": "m",
+      "dimensions": "L"
+    },
+    {
+      "symbol": "Gamma_i",
+      "meaning": "circulation of ring i",
+      "si_unit": "m^2 s^-1",
+      "dimensions": "L^2 T^-1"
+    },
+    {
+      "symbol": "a",
+      "meaning": "regularization core radius",
+      "si_unit": "m",
+      "dimensions": "L"
+    },
+    {
+      "symbol": "v",
+      "meaning": "fluid velocity",
+      "si_unit": "m s^-1",
+      "dimensions": "L T^-1"
+    },
+    {
+      "symbol": "B_{ij}",
+      "meaning": "instantaneous velocity response to unit circulation",
+      "si_unit": "m^-1",
+      "dimensions": "L^-1"
+    },
+    {
+      "symbol": "delta Gamma_B",
+      "meaning": "hidden circulation change",
+      "si_unit": "m^2 s^-1",
+      "dimensions": "L^2 T^-1"
+    },
+    {
+      "symbol": "delta t",
+      "meaning": "measurement delay",
+      "si_unit": "s",
+      "dimensions": "T"
+    },
+    {
+      "symbol": "T_f",
+      "meaning": "physical final evolution time",
+      "si_unit": "s",
+      "dimensions": "T"
+    },
+    {
+      "symbol": "D_JS",
+      "meaning": "Jensen-Shannon divergence",
+      "si_unit": "1",
+      "dimensions": "1"
+    },
+    {
+      "symbol": "E",
+      "meaning": "regularized filament energy surrogate",
+      "si_unit": "J",
+      "dimensions": "M L^2 T^-2"
+    }
+  ],
+  "equations": [
+    {
+      "id": "E1",
+      "purpose": "Reference unforced incompressible Euler dynamics",
+      "latex": "\\partial_t\\mathbf v+(\\mathbf v\\cdot\\nabla)\\mathbf v=-\\nabla p/\\rho_{\\!f},\\ \\nabla\\cdot\\mathbf v=0",
+      "inputs": [
+        "v",
+        "p",
+        "rho_f"
+      ],
+      "outputs": [
+        "Euler evolution"
+      ],
+      "dimensional_check": "Both sides acceleration L T^-2."
+    },
+    {
+      "id": "E2",
+      "purpose": "Reduced regularized Biot-Savart velocity",
+      "latex": "\\mathbf u(\\mathbf x)=\\sum_j\\frac{\\Gamma_j}{4\\pi}\\oint_{K_j}\\frac{d\\boldsymbol\\ell\\times(\\mathbf x-\\mathbf r)}{(|\\mathbf x-\\mathbf r|^2+a^2)^{3/2}}",
+      "inputs": [
+        "Gamma_i",
+        "a",
+        "ring geometry"
+      ],
+      "outputs": [
+        "v"
+      ],
+      "dimensional_check": "Circulation L^2/T times length^2/length^3 gives L/T."
+    },
+    {
+      "id": "E3",
+      "purpose": "Axisymmetric ring dynamical state",
+      "latex": "\\dot R_i=u_R(R_i,0,z_i),\\qquad\\dot z_i=u_z(R_i,0,z_i)",
+      "inputs": [
+        "ring radii and z",
+        "v"
+      ],
+      "outputs": [
+        "dR/dt",
+        "dz/dt"
+      ],
+      "dimensional_check": "Both sides L/T."
+    },
+    {
+      "id": "E4",
+      "purpose": "Hidden circulation nullspace matching constraint",
+      "latex": "A\\delta\\boldsymbol\\Gamma_B=0,\\quad A_{\\alpha j}=\\partial\\dot X_\\alpha/\\partial\\Gamma_{B,j}",
+      "inputs": [
+        "A",
+        "delta Gamma_B"
+      ],
+      "outputs": [
+        "matched initial derivatives"
+      ],
+      "dimensional_check": "A has dimension L^-1; A*Gamma has L/T. Numerical SVD tolerance in source."
+    },
+    {
+      "id": "E5",
+      "purpose": "Two-time history classification",
+      "latex": "M_1=\\mathbb{1}[z_1(-\\delta t)\\ge z_{1,\\mathrm{base}}(-\\delta t)]",
+      "inputs": [
+        "z(-lag)",
+        "baseline z"
+      ],
+      "outputs": [
+        "M1"
+      ],
+      "dimensional_check": "Comparison of two lengths; indicator is dimensionless."
+    },
+    {
+      "id": "E6",
+      "purpose": "Preregistered JSD between conditioned future observations",
+      "latex": "D_{\\rm JS}(P_0,P_1)=\\tfrac12D_{\\rm KL}(P_0\\Vert Q)+\\tfrac12D_{\\rm KL}(P_1\\Vert Q),\\ Q=(P_0+P_1)/2",
+      "inputs": [
+        "empirical conditional outcome histograms"
+      ],
+      "outputs": [
+        "D_JS"
+      ],
+      "dimensional_check": "All probabilities and JS dimensionless nats."
+    },
+    {
+      "id": "E7",
+      "purpose": "Symmetric regularized line energy and interaction",
+      "latex": "E_{ij}=\\frac{\\rho_{\\!f}\\Gamma_i\\Gamma_j}{8\\pi}\\oint_{K_i}\\oint_{K_j}\\frac{d\\boldsymbol\\ell_i\\cdot d\\boldsymbol\\ell_j}{\\sqrt{|\\mathbf r_i-\\mathbf r_j|^2+a^2}}",
+      "inputs": [
+        "rho_f",
+        "Gamma_i",
+        "geometry"
+      ],
+      "outputs": [
+        "Eij"
+      ],
+      "dimensional_check": "rho * Gamma^2 * length -> energy J."
+    },
+    {
+      "id": "E8",
+      "purpose": "Energy budget for two visible rings and hidden background",
+      "latex": "E_\\mathrm{total}=E_\\mathrm{ring}+E_\\mathrm{background}+E_\\mathrm{interaction}",
+      "inputs": [
+        "Eij"
+      ],
+      "outputs": [
+        "energy budget"
+      ],
+      "dimensional_check": "All components in J; derivative in W."
+    },
+    {
+      "id": "E9",
+      "purpose": "Characteristic reference units",
+      "latex": "t_{\\rm ref}=R_{\\rm ref}^2/\\Gamma_{\\rm ref},\\quad E_{\\rm ref}=\\rho_{\\rm ref}\\Gamma_{\\rm ref}^2R_{\\rm ref}",
+      "inputs": [
+        "R_ref",
+        "Gamma_ref",
+        "rho_ref"
+      ],
+      "outputs": [
+        "time scale",
+        "energy scale"
+      ],
+      "dimensional_check": "R^2/Gamma -> s; rho Gamma^2 R -> J."
+    }
+  ],
+  "observables": [
+    {
+      "id": "O1",
+      "definition": "Both observed rings radii/z and all four corresponding initial time derivatives; exact nullspace-matched within tolerance 1e-11 in dimensionless velocity",
+      "equation_refs": [
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "unit": "R_ref, Gamma_ref/R_ref"
+    },
+    {
+      "id": "O2",
+      "definition": "Binary earlier measurement of z1(-delta t) at delay 0.4; label threshold computed from the base trajectory",
+      "equation_refs": [
+        "E5"
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "O3",
+      "definition": "Later measured z1(T=0.4) including fixed Gaussian sensor noise sigma=4e-5; JSD, permutation p and bootstrap CI95",
+      "equation_refs": [
+        "E6"
+      ],
+      "unit": "R_ref, 1"
+    },
+    {
+      "id": "O4",
+      "definition": "Energy surrogate component ledger and closure/resolution diagnostics",
+      "equation_refs": [
+        "E7",
+        "E8"
+      ],
+      "unit": "rho_ref Gamma_ref^2 R_ref"
+    },
+    {
+      "id": "O5",
+      "definition": "E010-v0.4.0 independent trefoil seed record/hash intake, not in reduced ring evolution",
+      "equation_refs": [
+        "E1"
+      ],
+      "unit": "metadata only"
+    }
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "operation": "Verify Framework runtime SHA-256 and freeze protocol, then create unique output root",
+      "formula_refs": [
+        "E9"
+      ],
+      "gate": "G0"
+    },
+    {
+      "id": "S2",
+      "operation": "Read pinned E010 v0.4.0 trefoil via read-only adapter; reconcile project.json source contract, atlas index and exact record, or block",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G1"
+    },
+    {
+      "id": "S3",
+      "operation": "Build ring response B and 4-by-7 hidden response A; verify rank exactly 4, nullspace dimension 3 and initial velocity match <=1e-11",
+      "formula_refs": [
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "gate": "G2"
+    },
+    {
+      "id": "S4",
+      "operation": "Integrate N=80 conditional histories backward by 0.4 and forward by T=0.4 with RK4 at dt=.02, nseg=32, a=.16",
+      "formula_refs": [
+        "E3",
+        "E5"
+      ],
+      "gate": "G3"
+    },
+    {
+      "id": "S5",
+      "operation": "Compute JSD with 24 fixed bins and Laplace .5 pseudocount, 499 label permutations and 399 bootstrap resamples, plus identical-hidden negative control",
+      "formula_refs": [
+        "E6"
+      ],
+      "gate": "G3"
+    },
+    {
+      "id": "S6",
+      "operation": "Run independent-provider confirmation only when independent data exists; same source perturbations are not independent",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G4"
+    },
+    {
+      "id": "S7",
+      "operation": "Run time dt=.04/.02/.01 at N=32 and N=16/32/64 at dt=.02 with physical T=.4; include separate a=.12/.16/.20 sensitivity",
+      "formula_refs": [
+        "E2",
+        "E3"
+      ],
+      "gate": "G5"
+    },
+    {
+      "id": "S8",
+      "operation": "Run ACTUAL torch XPU/CUDA finite-time RK4 on GPU when present and report relative error to CPU, not merely device probe",
+      "formula_refs": [
+        "E2",
+        "E3"
+      ],
+      "gate": "G6"
+    },
+    {
+      "id": "S9",
+      "operation": "Test second source-family only with actual verified E010 dynamical trajectories",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G7"
+    },
+    {
+      "id": "S10",
+      "operation": "Require full 3D Euler, finite-core energy conservation, independent backend/source validation before claiming physical hidden-mode exchange",
+      "formula_refs": [
+        "E1",
+        "E7",
+        "E8"
+      ],
+      "gate": "G8"
+    }
+  ],
+  "falsification_criteria": [
+    "Model-memory null is rejected (screening PASS) only if matching initial geometry <=1e-13 and velocity <=1e-11, history counts >=20 each, JSD >0.03 and >99th percentile of 499-label permutation control, p<=0.01, identical-hidden negative control p>0.01.",
+    "Spatiotemporal convergence gate G5 FAIL if either dt-halving order <=2.5 or finest dt discrepancy >=1e-6, or N32 to N64 l2 discrepancy >=5e-5 or difference ratio N16/32 to N32/64 <=1.5. Do not call these full-Euler convergence limits.",
+    "Source gate G1 UNRESOLVED unless runtime SOURCE_MANIFEST reports actual existing E010 project.json and read-only adapter reads E010-v0.4.0 index with exact expected SHA-256 and research_only is false.",
+    "GPU G6 UNRESOLVED unless real XPU/CUDA device executes the model kernel; float32 relative L2 must <3e-4. No CPU emulation qualifies.",
+    "G8 remains UNRESOLVED unless 3D Euler/finite-core/physical energy flow/independent cross-source evidence are all separately qualified. A positive G3 cannot promote G8.",
+    "All scientific protocol changes after FREEZE require a distinct version; never change v0.1.0 or silently promote analytic control."
+  ]
+}

@@ -1,0 +1,52 @@
+[project]
+id = "A080"
+name = "Twisted_Torus_Euler_Growth"
+version = "v0.3.14"
+package = "experiment"
+profile = "gpu"
+framework_version = "1.1.2"
+
+[blind]
+enabled = true
+policy_file = "blind_policy.json"
+
+[report]
+tex = "report/FALSIFIER_REPORT.tex"
+require_complete_before_freeze = true
+compile_pdf = true
+pdf_required = true
+publish_to_instance_parent = true
+
+[run]
+seed = 123456789
+
+# At least two independent executed scientific implementations from py / cpp / gpu.
+# intel uses native SYCL DD32; cuda uses native CUDA FP64 when explicitly selected.
+[auto_backends]
+enabled = true
+minimum_science_backends = 2
+require_minimum = true
+
+[gpu]
+provider = "intel"
+precision = "float32"
+# Explicit torch XPU FP32 GPU science SCREENING_ONLY; this is NOT DD32. No fallback.
+# Standard frozen framework route remains torch FP32 for compatibility.
+# v0.3.13 provides *separate* Intel DD32 and CUDA FP64 research runs.
+# Do NOT relabel those as framework sycl-native-dd32/cuda-native-fp64 until a
+# real full-Euler native worker implements their science kernel and is attested.
+
+[atlas]
+enabled = false
+version = "E010-v0.4.0"
+bridge_version = "v0.1.0"
+require_for_run = false
+
+[backends.sycl]
+enabled = true  # allow G6 screening diagnostics; does not claim native SYCL Euler worker
+
+[backends.cpp]
+enabled = true
+
+# v0.3.11 retains opt-in native SYCL DD32 research lane using run_gpu_dd32_native.cmd.
+# It is deliberately separate from the frozen 2-of-3 Framework backend matrix.

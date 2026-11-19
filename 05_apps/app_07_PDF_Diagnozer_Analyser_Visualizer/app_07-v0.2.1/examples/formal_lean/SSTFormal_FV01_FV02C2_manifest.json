@@ -1,0 +1,197 @@
+{
+  "schema": "SST-FORMAL-REPORT-INPUT-1",
+  "report_id": "SSTFormal-FV01-FV02C2-20261112",
+  "reported_at": "2026-11-12",
+  "repo_path": "C:\\workspace\\projects\\NavierStokesAndEuler",
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "inputs": {
+    "base_repository": "Swirl-String-Theory/NavierStokesAndEuler fork of openai/NavierStokesAndEuler",
+    "independent_Euler_comparator": "User-reported PASS: Euler.euler_breakdown_R3; Euler.exists_compact_smooth_euler_singularity; Lean kernel and nanoda kernel; landrun sandbox NOT_EXECUTED on Windows",
+    "Euler_equation": "3D incompressible unforced inviscid Euler",
+    "proof_scope": "Passive clock reparameterization of the pre-existing Euler solution; no new force or modified pressure law",
+    "clock_rate": "Globally continuous and strictly positive real q(t); arbitrary bounded q is not automatically physically derived",
+    "clock_time": "tau(t) = integral_0^t q(s) ds",
+    "endpoint_domain": "Positive finite maximal Euler lifespan T*, operational endpoint tau*; inverse clock defined on the relevant interval",
+    "norm": "Actual Euler C1 velocity norm and ENNReal Filter.limsup, not a numerically sampled approximation",
+    "axiom_policy": "Only propext, Classical.choice, Quot.sound; no sorryAx (user-reported)",
+    "execution_policy": "REPORT ONLY; existing source and output never overwritten by renderer",
+    "numerical_lane": "Not applicable to formal Lean proof; no Python/C++ vs Arc/CUDA simulations executed",
+    "security": "No source contract or hidden reveal keys inferred from a PDF"
+  },
+  "goals": [
+    "FV01: prove no global smooth Euler solution is created by an added passive clock",
+    "FV02-A: establish endpoint-unboundedness equivalence under supplied endpoint correspondence",
+    "FV02-B: derive endpoint correspondence from a continuous strictly positive integrated clock and inverse",
+    "FV02-C1: connect the transformation to the actual unforced Euler C1 norm and finite ENNReal thresholds",
+    "FV02-C2: derive direct Filter.limsup = top at the operational endpoint",
+    "Do not promote formal-theorem PASS to a claim of physical SST stabilization or numerical Euler regularity"
+  ],
+  "stages": [
+    {
+      "id": "FV01",
+      "version": "v0.1.0",
+      "branch": "sst/formal-passive-clock-v0.1.0",
+      "commit": "f29de7a",
+      "build_script": "run_sstformal_passiveclock.cmd",
+      "build_log": "evidence/sstformal_passiveclock_build.log",
+      "validation_file": null,
+      "source_files": [
+        "SSTFormal/PassiveClock.lean"
+      ],
+      "status": "PASS_LOCAL_LEAN_USER_REPORTED",
+      "reported_exit_code": 0,
+      "no_sorryAx_reported": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "goal": "Establish global Euler breakdown after a passive clock addition and unboundedness under a surjective time change.",
+      "result": "Both reported Lean proof targets accepted; only permitted axioms.",
+      "assumptions": [
+        "Original unforced Euler comparator theorem imported",
+        "Passive clock does not alter velocity or pressure equations",
+        "Surjective time mapping for the generic unboundedness lemma"
+      ],
+      "theorems": [
+        "SSTFormal.passiveClock_breakdown_R3",
+        "SSTFormal.unbounded_iff_after_surjective_time_change"
+      ]
+    },
+    {
+      "id": "FV02A",
+      "version": "v0.2.0",
+      "branch": "sst/formal-clock-endpoint-v0.2.0",
+      "commit": "553a61f",
+      "build_script": "run_sstformal_clockendpoint.cmd",
+      "build_log": "evidence/sstformal_clockendpoint_build.log",
+      "validation_file": "evidence/VALIDATION_FV02A.json",
+      "source_files": [
+        "SSTFormal/ClockEndpoint.lean"
+      ],
+      "status": "PASS_LOCAL_LEAN_USER_REPORTED",
+      "reported_exit_code": 0,
+      "no_sorryAx_reported": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "goal": "Show endpoint-unboundedness equivalence for a stipulated endpoint clock correspondence.",
+      "result": "Two endpoint theorems accepted with permitted axioms.",
+      "assumptions": [
+        "Explicit endpoint-correspondence premise",
+        "Real-valued scalar observable"
+      ],
+      "theorems": [
+        "SSTFormal.unboundedNearLeft_iff_after_endpoint_clock",
+        "SSTFormal.endpoint_blowup_survives_passive_clock"
+      ]
+    },
+    {
+      "id": "FV02B",
+      "version": "v0.3.0",
+      "branch": "sst/formal-clock-endpoint-v0.3.0",
+      "commit": "82a4341",
+      "build_script": "run_sstformal_clockintegral_v0.3.0.cmd",
+      "build_log": null,
+      "validation_file": "SSTFormal/VALIDATION_FV02B.json",
+      "source_files": [
+        "SSTFormal/ClockIntegral.lean"
+      ],
+      "status": "PASS_LOCAL_LEAN_USER_REPORTED",
+      "reported_exit_code": 0,
+      "no_sorryAx_reported": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "goal": "Construct integrated clock, strictly monotone primitive, inverse, and endpoint correspondence.",
+      "result": "Six stage-B theorems accepted by local Lean according to user validation.",
+      "assumptions": [
+        "Continuous q on real line",
+        "q(t) > 0 for all real t",
+        "Finite positive T",
+        "Real-valued observable"
+      ],
+      "theorems": [
+        "SSTFormal.clockPrimitive_hasDerivAt",
+        "SSTFormal.clockPrimitive_strictMono",
+        "SSTFormal.clockPrimitive_exists_preimage",
+        "SSTFormal.inverseClock_spec",
+        "SSTFormal.inverseClock_endpointCorrespondence",
+        "SSTFormal.unboundedNearLeft_iff_after_integrated_clock"
+      ],
+      "remarks": "Local fix: unfold clockPrimitive before integral_hasDerivAt_right; remove unused binder and deprecated dif_pos."
+    },
+    {
+      "id": "FV02C1",
+      "version": "v0.4.0",
+      "branch": "sst/formal-clock-euler-c1-v0.4.0",
+      "commit": "6be6f19",
+      "build_script": "run_sstformal_clockeulerc1_v0.4.0.cmd",
+      "build_log": null,
+      "validation_file": "SSTFormal/VALIDATION_FV02C1.json",
+      "source_files": [
+        "SSTFormal/ClockEulerC1.lean"
+      ],
+      "status": "PASS_LOCAL_LEAN_USER_REPORTED",
+      "reported_exit_code": 0,
+      "no_sorryAx_reported": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "goal": "Bridge the integrated clock to the actual Euler C1 norm and finite ENNReal thresholds.",
+      "result": "Six C1 bridge theorems accepted; no warnings, no sorryAx; previous modules unchanged.",
+      "assumptions": [
+        "Integrated clock hypotheses from FV02B",
+        "Actual Euler C1 norm in formalization",
+        "Inherited finite-time blowup Euler result"
+      ],
+      "theorems": [
+        "SSTFormal.eulerC1RealProfile_eq",
+        "SSTFormal.eulerC1RealProfile_unboundedNearLeft",
+        "SSTFormal.eulerC1_unbounded_after_integrated_clock",
+        "SSTFormal.ennUnboundedNearLeft_of_real",
+        "SSTFormal.eulerC1ENN_unbounded_after_integrated_clock",
+        "SSTFormal.eulerC1_ofReal_eq_comparator"
+      ]
+    },
+    {
+      "id": "FV02C2",
+      "version": "v0.5.0",
+      "branch": "sst/formal-clock-euler-c1limsup-v0.5.0",
+      "commit": "65f0c27",
+      "build_script": "run_sstformal_clockeulerc1limsup_v0.5.0.cmd",
+      "build_log": null,
+      "validation_file": null,
+      "source_files": [
+        "SSTFormal/ClockEulerC1Limsup.lean"
+      ],
+      "status": "PASS_LOCAL_LEAN_USER_REPORTED",
+      "reported_exit_code": 0,
+      "no_sorryAx_reported": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "goal": "Prove direct ENNReal Filter.limsup = top for actual Euler C1 under integrated passive clock.",
+      "result": "Three C2 theorems accepted by local Lean, exitcode 0, only allowed axioms.",
+      "assumptions": [
+        "FV02B integrated positive continuous clock",
+        "FV02C1 actual Euler C1 norm bridge",
+        "Unforced Euler maximal lifespan theorem"
+      ],
+      "theorems": [
+        "SSTFormal.enn_limsup_eq_top_of_unboundedNearLeft",
+        "SSTFormal.eulerC1ENN_limsup_before_integrated_clock",
+        "SSTFormal.eulerC1ENN_limsup_after_integrated_clock"
+      ],
+      "remarks": "Local fix: replaced invalid .Limsup projection with rw [<- Filter.limsup_comp]. Earlier A/B/C1 modules unchanged."
+    }
+  ]
+}

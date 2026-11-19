@@ -1,0 +1,43 @@
+% AUTO-GENERATED. Do not edit; generated from frozen science_contract.json.
+\subsection*{Machine-readable science contract}
+\begin{description}
+\item[Research question] For an independently specified synthetic 2x2 alternating-pole cuboid array and anisotropic pyrolytic graphite plate, do magnetostatic quadrature, finite-plate energy and two refinement axes yield a reproducible stable translational force-balance point? Can any SST alternative predict it independently?
+\item[Objective] A083 v0.1.1 establishes a non-fitted Maxwell/material reference and tests dimensionality, pole inversion, convergence and horizontal restoring curvature. No real measurement, optical dynamics, SST electromagnetic closure or physical SST certification is claimed.
+\item[$H_0$] H0: linear anisotropic diamagnetic energy U\_mag=-(1/2mu0) integral B\_i chi\_ij B\_j dV together with gravity determines synthetic equilibrium; the numerical implementation converges. This is a computational control, not a test against experiment.
+\item[$H_1$] H1: SST-derived independent energy functional predicts the measured equilibrium and transport without importing the Maxwell energy or measured susceptibilities. For v0.1.1 no such functional or measured data exists; H1 is NOT\_EVALUABLE.
+\end{description}
+\subsubsection*{Registered equations}
+\paragraph{E1: External magnetic induction from cuboid faces}
+\begin{equation}
+B(r)=\frac{B_r}{4\pi}\sum_{f} s_f\int_{A_f}\frac{r-r_f}{|r-r_f|^3}dA_f
+\end{equation}
+\noindent\textit{Dimensional check:} Surface integral m\textasciicircum{}-1, integrand (r-rprime)/|r-rprime|\textasciicircum{}3 has m\textasciicircum{}-2 and area m\textasciicircum{}2 so dimensionless; B\_r carries tesla.\\
+\paragraph{E2: Anisotropic magnetic potential of finite plate}
+\begin{equation}
+U_{mag}=-\frac1{2\mu_0}\int_V B_i\chi_{ij}B_j\,dV
+\end{equation}
+\noindent\textit{Dimensional check:} B\textasciicircum{}2/mu0 has J/m\textasciicircum{}3; integral dV gives J.\\
+\paragraph{E3: Lift and weight force balance}
+\begin{equation}
+F_z(z)=-\frac{dU_{mag}}{dz},\quad F_g=\rho_g Vg,\quad F_z(z_0)=F_g
+\end{equation}
+\noindent\textit{Dimensional check:} dU/dz = J/m = N and rho V g = kg*m/s\textasciicircum{}2 = N.\\
+\paragraph{E4: Lateral curvature and pole inversion invariance}
+\begin{equation}
+k_x=\partial_x^2U_{mag},\ k_y=\partial_y^2U_{mag},\quad U_{mag}[-B]=U_{mag}[B]
+\end{equation}
+\noindent\textit{Dimensional check:} d\textasciicircum{}2U/dx\textasciicircum{}2 has J/m\textasciicircum{}2=N/m; reversal compares energies in J.\\
+\paragraph{E5: Quadrature error estimates}
+\begin{equation}
+\epsilon_q=\frac{|z_{q_2}-z_{q_1}|}{z_{q_2}},\quad \epsilon_p=\frac{|z_{p_2}-z_{p_1}|}{z_{p_2}}
+\end{equation}
+\noindent\textit{Dimensional check:} Ratios of lengths yield dimensionless errors.\\
+\subsubsection*{Registered code-to-mathematics steps}
+\begin{enumerate}
+\item \textbf{S1} [G1; equations E1]: Verify released 163-source v1.1.2 canonical frozen runtime manifest and preregister baseline geometry; no fit parameters.
+\item \textbf{S2} [G2; equations E1]: Construct independent top/bottom surface charge patches for each cuboid with Gauss-Legendre tensor quadrature and compute B.
+\item \textbf{S3} [G2; equations E2, E3]: Integrate B\textasciicircum{}T chi B over graphite square and solve F\_z=mg for reference height.
+\item \textbf{S4} [G2; equations E4]: Check pole inversion and finite lateral energy curvature of the rigid plate.
+\item \textbf{S5} [G2; equations E5]: Repeat independently for surface orders 12,16,20,24 and plate orders 7,11,15,19.
+\item \textbf{S6} [G10; equations E1]: When target GPU exists, execute true CUDA FP64 independent torch GPU field kernel; do not mark unrun GPU PASS.
+\end{enumerate}

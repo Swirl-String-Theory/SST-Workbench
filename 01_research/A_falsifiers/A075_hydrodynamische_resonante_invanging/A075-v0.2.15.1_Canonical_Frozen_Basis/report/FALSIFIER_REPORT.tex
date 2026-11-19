@@ -1,0 +1,201 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,bm,booktabs,longtable,array}
+\usepackage{graphicx,xcolor,hyperref}
+\newcommand{\vswirl}{\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}}
+\newcommand{\rhoF}{\rho_{\!f}}
+\newcommand{\rhoE}{\rho_{\!E}}
+\newcommand{\rhoM}{\rho_{\!m}}
+\newcommand{\rc}{r_c}
+\title{A075-v0.2.15.1\\Ruban $T(2,3)$ Jacobian and Krylov Conditioning\\Falsification Protocol and Report}
+\author{SST-Workbench --- A007/A075 research line}
+\date{12 November 2026 --- DEVELOPMENT; framework v1.1.2 RC2 target}
+\begin{document}\maketitle
+\noindent\textbf{Epistemic gate: EQUILIBRIUM\_UNRESOLVED / SPECTRUM\_BLOCKED}.\\
+\textit{Framework target: v1.1.2 RC2, not yet frozen or executed for this independent addon.}
+This protocol source is a new version, separate from the 30 October v0.2.14 report.
+
+% SST-REPORT-SECTION:IDENTIFICATION
+\section{Identification, scope and status}
+Catalogue A075, version v0.2.15.1; authentic A007 $T(2,3)$, $B_0=77/500$, $R_0=1$.
+The selected model is Ruban's regularized filament Biot--Savart operator plus local induction.
+The selected input is a locally SHA-256-verified v0.2.14 \texttt{N1280} candidate, not
+an independently observed vortex trajectory. Only the Python FP64/Numba research lane
+was actually executed. C++ and Intel Arc/CUDA lanes are \texttt{NOT\_EXECUTED}.
+
+% SST-REPORT-SECTION:QUESTION
+\section{Research question}
+Why does the gauge-fixed Newton--Krylov correction to Ruban's relative equilibrium,
+$J\Delta y=-F(y)$, converge slowly even though the velocity quadrature agrees with
+an independent Gauss--Legendre holdout? Can an independently measured true linear
+residual be reduced sufficiently before a spatial equilibrium campaign starts?
+
+% SST-REPORT-SECTION:HYPOTHESES
+\section{Competing hypotheses}
+$H_0$: the reported low nonlinear residual does not meet a qualified linear correction
+or continuum-equilibrium test; a deficient preconditioner, unresolved null directions,
+or a locally ineffective Newton step remains possible. $H_1$: the true normalized
+linear residual is at most $2\times10^{-2}$, Newton stops with $\epsilon\le10^{-8}$,
+and this state survives independent quadrature and subsequently three-grid tests.
+Failing $H_1$'s numerical gates does not prove physical instability.
+
+% SST-REPORT-SECTION:ASSUMPTIONS
+\section{Assumptions and known limits}
+The filament is closed and smooth, free of forcing, and represented by a periodic
+trigonometric interpolant. Dimensional circulation is $[\Gamma]=L^2/T$; the model
+uses $\Gamma=2\pi$ and regulator $\delta=0.05R_0$. Its regulator is \emph{not}
+a calibrated finite Euler-vorticity core. The normal-graph chart is local. The two
+axial phase conditions remove only two explicit rigid symmetries. No global
+Krylov singularity theorem or 3D Euler-spectrum result follows from this calculation.
+
+% SST-REPORT-SECTION:SYMBOLS
+\section{Symbols and dimensional checks}
+\begin{longtable}{lll}\toprule Symbol & Definition & Dimension\\\midrule\endhead
+$\mathbf X$ & Filament centreline & $L$\\
+$\delta$ & Regularization length & $L$\\
+$\Gamma$ & Circulation & $L^2/T$\\
+$U$ & Axial translation speed & $L/T$\\
+$\Omega$ & Axial angular rate & $1/T$\\
+$F$ & Scaled normal residual and phase conditions & $1$\\
+$J$ & $DF/Dy$ in normalized coordinates & $1$\\
+$\epsilon$ & Normal residual RMS divided by $\Gamma/R_0$ & $1$\\
+\bottomrule\end{longtable}
+The regularized nonlocal and local-induction velocity terms both have $L/T$;
+normalization by $\Gamma/R_0$ makes the decision residual dimensionless.
+
+% SST-REPORT-SECTION:EQUATIONS
+\section{Equations and measured observables}
+\begin{equation}\label{eq:e1}
+\mathcal V_\delta[\mathbf X](\theta)=\frac{\Gamma}{4\pi}\oint
+\frac{\mathrm d\mathbf X(\phi)\times[\mathbf X(\theta)-\mathbf X(\phi)]}
+{(|\mathbf X(\theta)-\mathbf X(\phi)|^2+\delta^2)^{3/2}}
++\frac{\Gamma\widetilde\Lambda_0}{4\pi}
+\frac{\mathbf X'\times\mathbf X''}{|\mathbf X'|^3}.
+\end{equation}
+Here $\widetilde\Lambda_0=7/5-\ln2/2$. In a co-moving frame,
+\begin{equation}\label{eq:e2}
+F(y)=P_\perp\left[\mathcal V_\delta[\mathbf X(y)]
+-U\mathbf e_z-\Omega(\mathbf e_z\times\mathbf X(y))\right]=0,
+\end{equation}
+augmented by two independent phase constraints. Newton's inexact correction solves
+\begin{equation}\label{eq:e3}
+J(y)\Delta y=-F(y),\qquad
+r_{\mathrm{lin}}=\frac{\|J(y)\Delta y+F(y)\|_2}{\|F(y)\|_2}.
+\end{equation}
+The physically meaningful normal residual $\epsilon$ is evaluated again after
+accepted line-search steps and is distinct from $r_{\mathrm{lin}}$. The restricted
+singular values of $JQ$ with $Q^TQ=I$ are not the singular spectrum of full $J$.
+
+% SST-REPORT-SECTION:ALGORITHM
+\section{Algorithm and exact code mapping}
+S1 verifies A007/A075 and v0.2.14 SHA-256 hashes; S2 reconstructs the
+$2N+2$ normal-graph and phase-constrained coordinates; S3 computes GL4 velocity
+and its analytical Jacobian-vector derivative; S4 independently checks this derivative
+by central finite differences; S5 measures phase rank and a small targeted
+$JQ$ singular-value diagnostic; S6 compares original-space GMRES residuals for
+unpreconditioned and right-preconditioned linear systems; S7 accepts an inexact
+Newton step only after a genuine reduction of $\|F\|$; S8 compares the final
+GL4 field with independently calculated GL6; S9 records gate results and reports
+through app\_07's immutable JSON contract. A second scientifically independent backend
+remains a separate required production phase.
+
+% SST-REPORT-SECTION:SOURCES
+\section{Source evidence and independence}
+A007 2048 equal-arclength XYZ source and A075 v0.2.9 Ruban filament reference
+are SHA-256-pinned. v0.2.14 candidate npz files are separately hashed. The same
+physical input on different $N$ values cannot be counted as independent physics.
+The independent six-point GL reference uses off-grid trigonometric evaluation,
+not the fast four-point shifted-node route.
+
+% SST-REPORT-SECTION:GATES
+\section{Gate DAG and decision semantics}
+\begin{longtable}{p{.11\linewidth}p{.50\linewidth}p{.24\linewidth}}
+\toprule Gate & Meaning & Pilot status\\\midrule\endhead
+G0 & Source and candidate provenance & PASS\\
+G1 & Segment scale divided by $\delta$ at most $0.25$ & PASS\\
+G2 & Analytic $Jv$ against central differences & PASS\\
+G3 & Two independent phase conditions & PASS\\
+G4 & True linear GMRES residual at most $0.02$ & FAIL\\
+G5 & Independent GL4/GL6 field parity & PASS\\
+G6 & Qualified $N=1280$ nonlinear root & FAIL\\
+G7 & Three separately converged grids & NOT EXECUTED\\
+G8 & Qualified complete physical spectrum & BLOCKED\\
+G9 & Independently executed C++ and GPU lanes & NOT EXECUTED\\
+G10 & Framework v1.1.2 RC2 frozen pipeline & NOT EXECUTED\\
+\bottomrule\end{longtable}
+G4 and G6 are numerical failures \emph{of this registered run budget},
+not physical falsification of all possible trefoil equilibria.
+
+% SST-REPORT-SECTION:NUMERICS
+\section{Numerical certification and error budget}
+The $N=1280$ run uses GL4 as its nonlinear operator and a completely separate
+GL6 holdout. The finite-difference $Jv$ check uses three centred step scales;
+all reported differences are relative errors with an explicit finite reference norm.
+Original-system $r_{\mathrm{lin}}$ is recomputed after GMRES and must not be replaced
+by the callback's internal norm. Restricted $JQ$ condition ratios are exploratory;
+a global smallest singular value requires an adjoint-assisted or explicitly assembled
+gauge-projected operator and a proper certified tolerance.
+
+% SST-REPORT-SECTION:BACKENDS
+\section{Backend implementation and authority}
+Python/NumPy IEEE binary64 with Numba acceleration is the only actually executed
+A075 scientific implementation in this pilot. No standalone native C++ reference
+and no Intel Arc SYCL or NVIDIA CUDA A075 kernels have run. The v1.1.2 RC2
+framework's general device checks do not count as A075 numerical certification.
+
+% SST-REPORT-SECTION:BLINDNESS
+\section{Blindness and reveal}
+The input knot geometry and Ruban parameter are prespecified and not blinded.
+No held-out private physical target exists in this phase. No reveal mechanism is
+executed or claimed. A future blind family comparison must register its holdouts
+before candidate selection.
+
+% SST-REPORT-SECTION:STATISTICS
+\section{Statistics and multiplicity}
+This is a deterministic numerical qualification, not a statistical sample. No
+$p$-values or independent replicate counting are inferred from mesh refinements.
+Different preconditioners will be compared on matched fixed initial states and
+fixed linear stopping rules; post-hoc selection cannot retroactively qualify this run.
+
+% SST-REPORT-SECTION:RESULTS
+\section{Automatic results and plots}
+The original run ledger is authoritative. The app\_07 v0.2.0 renderer reads a
+versioned \texttt{report\_contract.json}, displays its measured Krylov residual curves,
+finite-difference $Jv$ checks, restricted $JQ$ singular values, gate matrix, and
+includes the original JSON as an appendix. It does not change scientific status.
+\IfFileExists{AUTO_RESULTS.tex}{\input{AUTO_RESULTS.tex}}{The frozen Framework result fragment is not available in this standalone diagnostic.}
+
+% SST-REPORT-SECTION:INTERPRETATION
+\section{Interpretation, limits and next falsifier gate}
+The GL4/GL6 agreement and analytic/FD Jacobian parity isolate the main observed
+bottleneck to the linear solve, the restricted Jacobian's conditioning, and
+preconditioner/gauge interactions. No global null direction or absent equilibrium
+is proven. Before any stability spectrum, require a linear solve satisfying
+$r_{\mathrm{lin}}\le0.02$ and a successful nonlinear convergence to
+$\epsilon\le10^{-8}$ at $N=1280$; then perform separate $N=1536$ and $2048$
+solutions with independent quadrature, shape and speed checks.
+
+% SST-REPORT-SECTION:REPRODUCIBILITY
+\section{Reproducibility}
+\begin{verbatim}
+run_all.cmd SELFTEST
+run_all.cmd VERIFY
+run_all.cmd PILOT --n 1280 --run-id LOCAL_V0215_001 \
+  --restart 80 --cycles 3 --max-newton 3 \
+  --max-krylov-seconds 45 --allow-expensive
+run_all.cmd APP07_REPORT <actual_run_folder>
+\end{verbatim}
+The genuine v1.1.2 RC2 Framework metadata is separately pinned; this standalone
+execution has not run \texttt{FREEZE/BASIC/FULL/CERTIFY} or passed two science backend lanes.
+
+\begin{thebibliography}{99}
+\bibitem{Ruban2018} V. P. Ruban (2018), ``Long-lived quantum vortex knots,''
+\emph{JETP Letters} \textbf{107}, 307--311. DOI:
+\url{https://doi.org/10.1134/S0021364018050120}.
+\bibitem{SaadSchultz1986} Y. Saad and M. H. Schultz (1986), ``GMRES: A generalized minimal residual algorithm for solving nonsymmetric linear systems,''
+\emph{SIAM Journal on Scientific and Statistical Computing} \textbf{7}(3), 856--869.
+DOI: \url{https://doi.org/10.1137/0907058}.
+\end{thebibliography}
+\end{document}

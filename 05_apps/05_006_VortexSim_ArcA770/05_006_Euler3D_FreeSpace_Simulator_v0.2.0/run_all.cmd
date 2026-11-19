@@ -1,0 +1,19 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+if /I "%~1"=="TEST" (python -m pytest -q tests & goto :done)
+if /I "%~1"=="PREFLIGHT" (python -m free_euler preflight & goto :done)
+if /I "%~1"=="STATIC" (python -m free_euler static --samples 1024 --sigmas 0.012 0.020 0.040 & goto :done)
+if /I "%~1"=="RING_BENCHMARK" (python -m free_euler ring-benchmark --grid 48 --box 6 --sigma .3 & goto :done)
+if /I "%~1"=="COUPLING" (python -m free_euler coupling --samples 512 --sigma 0.2 & goto :done)
+if /I "%~1"=="RING" (python -m free_euler euler --geometry ring --backend numpy --grid 24 --box 6 --sigma 0.4 --t-end .006 & goto :done)
+if /I "%~1"=="RUBAN" (python -m free_euler euler --geometry ruban --backend numpy --grid 24 --box 6 --sigma 0.4 --t-end .006 & goto :done)
+if /I "%~1"=="DUAL" (python -m free_euler dual --gpu-backend xpu --geometry ring & goto :done)
+if /I "%~1"=="GPU_XPU" (python -m free_euler euler --geometry ring --backend xpu --precision float32 & goto :done)
+if /I "%~1"=="GPU_CUDA" (python -m free_euler euler --geometry ring --backend cuda --precision float32 & goto :done)
+if /I "%~1"=="ARCHIVE" (python -m free_euler archive & goto :done)
+if /I "%~1"=="CERTIFY" (python -m free_euler certify & goto :done)
+echo Usage: run_all.cmd TEST^|PREFLIGHT^|STATIC^|RING_BENCHMARK^|COUPLING^|RING^|RUBAN^|DUAL^|GPU_XPU^|GPU_CUDA^|ARCHIVE^|CERTIFY
+exit /b 1
+:done
+exit /b %ERRORLEVEL%

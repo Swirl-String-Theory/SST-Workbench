@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sst:app07:report-contract:v1.0.0",
+  "title": "SST Workbench scientific report contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "report_id", "family", "framework", "research", "methods", "evidence", "runs", "gates", "conclusion", "references"],
+  "properties": {
+    "contract_version": {"const": "1.0.0"},
+    "report_id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$", "minLength": 4, "maxLength": 128},
+    "family": {
+      "type": "object", "additionalProperties": false,
+      "required": ["catalog_id", "version", "title", "plugin"],
+      "properties": {
+        "catalog_id": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "plugin": {"enum": ["a081_stochastic_saturation", "euler3d", "generic"]},
+        "source_path": {"type": ["string", "null"]}
+      }
+    },
+    "framework": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "version", "verification_status", "reporter_role"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "verification_status": {"type": "string", "minLength": 1},
+        "reporter_role": {"const": "RENDER_ONLY_NO_SCIENCE_PROMOTION"},
+        "instance_id": {"type": ["string", "null"]},
+        "manifest_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "research": {
+      "type": "object", "additionalProperties": false,
+      "required": ["question", "hypothesis", "falsification_criterion"],
+      "properties": {"question": {"type": "string", "minLength": 20}, "hypothesis": {"type": "string", "minLength": 5}, "falsification_criterion": {"type": "string", "minLength": 5}, "scope": {"type": "string"}}
+    },
+    "methods": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object", "required": ["name", "description", "equations"], "additionalProperties": false,
+        "properties": {"name": {"type": "string"}, "description": {"type": "string"}, "equations": {"type": "array", "items": {"type": "object", "required": ["latex", "status"], "additionalProperties": false,
+          "properties": {"latex": {"type": "string", "minLength": 3}, "status": {"enum": ["STANDARD", "DEFINED", "CANDIDATE", "CALIBRATED"]}, "caption": {"type": "string"}}}}}
+      }
+    },
+    "evidence": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object", "required": ["id", "kind", "origin", "verification"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]+$"},
+          "kind": {"type": "string"}, "origin": {"type": "string"},
+          "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+          "verification": {"enum": ["VERIFIED_LOCAL_SHA256", "SOURCE_ATTESTED_ONLY", "NOT_VERIFIED", "MISSING"]},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "backend", "status", "evidence_refs"], "additionalProperties": false,
+        "properties": {"id": {"type": "string"}, "backend": {"type": "string"}, "status": {"enum": ["PASS", "FAIL", "BLOCKED", "NOT_EXECUTED", "UNRESOLVED", "COMPLETED_EXPLORATORY", "UNKNOWN", "USER_STOPPED", "MAX_STEPS_REACHED"]},
+          "configuration": {"type": "object"}, "metrics": {"type": "object", "additionalProperties": {"type": ["number", "string", "boolean", "null"]}},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}}, "note": {"type": "string"}}
+      }
+    },
+    "gates": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object", "required": ["id", "question", "status", "evidence_refs", "justification"], "additionalProperties": false,
+        "properties": {"id": {"type": "string", "minLength": 2}, "question": {"type": "string"},
+          "status": {"enum": ["PASS", "FAIL", "BLOCKED", "NOT_EXECUTED", "NOT_EVALUABLE", "UNRESOLVED", "SCREENING", "NOT_EVALUATED"]},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}}, "justification": {"type": "string"}}
+      }
+    },
+    "conclusion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scientific_status", "observed", "unresolved", "next_experiment"],
+      "properties": {
+        "scientific_status": {"enum": ["DEVELOPMENT", "UNRESOLVED", "NOT_EVALUATED", "BLOCKED", "NEGATIVE_IN_SCANNED_REGIME", "FALSIFIED_WITHIN_SCOPE", "CERTIFIED"]},
+        "observed": {"type": "string"}, "unresolved": {"type": "string"}, "next_experiment": {"type": "string"}, "limitations": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "references": {"type": "array", "items": {"type": "object", "required": ["key", "citation"], "additionalProperties": false, "properties": {"key": {"type": "string"}, "citation": {"type": "string"}}}},
+    "series": {"type": "array", "items": {"type": "object", "required": ["name", "x", "y", "x_label", "y_label", "source_evidence"], "additionalProperties": false,
+      "properties": {"name": {"type": "string"}, "x": {"type": "array", "items": {"type": "number"}}, "y": {"type": "array", "items": {"type": "number"}}, "x_label": {"type": "string"}, "y_label": {"type": "string"}, "source_evidence": {"type": "string"}, "note": {"type": "string"}}}},
+    "raw_source": {"type": "object"},
+    "report_options": {"type": "object", "additionalProperties": false, "properties": {"include_contract_appendix": {"const": true}, "language": {"enum": ["en", "nl"]}, "title": {"type": "string"}}}
+  }
+}

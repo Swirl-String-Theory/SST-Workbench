@@ -1,0 +1,123 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=22mm}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,array,xcolor,hyperref,listings}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\definecolor{deepblue}{RGB}{24,53,74}
+\lstset{basicstyle=\ttfamily\tiny,breaklines=true,breakatwhitespace=false,columns=fullflexible,showstringspaces=false,keepspaces=true,frame=single}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A075-v0.2.15 Ruban Newton-Krylov Jacobian conditioning - Falsifier Report}\\[8pt]
+{\large SST Workbench Research Reporting Service (app\_07 v0.2.0)}\\[6pt]
+{\color{deepblue}\bfseries REPORT ONLY / NO SCIENTIFIC STATUS PROMOTION}\\[8pt]
+\end{center}
+\noindent\textbf{Family:} A075 / v0.2.15\quad\textbf{Plugin:} generic\\
+\textbf{Framework (claimed):} SST Falsifier Framework 1.1.2 RC2\quad\textbf{Scientific status:} UNRESOLVED\\
+\textbf{Input contract SHA-256:} {\ttfamily\scriptsize b1c6a2ceaec029737951eef7baf136b2a51e8645b691657f04a679b628a9c0e1}
+\bigskip\hrule\bigskip
+\section{Research question, hypotheses and scope}
+\textbf{Research question:} Why does the gauge-fixed Ruban T(2,3) Newton correction J dy = -F converge slowly at N=1280 despite accurate independent Gauss quadratures?
+
+
+\textbf{Hypothesis:} The slow solve is associated with poor Jacobian conditioning and/or incomplete symmetry constraints, not a proven physical instability.
+
+
+\textbf{Falsification criterion:} If original-system GMRES residual remains above the preregistered threshold, keep equilibrium and spectrum unresolved.
+
+
+Finite-N regularized Biot-Savart plus local induction. No continuum or physical Euler claim.
+\section{Source identity and provenance}
+\textbf{Framework evidence:} RC2 source metadata checked; runtime NOT EXECUTED; not frozen. \par
+\textbf{Reporter role:} RENDER\_ONLY\_NO\_SCIENCE\_PROMOTION.
+\begin{longtable}{>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.45\textwidth}}\toprule Evidence & Verification & Origin\\\midrule\endhead
+{\ttfamily\scriptsize run\_config} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../RUN\_CONFIG.json (full path in JSON)\\
+{\ttfamily\scriptsize assessment} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../SCIENTIFIC\_ASSESSMENT.json (full path in JSON)\\
+{\ttfamily\scriptsize solver\_trials} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../LINEAR\_SOLVER\_TRIALS.json (full path in JSON)\\
+{\ttfamily\scriptsize newton} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../NEWTON\_HISTORY.json (full path in JSON)\\
+{\ttfamily\scriptsize jvp} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../JVP\_HOLDOUT.json (full path in JSON)\\
+{\ttfamily\scriptsize gauge} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../GAUGE\_AUDIT.json (full path in JSON)\\
+{\ttfamily\scriptsize ritz} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../RESTRICTED\_SINGULAR\_VALUES.json (full path in JSON)\\
+{\ttfamily\scriptsize series} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../LINEAR\_RESIDUAL\_SERIES.csv (full path in JSON)\\
+{\ttfamily\scriptsize parent\_hash} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../MANIFEST\_SHA256.json (full path in JSON)\\
+\bottomrule\end{longtable}
+\section{Methods and mathematical definitions}
+\subsection{Gauge-fixed moving-relative-equilibrium residual}
+Two normal directions per vertex and two axial phase conditions. Translation U and rotation Omega are unknowns. R0=1, Gamma=2pi, delta=0.05.
+\begin{equation}
+F(y)=P_{\perp}(V_{\delta}[X]-U e_z-\Omega e_z\times X)
+\end{equation}
+\textit{Equation classification:} DEFINED. Normal residual; both velocities are fitted unknowns.
+\subsection{Newton-Krylov and original-system stopping}
+Analytical GL4 Jacobian-vector product, independently checked by central finite differences; right-preconditioned GMRES. Jv uses the exact same operator as F.
+\begin{equation}
+J(y)\Delta y=-F(y),\quad r_{\rm lin}=\|J\Delta y+F\|_2/\|F\|_2
+\end{equation}
+\textit{Equation classification:} STANDARD. True linear residual, distinct from physical epsilon.
+\subsection{Restricted singular-value conditioning}
+The k singular values of JQ are only subspace diagnostics. Neither the minimum singular value of full J nor a continuum spectrum is claimed.
+\begin{equation}
+\sigma_{\min}(JQ)\geq\sigma_{\min}(J)\quad (Q^T Q=I)
+\end{equation}
+\textit{Equation classification:} STANDARD. Smallest restricted singular value is an upper bound on the global smallest value.
+\section{Recorded run inventory}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.32\textwidth}}\toprule Run ID & Backend & Status & Note\\\midrule\endhead
+{\ttfamily\scriptsize PY\_REFERENCE\_\newline N1280} & Python NumPy FP64 + Numba & {\ttfamily\scriptsize COMPLETED\_\newline EXPLORATORY} & Actual Python matrix-free Jacobian diagnosis; no physical or production certification.\\
+{\ttfamily\scriptsize CPP\_\newline INDEPENDENT} & C++17 reference & {\ttfamily\scriptsize NOT\_EXECUTED} & Not built or run; C++ tests in template do not count as A075 science.\\
+{\ttfamily\scriptsize GPU\_\newline INDEPENDENT} & Intel Arc SYCL or NVIDIA CUDA & {\ttfamily\scriptsize NOT\_EXECUTED} & No A075 GPU field/Jacobian kernel executed; driver probe is not science.\\
+{\ttfamily\scriptsize FRAMEWORK\_V112\_\newline RC2} & Framework v1.1.2 RC2 & {\ttfamily\scriptsize NOT\_EXECUTED} & Release metadata inspected; FREEZE/BASIC/FULL/CERTIFY not executed.\\
+\bottomrule\end{longtable}
+\section{Evidence-backed results and gates}
+\begin{center}\includegraphics[width=.92\linewidth]{figures/gates.png}\end{center}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}}\toprule Gate & Imported verdict & Justification\\\midrule\endhead
+{\ttfamily\scriptsize G0\_source\_\newline sha256} & {\ttfamily\scriptsize PASS} & Hash-pinned A007/A075 + v0.2.14 input verified\\
+{\ttfamily\scriptsize G10\_framework\_\newline v112\_certify} & {\ttfamily\scriptsize NOT\_EXECUTED} & Separate Framework v1.1.2 RC2 runtime not invoked on this Linux execution host\\
+{\ttfamily\scriptsize G1\_core\_spacing} & {\ttfamily\scriptsize PASS} & max edge / delta = 0.23008; required <=0.25\\
+{\ttfamily\scriptsize G2\_JVP\_\newline independent\_\newline difference} & {\ttfamily\scriptsize PASS} & worst central FD relative derivative error = 5.12056e-08\\
+{\ttfamily\scriptsize G3\_phase\_rank} & {\ttfamily\scriptsize PASS} & Two independent axial phase constraints\\
+{\ttfamily\scriptsize G4\_true\_Krylov\_\newline residual} & {\ttfamily\scriptsize FAIL} & Original-system norm |J dy + F|/|F|, not just GMRES callback\\
+{\ttfamily\scriptsize G5\_Gauss\_\newline independent\_\newline holdout} & {\ttfamily\scriptsize PASS} & GL4/GL6 normal field mismatch = 9.31826e-15\\
+{\ttfamily\scriptsize G6\_exact\_base\_\newline equilibrium} & {\ttfamily\scriptsize FAIL} & epsilon = 5.95888e-07; solver status and phase must qualify\\
+{\ttfamily\scriptsize G7\_three\_grid\_\newline convergence} & {\ttfamily\scriptsize NOT\_EXECUTED} & Pilot N only; no automatic higher N\\
+{\ttfamily\scriptsize G8\_complete\_\newline spectrum} & {\ttfamily\scriptsize BLOCKED} & Requires 3 separately qualified roots and independently converged continuum spectrum\\
+{\ttfamily\scriptsize G9\_second\_\newline backend} & {\ttfamily\scriptsize NOT\_EXECUTED} & No C++ or Intel/CUDA numerical kernel executed\\
+\bottomrule\end{longtable}
+\section{Measured time series and figures}
+\begin{figure}[htbp]\centering\includegraphics[width=.92\linewidth]{figures/series_00.png}
+\caption{GMRES true-space callback diagnostic - initial\_unpreconditioned\_control; evidence: series. Reported GMRES relative residual; final original-system norm separately recorded in solver\_trials.json.}
+\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.92\linewidth]{figures/series_01.png}
+\caption{GMRES true-space callback diagnostic - newton\_0; evidence: series. Reported GMRES relative residual; final original-system norm separately recorded in solver\_trials.json.}
+\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.92\linewidth]{figures/series_02.png}
+\caption{Jacobian-vector central difference consistency; evidence: jvp. Independent central finite difference on the same GL4 residual.}
+\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.92\linewidth]{figures/series_03.png}
+\caption{Restricted JQ singular values (NOT full Jacobian spectrum); evidence: ritz. Restricted k-dimensional subspace only; cannot establish actual smallest singular value of J.}
+\end{figure}
+\clearpage
+\section{Conclusion, limitations and recommended experiments}
+\textbf{Framework-supplied scientific status:} UNRESOLVED. \par
+\textbf{Observed:} N=1280; GL4 epsilon changed 6.12092e-07 -> 5.95888e-07. No certified root.. \par
+\textbf{Unresolved:} Jacobian true linear convergence, full-space near-null vectors, 3 independent grid roots, full gauge-fixed stability spectrum.. \par
+\textbf{Next falsifiable experiment:} Repair/benchmark right preconditioner and gauge-neutral directions; rerun N1280 with genuine linear residual closure before N1536/N2048..
+\subsection{Limitations}
+\noindent\textbullet\ Only one full research backend\par
+\noindent\textbullet\ No Framework v1.1.2 frozen runtime\par
+\noindent\textbullet\ Full Jacobian singular spectrum not computed\par
+\noindent\textbullet\ Continuum Euler untested\par
+\section{References}
+\begin{thebibliography}{99}
+\bibitem{Ruban2018} V. P. Ruban (2018), Long-lived quantum vortex knots, JETP Letters 107, 307-311, DOI:10.1134/S0021364018050120.
+\bibitem{SaadSchultz1986} Y. Saad and M. H. Schultz (1986), GMRES: A generalized minimal residual algorithm for solving nonsymmetric linear systems, SIAM Journal on Scientific and Statistical Computing 7(3), 856-869, DOI:10.1137/0907058.
+\end{thebibliography}
+\clearpage\appendix
+\section{Complete, verbatim machine-readable report contract}
+The JSON below is included in full, with no omitted keys or sampled values. Its source file is also included byte-for-byte in the report package. This document does not validate the scientific claims independently.
+\lstinputlisting{report_contract.json}
+\end{document}

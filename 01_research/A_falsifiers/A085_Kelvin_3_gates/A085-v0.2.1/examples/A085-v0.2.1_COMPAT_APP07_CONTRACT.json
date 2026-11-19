@@ -1,0 +1,196 @@
+{
+  "contract_version": "1.0.0",
+  "report_id": "A085-v0.2.1-report",
+  "family": {
+    "catalog_id": "A085",
+    "version": "v0.2.1",
+    "title": "Kelvin Three Gates - Ruban Euler carrier falsification",
+    "plugin": "generic"
+  },
+  "framework": {
+    "name": "SST Falsifier Framework",
+    "version": "1.1.2",
+    "verification_status": "CANONICAL_FROZEN_SOURCE_REFERENCE; this host may not have verified installed framework; instance FREEZE/CERTIFY NOT_EXECUTED",
+    "reporter_role": "RENDER_ONLY_NO_SCIENCE_PROMOTION"
+  },
+  "research": {
+    "question": "Does a free Ruban T(2,3) Euler vortex retain intrinsic energy, match its finite core and produce a universal orientation-independent far-field force?",
+    "hypothesis": "Three distinct, independently falsifiable dynamical properties, not derived from topology alone",
+    "falsification_criterion": "K01: repeated non-dissipative encounter cascade; K02: convergent local tube matching; K03: universal nonzero r^-2 force with vanishing orientation dispersion",
+    "scope": "Incompressible inviscid periodic Euler diagnostic for a PINNED isolated Ruban seed. No certified encounter series or physical force in current source."
+  },
+  "methods": [
+    {
+      "name": "K01 spectral cascade",
+      "description": "Physical wave-number cutoff fixed under grid refinement. Not proof of localized Kelvin mode energy.",
+      "equations": [
+        {
+          "latex": "\\eta_{\\mathrm{UV}}(t)=\\frac{\\sum_{|\\mathbf{k}|>k_*}|\\widehat{\\mathbf{u}}(\\mathbf{k},t)|^2}{\\sum_{\\mathbf{k}\\neq0}|\\widehat{\\mathbf{u}}(\\mathbf{k},t)|^2}",
+          "status": "DEFINED"
+        }
+      ]
+    },
+    {
+      "name": "K02 core continuity",
+      "description": "Smooth finite-core distribution has no sharp physical edge; fitted one-sided extrapolations are exploratory only.",
+      "equations": [
+        {
+          "latex": "\\epsilon_{\\mathrm{match}}=\\frac{|v_{\\theta}^{-}(a)-v_{\\theta}^{+}(a)|}{\\max(|v_{\\theta}^{-}(a)|,|v_{\\theta}^{+}(a)|)}",
+          "status": "DEFINED"
+        }
+      ]
+    },
+    {
+      "name": "K03 orientation response",
+      "description": "Requires independently measured radial force rather than cross-energy gradient proxy.",
+      "equations": [
+        {
+          "latex": "\\epsilon_{\\mathrm{orient}}(d)=\\frac{\\mathrm{std}_{R_1,R_2}F_r}{|\\langle F_r\\rangle|}",
+          "status": "DEFINED"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV_REFERENCE",
+      "kind": "euler_data_or_force_measurement",
+      "origin": "/mnt/data/_build_a085/prior_outputs/outputs/KELVIN_EULER_reference_32_20261112T141159266980Z",
+      "sha256": "ed3816f4b33a5733a1c9e073592bf1f428f4dcaa075981c6c9d91d4b12761126",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Source file hash verified, model physics NOT certified"
+    },
+    {
+      "id": "EV_ARC",
+      "kind": "euler_data_or_force_measurement",
+      "origin": "/mnt/data/_build_a085/prior_outputs/outputs/KELVIN_EULER_arc_32_20261112T141205460169Z",
+      "sha256": "be385e358d6a24a791d6baabdea684a91589287e59a41ae27bf96a2bb1d5efd2",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Source file hash verified, model physics NOT certified"
+    },
+    {
+      "id": "EV_GATE_ANALYSIS",
+      "kind": "analysis_output",
+      "origin": "/mnt/data/_build_a085/A085-v0.2.1/examples/A085-v0.2.1_COMPAT_ANALYSIS_FROM_v0.2.0.json",
+      "sha256": "3e9699648a138d6deff0c2c20319937a30237b8bf160967676c015195bbd68ea",
+      "verification": "VERIFIED_LOCAL_SHA256"
+    }
+  ],
+  "runs": [
+    {
+      "id": "K3G_reference",
+      "backend": "CPU_REFERENCE_NUMPY_FP64",
+      "status": "COMPLETED_EXPLORATORY",
+      "evidence_refs": [
+        "EV_REFERENCE"
+      ],
+      "note": "Scientific GPU DD32 Euler parity absent; provider precision is recorded exactly"
+    },
+    {
+      "id": "K3G_arc",
+      "backend": "INTEL_ARC_XPU_EULER_FP32_TRACER_DD32",
+      "status": "COMPLETED_EXPLORATORY",
+      "evidence_refs": [
+        "EV_ARC"
+      ],
+      "note": "Scientific GPU DD32 Euler parity absent; provider precision is recorded exactly"
+    }
+  ],
+  "gates": [
+    {
+      "id": "K01",
+      "question": "Repeated-encounter internal cascade",
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "EV_GATE_ANALYSIS"
+      ],
+      "justification": "Only isolated Ruban: 0 observed encounters. No localized intrinsic mode decomposition or fully-DD32 GPU Euler."
+    },
+    {
+      "id": "K02",
+      "question": "Finite-core profile matching",
+      "status": "UNRESOLVED",
+      "evidence_refs": [
+        "EV_GATE_ANALYSIS"
+      ],
+      "justification": "Local cross-section diagnostic only. No independent material core or inner/outer interface; overlap and curvature not controlled."
+    },
+    {
+      "id": "K03",
+      "question": "Far-field orientation universality",
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "EV_GATE_ANALYSIS"
+      ],
+      "justification": "No independent physical force law derived from Euler: cross-energy proxy invalid for gravity."
+    },
+    {
+      "id": "P_DD32_EULER",
+      "question": "GPU computes the actual Euler PDE with full double-double precision",
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "EV_GATE_ANALYSIS"
+      ],
+      "justification": "ETRG v0.4.0 Arc does FP32/complex64 Euler FFT; DD32 only applies to tracer coordinates. Full DD32 Euler cannot be promoted."
+    }
+  ],
+  "conclusion": {
+    "scientific_status": "UNRESOLVED",
+    "observed": "Exploratory source-pinned Euler velocity snapshots and seed checks; no physical Kelvin certification.",
+    "unresolved": "Repeated encounters; material vortex tube; true GPU DD32 Euler; free-space physical force; spatial/time/core/box convergence; official Framework FREEZE/FULL/CERTIFY.",
+    "next_experiment": "Implement a full-field GPU DD32 Euler solver, collect independently converged repeated Ruban encounters and physical impulse/pressure forces.",
+    "limitations": [
+      "A075 Ruban torus minor radius 0.154 is not vortex core width.",
+      "Ruban analytic seed omits unpublished perturbation.",
+      "Original Euler GPU PDE is FP32; DD32 applies only to tracer addition.",
+      "PDF reports cannot validate physical claims."
+    ]
+  },
+  "references": [
+    {
+      "key": "Thomson1884",
+      "citation": "W. Thomson, Steps Towards a Kinetic Theory of Matter, British Association, Montreal (1884), reprinted 1889, DOI:10.1017/CBO9780511997242.010."
+    },
+    {
+      "key": "Ruban2018",
+      "citation": "V. P. Ruban, Long-lived quantum vortex knots, JETP Letters 107, 307-311 (2018), DOI:10.1134/S0021364018050120."
+    },
+    {
+      "key": "Saffman1992",
+      "citation": "P. G. Saffman, Vortex Dynamics, Cambridge University Press (1992), DOI:10.1017/CBO9780511624063."
+    }
+  ],
+  "raw_source": {
+    "analysis_schema": "KELVIN-THREE-GATES-MATCHED-DIAGNOSTIC-2",
+    "upstream_precision": {
+      "reference": "Euler FP64 NumPy",
+      "arc": "Euler FP32/complex64; DD32 tracer position ONLY",
+      "full_euler_dd32_verified": false
+    },
+    "registry_verification": "PENDING_LOCAL_CANONICAL_REGISTRY_CHECK"
+  },
+  "report_options": {
+    "title": "Kelvin Three Gates - Ruban Euler evidence audit",
+    "language": "nl",
+    "include_contract_appendix": true
+  },
+  "series": [
+    {
+      "name": "Observed reference spectral UV fraction (diagnostic)",
+      "x": [
+        0.0,
+        0.002,
+        0.004
+      ],
+      "y": [
+        0.007713019559978596,
+        0.0077136073281499976,
+        0.007715370564078098
+      ],
+      "x_label": "time (solver units)",
+      "y_label": "eta_UV",
+      "source_evidence": "EV_REFERENCE",
+      "note": "Not localized intrinsic mode energy and not a repeated encounter cascade"
+    }
+  ]
+}

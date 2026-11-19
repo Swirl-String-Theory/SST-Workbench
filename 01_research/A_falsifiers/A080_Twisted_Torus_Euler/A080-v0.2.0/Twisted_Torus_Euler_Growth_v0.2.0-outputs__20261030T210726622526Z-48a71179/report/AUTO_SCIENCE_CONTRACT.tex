@@ -1,0 +1,41 @@
+% AUTO-GENERATED. Do not edit; generated from frozen science_contract.json.
+\subsection*{Machine-readable science contract}
+\begin{description}
+\item[Research question] Does any nonzero integer n in [-3,3] reduce small-perturbation growth rate relative to n=0 for a closed Ruban T(2,3) finite-core vortex under unforced 3D incompressible inviscid Euler evolution?
+\item[Objective] Adversarial twist-sign/strength test with identical centerline, axial circulation surrogate, Gaussian core, perturbation, fixed final time, and numerical refinement gates. This standalone release uses only the analytic locally bundled seed, not any remote E010 resource.
+\item[$H_0$] H0: min\_\{n != 0\} [sigma(n) - sigma(0)] >= 0 or no effect survives registered numerical/independence thresholds.
+\item[$H_1$] H1: exists n != 0 with certified delta\_sigma(n) < -0.02 in units Gamma/R0\textasciicircum{}2 and stable sign under independent validation.
+\end{description}
+\subsubsection*{Registered equations}
+\paragraph{E1: Euler rotational form}
+\begin{equation}
+partial_t u = P(u times (nabla times u)); div(u)=0
+\end{equation}
+\noindent\textit{Dimensional check:} L/T\textasciicircum{}2 both sides\\
+\paragraph{E2: finite-core initial vorticity}
+\begin{equation}
+omega_raw = exp(-(r/a)^2) Gamma/(pi a^2) (T + 2 pi n r/L e_theta)
+\end{equation}
+\noindent\textit{Dimensional check:} 1/T\\
+\paragraph{E3: solenoidal projection and velocity inversion}
+\begin{equation}
+omega_hat_perp=P_k FFT(omega_raw); u_hat=i k cross omega_hat_perp / |k|^2
+\end{equation}
+\noindent\textit{Dimensional check:} L/T\\
+\paragraph{E4: finite-time perturbation growth}
+\begin{equation}
+sigma(n)=slope_{t in [0.25T,0.8T]} log(||u_pert(t)-u_ref(t)||_2/||delta u(0)||_2)
+\end{equation}
+\noindent\textit{Dimensional check:} 1/T\\
+\paragraph{E5: primary decision}
+\begin{equation}
+Delta sigma(n)=sigma(n)-sigma(0)
+\end{equation}
+\noindent\textit{Dimensional check:} 1/T\\
+\subsubsection*{Registered code-to-mathematics steps}
+\begin{enumerate}
+\item \textbf{S1} [G1; equations E2]: Construct arclength sampled Ruban T(2,3) centerline and Gaussian raw vorticity
+\item \textbf{S2} [G2; equations E3]: Project omega to divergence-free Fourier space; invert curl to velocity
+\item \textbf{S3} [G3; equations E1, E4]: Run paired unforced 3D Euler RK4 for all integer n
+\item \textbf{S4} [G8; equations E5]: Compare delta-sigma and independently certify convergence
+\end{enumerate}

@@ -1,0 +1,359 @@
+{
+  "schema": "SST-SCIENCE-CONTRACT-2",
+  "research_question": "Can an independently re-audited prior A076-v0.2.0 FULL spectrum support or refute the A/B grid-scoped m=2 result, and does a SHA256-pinned A007 T(2,3) B0=77/500 reconstruction possess numerically convergent short-time trajectories under Ruban 2018 finite-core filament dynamics, independently reproduced by Python and C++/Intel or CUDA?",
+  "objective": "Retract invalid high-N absence classification, preserve raw ring events, then dynamically evolve a real pinned 1024-point A007 seed with the exact published Ruban coefficients. Resolve short-time numerical convergence and report non-equilibrium/stability uncertainty without inferring scale hierarchy.",
+  "null_hypothesis": "The original A-positive is invalid if even one quality-gated high-N m=2 transition exists; Ruban numerical trajectories may be nonconvergent, backend-inconsistent, or temporally/geometrically underresolved.",
+  "alternative_hypothesis": "Independent re-read finds actual high-N m=2 events; SHA256-verified Ruban model trajectories at the same final time converge under dt and vertex refinement and match another actually executed backend within tolerance; this does not prove long-time stability or link the ring q to B0.",
+  "assumptions": [
+    "A076 v0.2.0 FULL BLIND ZIP is read only and SHA256 pinned; original A_SUPPORTED label is not a target for recomputation.",
+    "A007 exact 1024-point mirrored paper-orientation analytical Ruban T(2,3) reconstruction is pinned; this is not unpublished author trajectory data.",
+    "R0=1, Gamma=2pi, B0=77/500, delta=1/20 and Lambda=1.4+0.5 ln(200) are published model inputs, not fitted SST constants.",
+    "No 3D Euler finite core, material vortex, vortex reconnection, topological invariant, physical clock, or spontaneous L equilibrium is computed.",
+    "Samples are exact integer-stride subsets of 1024 points; they are discretizations of one analytical source and not independent replicas.",
+    "Numerical time T is Ruban model time, not seconds without independent calibration."
+  ],
+  "symbols": [
+    {
+      "symbol": "B_0",
+      "meaning": "minor/major torus geometry ratio",
+      "si_unit": "1",
+      "dimensions": "1"
+    },
+    {
+      "symbol": "q_{ring}",
+      "meaning": "log periodic image-cell/core ratio in original ring operator",
+      "si_unit": "1",
+      "dimensions": "1"
+    },
+    {
+      "symbol": "R_0",
+      "meaning": "torus major radius",
+      "si_unit": "formal U_L",
+      "dimensions": "L"
+    },
+    {
+      "symbol": "delta",
+      "meaning": "Ruban numerical filament regularization radius",
+      "si_unit": "formal U_L",
+      "dimensions": "L"
+    },
+    {
+      "symbol": "xi",
+      "meaning": "Ruban physical core model length, distinct from delta",
+      "si_unit": "formal U_L",
+      "dimensions": "L"
+    },
+    {
+      "symbol": "Gamma",
+      "meaning": "circulation",
+      "si_unit": "formal U_L^2/U_T",
+      "dimensions": "L^2 T^-1"
+    },
+    {
+      "symbol": "T",
+      "meaning": "dimensionless Ruban model time",
+      "si_unit": "formal U_T",
+      "dimensions": "T"
+    },
+    {
+      "symbol": "v",
+      "meaning": "filament velocity",
+      "si_unit": "formal U_L/U_T",
+      "dimensions": "L T^-1"
+    }
+  ],
+  "equations": [
+    {
+      "id": "E1",
+      "purpose": "distinguish ring-cell scale from Ruban torus shape",
+      "latex": "q_{ring}=\\ln(L/a),\\qquad B_0=r_0/R_0=77/500",
+      "inputs": [
+        "L",
+        "a",
+        "r0",
+        "R0"
+      ],
+      "outputs": [
+        "q_ring",
+        "B0"
+      ],
+      "dimensional_check": "dimensionless ratios"
+    },
+    {
+      "id": "E2",
+      "purpose": "finite-core Ruban midpoint integral and local binormal term",
+      "latex": "\\dot{\\mathbf X}_i=\\frac{\\Gamma}{4\\pi}\\sum_j\\frac{\\Delta\\mathbf X_j\\times(\\mathbf X_i-\\mathbf M_j)}{(\\|\\mathbf X_i-\\mathbf M_j\\|^2+\\delta^2)^{3/2}}+\\frac{\\Gamma}{4\\pi}(\\Lambda-\\ln(R_0/\\delta))\\frac{\\mathbf X_\\theta\\times\\mathbf X_{\\theta\\theta}}{\\|\\mathbf X_\\theta\\|^3}",
+      "inputs": [
+        "X",
+        "Gamma",
+        "delta",
+        "Lambda",
+        "R0"
+      ],
+      "outputs": [
+        "v"
+      ],
+      "dimensional_check": "Gamma [L^2/T] times discretized filament kernel or curvature [1/L] = L/T"
+    },
+    {
+      "id": "E3",
+      "purpose": "explicit Heun second order integrator, fixed physical model final time",
+      "latex": "\\mathbf X_{n+1}=\\mathbf X_n+\\frac{\\Delta t}{2}\\bigl[\\mathcal F(\\mathbf X_n)+\\mathcal F(\\mathbf X_n+\\Delta t\\mathcal F(\\mathbf X_n))\\bigr]",
+      "inputs": [
+        "X",
+        "dt",
+        "Ruban_rhs"
+      ],
+      "outputs": [
+        "X(t+dt)"
+      ],
+      "dimensional_check": "dt[T] * v[L/T] = L"
+    },
+    {
+      "id": "E4",
+      "purpose": "equal-time temporal and vertex refinement error",
+      "latex": "\\epsilon(h_1,h_2)=\\min_{Q\\in SO(3),\\,b\\in\\mathbb R^3}\\frac{\\|\\mathbf X_{h_1}(T)-(\\mathbf X_{h_2}(T)Q+b)\\|_2}{\\|\\mathbf X_{h_1}(T)-\\overline{\\mathbf X}_{h_1}\\|_2}",
+      "inputs": [
+        "X_T_h1",
+        "X_T_h2"
+      ],
+      "outputs": [
+        "relative_error"
+      ],
+      "dimensional_check": "norm ratio dimensionless; compare same vertex indices or exact 2:1 decimation"
+    },
+    {
+      "id": "E5",
+      "purpose": "finite growth of controlled initial perturbation",
+      "latex": "G_{\\eta}(T)=\\frac{d_{SO(3)}(\\mathbf X_\\eta(T),\\mathbf X_0(T))}{d_{SO(3)}(\\mathbf X_\\eta(0),\\mathbf X_0(0))}",
+      "inputs": [
+        "perturbation",
+        "base_trajectory"
+      ],
+      "outputs": [
+        "gain"
+      ],
+      "dimensional_check": "dimensionless gain does not determine asymptotic Lyapunov exponent"
+    },
+    {
+      "id": "E6",
+      "purpose": "high-N ring transition validity",
+      "latex": "\\exists\\,N\\in\\{160,192\\}:\\ |m|=2,\\;\\mathrm{quality}=1,\\;q\\in[q_{\\min},q_{\\max}]\\ \\Rightarrow\\ \\mathrm{A\\_SUPPORTED\\ invalid}",
+      "inputs": [
+        "prior_FULL_candidates"
+      ],
+      "outputs": [
+        "A_retraction"
+      ],
+      "dimensional_check": "Boolean proposition, not a physical equation"
+    }
+  ],
+  "observables": [
+    {
+      "id": "O1",
+      "definition": "Source SHA256 readback and exact 1024 vertices; Ruban geometry ratio and chirality provenance",
+      "equation_refs": [
+        "E1"
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "O2",
+      "definition": "Prior m2 q brackets for N64,96,128,160,192 directly from original BLIND archive",
+      "equation_refs": [
+        "E6"
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "O3",
+      "definition": "Final filament coordinates after equal-time Heun evolution for N=64,128,256 and dt ladder",
+      "equation_refs": [
+        "E2",
+        "E3"
+      ],
+      "unit": "formal U_L"
+    },
+    {
+      "id": "O4",
+      "definition": "Rigid-motion-aligned temporal and spatial errors",
+      "equation_refs": [
+        "E4"
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "O5",
+      "definition": "Finite-amplitude perturbation gain at fixed final time",
+      "equation_refs": [
+        "E5"
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "O6",
+      "definition": "Full-trajectory independent Python/native C++/Intel or CUDA parity errors, all actual execution metadata hashed",
+      "equation_refs": [
+        "E3",
+        "E4"
+      ],
+      "unit": "1"
+    }
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "operation": "Verify exact prior FULL BLIND archive SHA256 and original gate/row metadata, no recomputation or target fit",
+      "formula_refs": [
+        "E6"
+      ],
+      "gate": "G14"
+    },
+    {
+      "id": "S2",
+      "operation": "Read all high-N m=2 physical transition events with actual quality_gate, overlap and q_bracket schema; reject missing-key A false positive",
+      "formula_refs": [
+        "E6"
+      ],
+      "gate": "G3"
+    },
+    {
+      "id": "S3",
+      "operation": "Verify exact A007 1024-vertex paper orientation, origin manifest and radius ratio, convert coordinates /78",
+      "formula_refs": [
+        "E1"
+      ],
+      "gate": "G15"
+    },
+    {
+      "id": "S4",
+      "operation": "Evolve published Ruban filament RHS via independent NumPy CPU implementation with Heun to fixed model time",
+      "formula_refs": [
+        "E2",
+        "E3"
+      ],
+      "gate": "G6"
+    },
+    {
+      "id": "S5",
+      "operation": "Temporal refine dt=0.001,0.0005,0.00025 at N128 and same T=0.01; report raw differences",
+      "formula_refs": [
+        "E4"
+      ],
+      "gate": "G16"
+    },
+    {
+      "id": "S6",
+      "operation": "Spatial refine N64,128,256,512 from exact 1024 vertex source at fixed dt and T, report rigid-aligned discrepancies",
+      "formula_refs": [
+        "E4"
+      ],
+      "gate": "G17"
+    },
+    {
+      "id": "S7",
+      "operation": "Predeclared perturbations eta=1e-4,5e-4,1e-3 and finite time gain, no asymptotic stability claim",
+      "formula_refs": [
+        "E5"
+      ],
+      "gate": "G18"
+    },
+    {
+      "id": "S8",
+      "operation": "Actually execute entire Ruban Heun trajectory on Python and independent native C++ or GPU, compare identical input sha final time and state vectors",
+      "formula_refs": [
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "gate": "G10"
+    },
+    {
+      "id": "S9",
+      "operation": "Require independent geometry source families and coupled topology dynamics to attempt hierarchy C; absent evidence unresolved",
+      "formula_refs": [
+        "E1",
+        "E6"
+      ],
+      "gate": "G8"
+    },
+    {
+      "id": "S10",
+      "operation": "Independently run the actual Intel XPU/CUDA filament trajectory and verify output parity; record NOT_RUN when missing",
+      "formula_refs": [
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "gate": "G19"
+    }
+  ],
+  "falsification_criteria": [
+    {
+      "id": "F1",
+      "criterion": "If actual quality-gated N160/N192 m=2 transitions appear in prior FULL, prior A_SUPPORTED_WITHIN_GRID_SCOPE is retracted",
+      "conclusion_if_met": "A_UNRESOLVED_RETRACTION"
+    },
+    {
+      "id": "F2",
+      "criterion": "If high-N branch identity or unique q bracket remains ambiguous, B cannot be promoted even if individual m=2 events exist",
+      "conclusion_if_met": "B_UNRESOLVED"
+    },
+    {
+      "id": "F3",
+      "criterion": "If temporal three-level difference does not shrink at same final time, numerical time-convergence status remains UNRESOLVED",
+      "conclusion_if_met": "TEMPORAL_UNRESOLVED"
+    },
+    {
+      "id": "F4",
+      "criterion": "If spatial four-level difference does not shrink at fixed delta, dt and time, spatial convergence status remains UNRESOLVED",
+      "conclusion_if_met": "SPATIAL_UNRESOLVED"
+    },
+    {
+      "id": "F5",
+      "criterion": "No independent coupled spectra and full field topology controls means C NOT EVALUATED, never C support",
+      "conclusion_if_met": "C_NOT_EVALUATED"
+    },
+    {
+      "id": "F6",
+      "criterion": "Mandatory G10 numeric parity requires actually executed Python plus C++ or GPU whole model trajectory; <2 categories exits 3",
+      "conclusion_if_met": "TECHNICAL_BLOCKED"
+    },
+    {
+      "id": "F7",
+      "criterion": "GPU execution is mandatory for user two-path validation; availability probes alone and C++ instead of GPU never satisfy G19",
+      "conclusion_if_met": "GPU_NOT_RUN_OR_FAIL"
+    }
+  ],
+  "edge_cases": [
+    "GPU unavailable = NOT_RUN, not PASS",
+    "No source = fail-closed",
+    "Two branches in same q interval are not one certified critical root",
+    "Heun dynamics can change geometric indexing: rigid alignment does not certify material topology",
+    "No proof of exact Euler equilibrium or physical SI time unit"
+  ],
+  "predictions": [
+    "Prior N160 and N192 high-N raw m=2 events invalidate the old A-positive label",
+    "No unique high-N continuum q before new branch continuation",
+    "Ruban B0=0.154 short-time trajectories may be model-numerically consistent or inconsistent; either is independent of periodic ring q scale",
+    "No inferred C scale hierarchy from one analytic source"
+  ],
+  "dataset_pin": {
+    "ring_source_version": "v0.1.2.4",
+    "q_followup_interval": [
+      2.47,
+      2.59
+    ],
+    "atlas_version": "E010-v0.4.0",
+    "adapter_version": "v0.1.0",
+    "external_physical_constants_used": [],
+    "external_target_values_used": []
+  },
+  "ruban_published_parameters": {
+    "B0": "77/500",
+    "delta_over_R0": 0.05,
+    "Lambda_expression": "1.4+0.5*ln(200)",
+    "citation": "Ruban 2018 JETP Letters 107 307-311 DOI 10.1134/S0021364018050120",
+    "not_blind_parameter": true
+  }
+}

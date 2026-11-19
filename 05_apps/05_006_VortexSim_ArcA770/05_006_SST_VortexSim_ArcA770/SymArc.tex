@@ -1,0 +1,73 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+% Canonical SST Macros
+\newcommand{\vswirl}{\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}}
+\newcommand{\vnorm}{\|\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}\|}
+\newcommand{\rhocore}{\rho_{\text{core}}}
+\newcommand{\rhof}{\rho_{\!f}}
+\newcommand{\rhoE}{\rho_{\!E}}
+\newcommand{\rhom}{\rho_{\!m}}
+\newcommand{\Fmax}{F_{\!\boldsymbol{\circlearrowleft}}^{\max}}
+
+\begin{document}
+
+\section*{Multi-Component Knot Import and Link Invariance in the SST Superfluid Simulator}
+
+\subsection*{1. Discrete Representation of Imported \texttt{.xyz} Filament Ensembles}
+Let an imported topological configuration consist of $M \ge 1$ closed, non-intersecting swirl strings $\mathcal{C}_a$ ($a \in \{1, \dots, M\}$), where each component file $\texttt{nominal\_a.xyz}$ provides $N_a$ ordered Cartesian vertices:
+\begin{equation}
+    \mathbf{X}_{a,k} = \left(x_{a,k},\, y_{a,k},\, z_{a,k}\right)^{\!\mathsf{T}} \in \mathbb{R}^3, \qquad k \in \{0, 1, \dots, N_a - 1\},
+\end{equation}
+with periodic index arithmetic $\mathbf{X}_{a, N_a} \equiv \mathbf{X}_{a, 0}$. For the imported RUBAN datasets ($B_0 = 2r_c = 0.0200$), the single-component trefoil $T(2,3)$ has $M = 1, N_1 = 1024$ and total arclength $L_1 = 12.571946 \approx 4\pi R_0$, whereas the torus link $T(3,6)$ has $\gcd(3,6) = 3$ distinct closed components ($M = 3, N_1 = N_2 = N_3 = 1024$) with individual arclengths $L_a = 6.288201 \approx 2\pi R_0$ and total length $L_{\text{tot}} = \sum_{a=1}^{3} L_a = 18.864603 \approx 6\pi R_0$.
+
+Flattening the ensemble into a unified Structure-of-Arrays (SoA) buffer of size $N_{\text{tot}} = \sum_{a=1}^{M} N_a$ via global offset $O_a = \sum_{b < a} N_b$ assigns to each global node $I = O_a + k \in \{0, \dots, N_{\text{tot}}-1\}$:
+\begin{equation}
+    \operatorname{next}(I) = O_a + \big((k + 1) \bmod N_a\big), \qquad
+    \operatorname{prev}(I) = O_a + \big((k - 1 + N_a) \bmod N_a\big), \qquad
+    \operatorname{comp}(I) = a.
+\end{equation}
+
+\subsection*{2. Intra-Component vs.\ Inter-Component Non-Reconnection Barrier}
+To prevent both self-reconnection (within $\mathcal{C}_a$) and inter-loop reconnection (between $\mathcal{C}_a$ and $\mathcal{C}_b$ for $a \neq b$), the non-local admissibility indicator $\chi_{\text{nl}}(I, J) \in \{0, 1\}$ is defined as:
+\begin{equation}
+    \chi_{\text{nl}}(I, J) = \begin{cases}
+        1 & \text{if } \operatorname{comp}(I) \neq \operatorname{comp}(J), \\[6pt]
+        1 & \text{if } \operatorname{comp}(I) = \operatorname{comp}(J) = a \text{ and } \min\!\big(|k_I - k_J|,\, N_a - |k_I - k_J|\big)\,\Delta s_I \ge \delta_{\text{arc}}, \\[6pt]
+        0 & \text{otherwise},
+    \end{cases}
+\end{equation}
+where $\delta_{\text{arc}} = 2.2\,d_{\text{cut}}$ excludes only the local tubular neighborhood on the same strand. The discrete steric repulsion force per unit length acting on node $I$ is then:
+\begin{equation}
+    \mathbf{f}_{\text{bar}, I} = \varepsilon_{\text{bar}} \sum_{J=0}^{N_{\text{tot}}-1} \chi_{\text{nl}}(I, J)\, \Theta\!\left(d_{\text{cut}} - r_{IJ}\right) \frac{8\,r_{IJ}\left(d_{\text{cut}}^2 - B_0^2\right)\left(d_{\text{cut}}^2 - r_{IJ}^2\right)^{3}}{\left(r_{IJ}^2 - B_0^2\right)^{5}} \frac{\mathbf{X}_I - \mathbf{M}_J}{r_{IJ}} \ell_J,
+\end{equation}
+where $\mathbf{M}_J = \frac{1}{2}\left(\mathbf{X}_J + \mathbf{X}_{\operatorname{next}(J)}\right)$, $r_{IJ} = \|\mathbf{X}_I - \mathbf{M}_J\|$, and $B_0 = 2r_c = 0.0200$ is the impenetrable core envelope diameter.
+
+\subsection*{3. Decomposition of Writhe, Linking Number, and Helicity for $M$-Component Links}
+For an $M$-component vortex link where each closed filament carries identical circulation $\Gamma = 2\pi r_c \vnorm = 9.6836685 \times 10^{-9}\text{ m}^2\,\text{s}^{-1}$, the double Gauss integral evaluated by the simulator decomposes into self-writhe $\mathcal{W}(\mathcal{C}_a)$ and pairwise Gauss linking numbers $\mathcal{L}(\mathcal{C}_a, \mathcal{C}_b)$:
+\begin{equation}
+    \mathcal{I}_{\text{Gauss}} = \frac{1}{4\pi} \sum_{a=1}^{M} \sum_{b=1}^{M} \oint_{\mathcal{C}_a}\!\oint_{\mathcal{C}_b} \frac{\left(\hat{\mathbf{T}}_a(s) \times \hat{\mathbf{T}}_b(\tilde{s})\right) \cdot \left(\mathbf{X}_a(s) - \mathbf{X}_b(\tilde{s})\right)}{\|\mathbf{X}_a(s) - \mathbf{X}_b(\tilde{s})\|^3}\,\mathrm{d}\tilde{s}\,\mathrm{d}s
+    = \sum_{a=1}^{M} \mathcal{W}(\mathcal{C}_a) + 2 \sum_{1 \le a < b \le M} \mathcal{L}(\mathcal{C}_a, \mathcal{C}_b).
+\end{equation}
+For the imported $T(3,6)$ three-component dataset, each individual loop is an unknotted $(1,2)$-cable with $\mathcal{W}(\mathcal{C}_a) \approx 0.0010$, while each pair of loops has linking number $\mathcal{L}(\mathcal{C}_a, \mathcal{C}_b) = 2$, yielding:
+\begin{equation}
+    \mathcal{I}_{\text{Gauss}}\big[T(3,6)\big] = 3(0.0010) + 2(2 + 2 + 2) = 12.0032.
+\end{equation}
+Because $\chi_{\text{nl}}(I,J)$ and the CCD timestep limiter enforce $r_{IJ}(t) > B_0$ for all $t \ge 0$, $\mathcal{L}(\mathcal{C}_a, \mathcal{C}_b)$ is a strict topological constant of motion.
+
+\begin{thebibliography}{9}
+
+\bibitem{Barenghi2001}
+C.~F. Barenghi, R.~L. Ricca, and D.~C. Samuels, ``How tangled is a tangle?'' \emph{Physica D: Nonlinear Phenomena}, vol.~157, no.~3, pp.~197--206, 2001. DOI: \texttt{10.1016/S0167-2789(01)00304-9}.
+
+\bibitem{Cantarella2002}
+J.~Cantarella, R.~B. Kusner, and J.~M. Sullivan, ``On the minimum ropelength of knots and links,'' \emph{Inventiones Mathematicae}, vol.~150, no.~2, pp.~257--286, 2002. DOI: \texttt{10.1007/s00222-002-0234-y}.
+
+\bibitem{KlecknerIrvine2013}
+D.~Kleckner and W.~T.~M. Irvine, ``Creation and dynamics of knotted vortices,'' \emph{Nature Physics}, vol.~9, pp.~253--258, 2013. DOI: \texttt{10.1038/nphys2560}.
+
+\end{thebibliography}
+
+\end{document}

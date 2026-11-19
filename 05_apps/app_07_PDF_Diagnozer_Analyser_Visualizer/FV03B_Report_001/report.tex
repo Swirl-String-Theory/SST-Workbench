@@ -1,0 +1,117 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=22mm}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,array,xcolor,hyperref,listings}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\definecolor{deepblue}{RGB}{24,53,74}
+\lstset{basicstyle=\ttfamily\tiny,breaklines=true,breakatwhitespace=false,columns=fullflexible,showstringspaces=false,keepspaces=true,frame=single}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=3em
+\begin{document}
+\begin{center}
+{\LARGE\bfseries SST-FV03B v0.2.0 — Euler PDE, Pressure Hessian and Flow Coverage}\\[8pt]
+{\large SST Workbench Research Reporting Service (app\_07 v0.2.1)}\\[6pt]
+{\color{deepblue}\bfseries REPORT ONLY / NO SCIENTIFIC STATUS PROMOTION}\\[8pt]
+\end{center}
+\noindent\textbf{Family:} SST-FV03B / v0.2.0\quad\textbf{Plugin:} generic\\
+\textbf{Framework (claimed):} Lean 4 / Mathlib / Euler formalization 4.34.0-rc2\quad\textbf{Scientific status:} UNRESOLVED\\
+\textbf{Input contract SHA-256:} {\ttfamily\scriptsize 974b0c3237cf07bb36e6780a7f887deaa766afe5de9f69dbed15e4f0eb1ac519}
+\bigskip\hrule\bigskip
+\section{Research question, hypotheses and scope}
+\textbf{Research question:} Can Euler momentum/curl, pressure-Hessian Riccati coupling and finite-horizon material-flow coverage be verified in one strictly ordered formal research version?
+
+
+\textbf{Hypothesis:} B1 proves the smooth material vorticity ODE, B2 tests exact Riccati algebra, and B3 constructs finite-horizon material coverage, under visible assumptions.
+
+
+\textbf{Falsification criterion:} Any Lean typecheck failure, omitted axiom record, disallowed axiom, missing source/log, or hidden physical-closure assumption blocks promotion of its stage.
+
+
+Conditional proof development only. Formal typechecking is not a general Euler regularity proof; no pressure-induced stabilization or knot stability result.
+\section{Source identity and provenance}
+\textbf{Framework evidence:} PASS\_LOCAL\_LEAN\_SOURCE\_ATTESTED. \par
+\textbf{Reporter role:} RENDER\_ONLY\_NO\_SCIENCE\_PROMOTION.
+\begin{longtable}{>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.45\textwidth}}\toprule Evidence & Verification & Origin\\\midrule\endhead
+{\ttfamily\scriptsize source\_B1} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../PDEtoODE.lean (full path in JSON)\\
+{\ttfamily\scriptsize source\_B2} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../PressureHessia\allowbreak{}n.lean (full path in JSON)\\
+{\ttfamily\scriptsize source\_B3} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../FlowCoverage.l\allowbreak{}ean (full path in JSON)\\
+{\ttfamily\scriptsize local\_\newline validation} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../VALIDATION\_FV0\allowbreak{}3B.json (full path in JSON)\\
+{\ttfamily\scriptsize local\_log\_B1} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../B1\_PDEtoODE.lo\allowbreak{}g (full path in JSON)\\
+{\ttfamily\scriptsize local\_log\_B2} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../B2\_PressureHes\allowbreak{}sian.log (full path in JSON)\\
+{\ttfamily\scriptsize local\_log\_B3} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../B3\_FlowCoverag\allowbreak{}e.log (full path in JSON)\\
+\bottomrule\end{longtable}
+\section{Methods and mathematical definitions}
+\subsection{Incompressible Euler and material curl transport}
+PDE curl identity for smooth divergence-free velocity and pressure, with curl-time commutation and trajectory chain rule explicit.
+\begin{equation}
+\partial_t\mathbf{u}+(\mathbf{u}\cdot\nabla)\mathbf{u}=-\nabla p,\quad \nabla\cdot\mathbf{u}=0
+\end{equation}
+\textit{Equation classification:} STANDARD. 
+\begin{equation}
+\frac{D\boldsymbol{\omega}}{Dt}=(\boldsymbol{\omega}\cdot\nabla)\mathbf{u}
+\end{equation}
+\textit{Equation classification:} STANDARD. Conditional on smooth Euler field and time-space curl commutation.
+\subsection{Pressure-Hessian and velocity-gradient feedback}
+Material Riccati evolution includes Hessian of kinematic pressure; an a priori cap is NOT established.
+\begin{equation}
+\frac{D A}{Dt}=-A^2-H,\quad A=\nabla\mathbf{u},\quad H=\nabla\nabla p
+\end{equation}
+\textit{Equation classification:} STANDARD. 
+\begin{equation}
+\lVert A^{\prime}\rVert\leq \lVert A\rVert^2+\lVert H\rVert
+\end{equation}
+\textit{Equation classification:} DEFINED. Norm bound does not imply bounded cumulative aligned stretching.
+\subsection{Finite-horizon flow coverage}
+Existence of a two-sided inverse for the bounded Lipschitz finite-interval flow; no endpoint regularity is assumed.
+\begin{equation}
+X(t,Y(t,x))=x,\quad 0\leq t\leq S<T_*
+\end{equation}
+\textit{Equation classification:} DEFINED. 
+\section{Recorded run inventory}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.32\textwidth}}\toprule Run ID & Backend & Status & Note\\\midrule\endhead
+{\ttfamily\scriptsize LEAN\_B1} & Lean 4.34.0-rc2 (user-local) & {\ttfamily\scriptsize PASS} & Sequential stage B1; no interpretation as numerical physics certification.\\
+{\ttfamily\scriptsize LEAN\_B2} & Lean 4.34.0-rc2 (user-local) & {\ttfamily\scriptsize PASS} & Sequential stage B2; no interpretation as numerical physics certification.\\
+{\ttfamily\scriptsize LEAN\_B3} & Lean 4.34.0-rc2 (user-local) & {\ttfamily\scriptsize PASS} & Sequential stage B3; no interpretation as numerical physics certification.\\
+\bottomrule\end{longtable}
+\section{Evidence-backed results and gates}
+\begin{center}\includegraphics[width=.92\linewidth]{figures/gates.png}\end{center}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}}\toprule Gate & Imported verdict & Justification\\\midrule\endhead
+{\ttfamily\scriptsize GB1\_FORMAL} & {\ttfamily\scriptsize PASS} & Local Lean proof and axioms attested; source and log SHA256 verified; no independent kernel rerun.\\
+{\ttfamily\scriptsize GB2\_FORMAL} & {\ttfamily\scriptsize PASS} & Local Lean proof and axioms attested; source and log SHA256 verified; no independent kernel rerun.\\
+{\ttfamily\scriptsize GB3\_FORMAL} & {\ttfamily\scriptsize PASS} & Local Lean proof and axioms attested; source and log SHA256 verified; no independent kernel rerun.\\
+{\ttfamily\scriptsize G2\_EULER\_\newline SOLUTION} & {\ttfamily\scriptsize UNRESOLVED} & No direct instantiation of time-curl commutation and joint chain regularity on the maximal Euler field.\\
+{\ttfamily\scriptsize G3\_NONCIRCULAR\_\newline CAP} & {\ttfamily\scriptsize UNRESOLVED} & Riccati identities and operator norm bounds do not bound Phi from above.\\
+{\ttfamily\scriptsize G4\_MAXIMAL\_\newline COVERAGE} & {\ttfamily\scriptsize UNRESOLVED} & Finite-horizon flow theorem is conditional on actual regularity estimates for each horizon.\\
+{\ttfamily\scriptsize G5\_RUBAN} & {\ttfamily\scriptsize NOT\_EXECUTED} & No Euler trajectory or Ruban seed computation in Lean release.\\
+{\ttfamily\scriptsize G6\_NUMERICS} & {\ttfamily\scriptsize NOT\_EXECUTED} & Only formal proof/finite software tests, not actual numerical Euler backends.\\
+{\ttfamily\scriptsize G7\_INDEPENDENT} & {\ttfamily\scriptsize NOT\_EXECUTED} & Local Lean build and source-hash verification do not constitute independent rerun.\\
+\bottomrule\end{longtable}
+\section{Time-series availability}
+No measured numeric time-series array was supplied in the mandatory contract. A synthetic saturation curve or retrospective fit has therefore not been invented.
+\section{Conclusion, limitations and recommended experiments}
+\textbf{Framework-supplied scientific status:} UNRESOLVED. \par
+\textbf{Observed:} All three stages locally typechecked and attested.. \par
+\textbf{Unresolved:} Non-circular pressure-Hessian closure, instantiation on maximal Euler field, all-horizon trajectory identification and Ruban stability remain open.. \par
+\textbf{Next falsifiable experiment:} Discharge time-curl commutation from exact Euler.Solution regularity; derive truly sufficient pressure-Hessian condition or falsify closure; link finite-horizon flows consistently across S<T*..
+\subsection{Limitations}
+\noindent\textbullet\ No proof that any regularity bound on pressure Hessian alone yields Phi<=C.\par
+\noindent\textbullet\ The finite-horizon flow theorem assumes bounded, Lipschitz velocity on [0,S].\par
+\noindent\textbullet\ No smoothness at the potential singular endpoint T* was assumed.\par
+\noindent\textbullet\ No Python/C++ versus GPU execution was performed.\par
+\noindent\textbullet\ The PDF engine renders evidence; it never certifies the fluid model.\par
+\section{References}
+\begin{thebibliography}{99}
+\bibitem{Helmholtz1858} H. von Helmholtz (1858), On Integrals of the Hydrodynamical Equations Which Express Vortex-Motion, Journal fuer die reine und angewandte Mathematik 55, 25-55, DOI:10.1515/crll.1858.55.25.
+\bibitem{BKM1984} J. T. Beale, T. Kato, A. Majda (1984), Remarks on the Breakdown of Smooth Solutions for the 3-D Euler Equations, Commun. Math. Phys. 94, 61-66, DOI:10.1007/BF01212349.
+\bibitem{Saffman1992} P. G. Saffman (1992), Vortex Dynamics, Cambridge University Press, DOI:10.1017/CBO9780511624063.
+\end{thebibliography}
+\clearpage\appendix
+\section{Complete, verbatim machine-readable report contract}
+The JSON below is included in full, with no omitted keys or sampled values. Its source file is also included byte-for-byte in the report package. This document does not validate the scientific claims independently.
+\lstinputlisting{report_contract.json}
+\end{document}

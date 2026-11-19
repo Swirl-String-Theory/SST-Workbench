@@ -1,0 +1,204 @@
+{
+  "schema": "SST-SCIENCE-CONTRACT-2",
+  "research_question": "Does any nonzero integer n in [-3,3] reduce small-perturbation growth rate relative to n=0 for a closed Ruban T(2,3) finite-core vortex under unforced 3D incompressible inviscid Euler evolution?",
+  "objective": "Adversarial twist-sign/strength test with identical centerline, axial circulation surrogate, Gaussian core, perturbation, fixed final time, and numerical refinement gates. This standalone release uses only the analytic locally bundled seed, not any remote E010 resource. Native C++17/FP64 full-field Euler solver is primary; NumPy is a BASIC-only short parity control.",
+  "null_hypothesis": "H0: min_{n != 0} [sigma(n) - sigma(0)] >= 0 or no effect survives registered numerical/independence thresholds.",
+  "alternative_hypothesis": "H1: exists n != 0 with certified delta_sigma(n) < -0.02 in units Gamma/R0^2 and stable sign under independent validation.",
+  "assumptions": [
+    "Unforced constant-density incompressible inviscid Euler on a periodic cubic domain.",
+    "R0=1, Gamma=1, rho=1 are dimensionless reference scales, not measured SST constants.",
+    "Tube vorticity is imposed using nearest-centerline coordinates and Hodge-projected; integer n is prescribed pitch, not proven resulting vortex-field winding.",
+    "Centerline is analytic Ruban T(2,3) with B0=77/500, not an equilibrium or admitted E010 production source.",
+    "Finite-time paired-trajectory growth is not a Floquet exponent nor orbital stability proof.",
+    "Native C++ radix-2 FFT requires a power-of-two grid size; a 2/3 componentwise mask and Fourier Hodge projection are applied at each RHS evaluation.",
+    "The native output presently omits independent circulation and realized field-line winding checks; these remain unqualified."
+  ],
+  "symbols": [
+    {
+      "symbol": "R0",
+      "meaning": "torus major radius",
+      "si_unit": "m",
+      "dimensions": "L"
+    },
+    {
+      "symbol": "Gamma",
+      "meaning": "cross-section circulation reference",
+      "si_unit": "m^2/s",
+      "dimensions": "L^2 T^-1"
+    },
+    {
+      "symbol": "t",
+      "meaning": "Euler absolute evolution time",
+      "si_unit": "s",
+      "dimensions": "T"
+    },
+    {
+      "symbol": "sigma",
+      "meaning": "finite-time perturbation growth slope",
+      "si_unit": "s^-1",
+      "dimensions": "T^-1"
+    },
+    {
+      "symbol": "n",
+      "meaning": "imposed vorticity pitch windings per centerline traversal",
+      "si_unit": "1",
+      "dimensions": "1"
+    }
+  ],
+  "equations": [
+    {
+      "id": "E1",
+      "purpose": "Euler rotational form",
+      "latex": "partial_t u = P(u times (nabla times u)); div(u)=0",
+      "inputs": [
+        "u"
+      ],
+      "outputs": [
+        "partial_t u"
+      ],
+      "dimensional_check": "L/T^2 both sides"
+    },
+    {
+      "id": "E2",
+      "purpose": "finite-core initial vorticity",
+      "latex": "omega_raw = exp(-(r/a)^2) Gamma/(pi a^2) (T + 2 pi n r/L e_theta)",
+      "inputs": [
+        "Gamma",
+        "a",
+        "L",
+        "n"
+      ],
+      "outputs": [
+        "omega_raw"
+      ],
+      "dimensional_check": "1/T"
+    },
+    {
+      "id": "E3",
+      "purpose": "solenoidal projection and velocity inversion",
+      "latex": "omega_hat_perp=P_k FFT(omega_raw); u_hat=i k cross omega_hat_perp / |k|^2",
+      "inputs": [
+        "omega_raw"
+      ],
+      "outputs": [
+        "u"
+      ],
+      "dimensional_check": "L/T"
+    },
+    {
+      "id": "E4",
+      "purpose": "finite-time perturbation growth",
+      "latex": "sigma(n)=slope_{t in [0.25T,0.8T]} log(||u_pert(t)-u_ref(t)||_2/||delta u(0)||_2)",
+      "inputs": [
+        "u_pert",
+        "u_ref",
+        "t"
+      ],
+      "outputs": [
+        "sigma"
+      ],
+      "dimensional_check": "1/T"
+    },
+    {
+      "id": "E5",
+      "purpose": "primary decision",
+      "latex": "Delta sigma(n)=sigma(n)-sigma(0)",
+      "inputs": [
+        "sigma"
+      ],
+      "outputs": [
+        "Delta sigma"
+      ],
+      "dimensional_check": "1/T"
+    }
+  ],
+  "observables": [
+    {
+      "id": "O1",
+      "definition": "Paired-trajectory finite-time growth slope at fixed resolution",
+      "equation_refs": [
+        "E4"
+      ],
+      "unit": "Gamma/R0^2"
+    },
+    {
+      "id": "O2",
+      "definition": "Difference from zero-twist slope",
+      "equation_refs": [
+        "E5"
+      ],
+      "unit": "Gamma/R0^2"
+    }
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "operation": "Construct arclength sampled Ruban T(2,3) centerline and Gaussian raw vorticity",
+      "formula_refs": [
+        "E2"
+      ],
+      "gate": "G1"
+    },
+    {
+      "id": "S2",
+      "operation": "Project omega to divergence-free Fourier space; invert curl to velocity",
+      "formula_refs": [
+        "E3"
+      ],
+      "gate": "G2"
+    },
+    {
+      "id": "S3",
+      "operation": "Run paired unforced 3D Euler RK4 for all integer n",
+      "formula_refs": [
+        "E1",
+        "E4"
+      ],
+      "gate": "G3"
+    },
+    {
+      "id": "S4",
+      "operation": "Compare delta-sigma and independently certify convergence",
+      "formula_refs": [
+        "E5"
+      ],
+      "gate": "G8"
+    },
+    {
+      "id": "S_NATIVE",
+      "operation": "The native C++17/pybind11 extension executes the entire Euler RK4/FFT/finite-core initial-value calculation. The Python launcher performs only regression and report serialization; BASIC may run a short Python reference.",
+      "formula_refs": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "gate": "G5"
+    }
+  ],
+  "falsification_criteria": [
+    {
+      "id": "F1",
+      "criterion": "After all gates, no nonzero n has robust delta_sigma < -0.02 Gamma/R0^2",
+      "conclusion_if_met": "NO_STABILIZING_TWIST_IN_SCOPE"
+    },
+    {
+      "id": "F2",
+      "criterion": "Any apparent effect vanishes/reverses under spatial/time/core refinement",
+      "conclusion_if_met": "NUMERICAL_ARTIFACT_OR_UNRESOLVED"
+    }
+  ],
+  "edge_cases": [
+    "n=0 baseline",
+    "sign-chiral comparisons",
+    "strong twist core overlap",
+    "periodic image interactions",
+    "initial-condition projection modifies intended winding",
+    "Gaussian tails and analytic nearest-branch discontinuities",
+    "Only power-of-two grid sizes accepted by the bundled native FFT.",
+    "Full mode does not run Python science; under 2-of-3 provider policy this is intentionally an unqualified single CPP scientific backend."
+  ],
+  "predictions": [
+    "If twist couples to trefoil chirality, sigma(+n) may differ from sigma(-n); no sign or optimum is assumed a priori."
+  ]
+}

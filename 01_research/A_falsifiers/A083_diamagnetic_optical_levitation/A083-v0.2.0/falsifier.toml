@@ -1,0 +1,51 @@
+[project]
+id = "A083"
+name = "diamagnetic_optical_levitation"
+version = "v0.2.0"
+package = "experiment"
+profile = "gpu"
+framework_version = "1.1.2"
+
+[blind]
+enabled = true
+policy_file = "blind_policy.json"
+
+[report]
+tex = "report/FALSIFIER_REPORT.tex"
+require_complete_before_freeze = true
+compile_pdf = true
+pdf_required = true
+publish_to_instance_parent = true
+
+[run]
+seed = 123456789
+
+# At least two independent executed scientific implementations from py / cpp / gpu.
+# intel uses native SYCL DD32; cuda uses native CUDA FP64 when explicitly selected.
+[auto_backends]
+enabled = true
+minimum_science_backends = 2
+numeric_tolerance_cpp = 1e-10
+numeric_tolerance_gpu = 2e-5
+require_minimum = true
+
+[gpu]
+provider = "intel"
+precision = "auto"
+# Auto: Intel Arc = DD32, CUDA = native FP64; no implicit FP32/DD32 fallback.
+# For CUDA, auto selects true FP64; set precision="dd32" only for explicit comparisons.
+
+[atlas]
+enabled = false
+version = "E010-v0.4.0"
+bridge_version = "v0.1.0"
+require_for_run = false
+
+# v0.2.0 magnetostatics is topology-free: E010/Ruban/Euler omitted intentionally.
+[backends.cpp]
+enabled = true
+[backends.sycl]
+enabled = true
+[sources]
+independent_confirmation_required = false
+multilibrary_required = false

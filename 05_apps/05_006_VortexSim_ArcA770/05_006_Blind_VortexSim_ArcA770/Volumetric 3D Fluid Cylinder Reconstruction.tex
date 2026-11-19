@@ -1,0 +1,64 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\begin{document}
+
+\section*{Volumetric 3D Fluid Cylinder Reconstruction from 1D Knot Centerlines}
+
+\subsection*{1. Curvilinear Tube Coordinates and Incompressible Cylinder Volume}
+Given an imported 1D centerline $\mathbf{X}(s,t) \in \mathbb{R}^3$ parameterized by arclength $s \in [0, L(t)]$, we construct a torsion-free Bishop (parallel transport) orthonormal frame $\{\hat{\mathbf{T}}(s), \hat{\mathbf{N}}_1(s), \hat{\mathbf{N}}_2(s)\}$ satisfying:
+\begin{equation}
+    \frac{\partial}{\partial s} \begin{pmatrix} \hat{\mathbf{T}} \\ \hat{\mathbf{N}}_1 \\ \hat{\mathbf{N}}_2 \end{pmatrix}
+    = \begin{pmatrix} 0 & \kappa_1(s) & \kappa_2(s) \\ -\kappa_1(s) & 0 & 0 \\ -\kappa_2(s) & 0 & 0 \end{pmatrix}
+    \begin{pmatrix} \hat{\mathbf{T}} \\ \hat{\mathbf{N}}_1 \\ \hat{\mathbf{N}}_2 \end{pmatrix}, \qquad \kappa(s) = \sqrt{\kappa_1^2(s) + \kappa_2^2(s)}.
+\end{equation}
+Any point $\mathbf{x}$ inside the three-dimensional fluid cylinder $\mathcal{T}_a$ of local radius $a(s,t) = \frac{1}{2}B_0 \sqrt{\ell_0(s)/\ell(s,t)}$ is mapped via local polar coordinates $(r, \theta) \in [0, a(s,t)] \times [0, 2\pi)$:
+\begin{equation}
+    \mathbf{x}(s, r, \theta, t) = \mathbf{X}(s, t) + r \cos\theta\,\hat{\mathbf{N}}_1(s, t) + r \sin\theta\,\hat{\mathbf{N}}_2(s, t).
+\end{equation}
+The exact metric determinant (Jacobian) of this 3D cylindrical volume element is:
+\begin{equation}
+    \mathrm{d}V = r \Big( 1 - r \big(\kappa_1(s)\cos\theta + \kappa_2(s)\sin\theta\big) \Big) \mathrm{d}r\,\mathrm{d}\theta\,\mathrm{d}s.
+\end{equation}
+Integrating over $\theta \in [0, 2\pi)$ and $r \in [0, a(s,t)]$, the dipole curvature terms $\cos\theta$ and $\sin\theta$ vanish identically, proving that the 3D cylinder volume of a curved vortex knot is \emph{exact} without curvature error:
+\begin{equation}
+    V_{\text{cyl}} = \oint_{\mathcal{C}} \int_0^{a(s,t)} \int_0^{2\pi} r \Big( 1 - r \big(\kappa_1\cos\theta + \kappa_2\sin\theta\big) \Big) \mathrm{d}\theta\,\mathrm{d}r\,\mathrm{d}s = \pi \oint_{\mathcal{C}} a^2(s,t)\,\mathrm{d}s = \pi a_0^2 L_0 = \text{const.}
+\end{equation}
+
+\subsection*{2. Internal Fluid Rotation, Core Pressure Well, and Volumetric Cutoff $\mu_{\text{vol}} = e^{-1/4}$}
+Because the cylinder $\mathcal{T}_a$ consists of the \emph{same} incompressible inviscid fluid of density $\rho_0$ carrying uniform axial vorticity $\omega_s = \frac{\Gamma}{\pi a^2}$, the internal azimuthal velocity is $u_\theta(r) = \frac{\Gamma r}{2\pi a^2}$ for $r \le a$. Integrating the radial Euler momentum balance $\frac{\partial p}{\partial r} = \rho_0 \frac{u_\theta^2(r)}{r}$ from $r = \infty$ (where $p = p_\infty$) through the cylinder wall $r = a$ to the interior $r \le a$ yields the exact 3D pressure field:
+\begin{equation}
+    p(r) = \begin{cases}
+        p_\infty - \dfrac{\rho_0 \Gamma^2}{8\pi^2 r^2} & \text{for } r > a(s,t), \\[10pt]
+        p_\infty - \dfrac{\rho_0 \Gamma^2}{4\pi^2 a^2(s,t)} \left( 1 - \dfrac{r^2}{2a^2(s,t)} \right) & \text{for } 0 \le r \le a(s,t).
+    \end{cases}
+\end{equation}
+The kinetic energy stored \emph{inside} the rotating fluid cylinder $\mathcal{T}_a$ is:
+\begin{equation}
+    E_{\text{int,cyl}} = \oint_{\mathcal{C}} \int_0^{a(s)} \frac{1}{2}\rho_0 u_\theta^2(r)\, (2\pi r)\,\mathrm{d}r\,\mathrm{d}s = \frac{\rho_0 \Gamma^2 L}{16\pi}.
+\end{equation}
+In the desingularized Neumann--Biot--Savart double integral:
+\begin{equation}
+    E(\mu) = \frac{\rho_0 \Gamma^2}{8\pi} \oint_{\mathcal{C}} \oint_{\mathcal{C}} \frac{\hat{\mathbf{T}}(s)\cdot\hat{\mathbf{T}}(\tilde{s})}{\sqrt{\|\mathbf{X}(s)-\mathbf{X}(\tilde{s})\|^2 + \mu^2 a^2}}\,\mathrm{d}\tilde{s}\,\mathrm{d}s \simeq \frac{\rho_0 \Gamma^2 L}{4\pi} \left[ \ln\!\left(\frac{2L}{\mu a}\right) + \mathcal{O}(1) \right],
+\end{equation}
+matching the external fluid velocity yields $\mu_{\text{vel}} = e^{-3/4}$ (giving constant $-\frac{3}{4}$), whereas including the internal cylinder kinetic energy $E_{\text{int,cyl}} = \frac{\rho_0\Gamma^2 L}{16\pi} = \frac{\rho_0\Gamma^2 L}{4\pi}\left(\frac{1}{4}\right)$ shifts the logarithmic constant from $-\frac{3}{4}$ to $-\frac{3}{4} + \frac{1}{2} = -\frac{1}{4}$, which corresponds to the exact volumetric cylinder regularization parameter:
+\begin{equation}
+    \mu_{\text{vol}} = e^{-1/4} \approx 0.77880078.
+\end{equation}
+
+\begin{thebibliography}{9}
+
+\bibitem{Kelvin1880}
+W.~Thomson (Lord Kelvin), ``Vibrations of a columnar vortex,'' \emph{Philosophical Magazine}, Series~5, vol.~10, no.~61, pp.~155--168, 1880. DOI: \texttt{10.1080/14786448008626912}.
+
+\bibitem{Saffman1992}
+P.~G. Saffman, \emph{Vortex Dynamics}, Cambridge University Press, 1992. DOI: \texttt{10.1017/CBO9780511624063}.
+
+\bibitem{Bishop1975}
+R.~L. Bishop, ``There is more than one way to frame a curve,'' \emph{The American Mathematical Monthly}, vol.~82, no.~3, pp.~246--251, 1975. DOI: \texttt{10.2307/2319846}.
+
+\end{thebibliography}
+
+\end{document}

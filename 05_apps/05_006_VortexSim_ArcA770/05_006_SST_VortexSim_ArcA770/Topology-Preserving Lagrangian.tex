@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+% Canonical SST Macros
+\newcommand{\vswirl}{\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}}
+\newcommand{\vnorm}{\|\mathbf{v}_{\!\boldsymbol{\circlearrowleft}}\|}
+\newcommand{\rhocore}{\rho_{\text{core}}}
+\newcommand{\rhof}{\rho_{\!f}}
+\newcommand{\rhoE}{\rho_{\!E}}
+\newcommand{\rhom}{\rho_{\!m}}
+\newcommand{\Fmax}{F_{\!\boldsymbol{\circlearrowleft}}^{\max}}
+
+\begin{document}
+
+\section*{Mathematical Formulation of the Topology-Preserving Lagrangian Swirl-String Simulator}
+
+\subsection*{1. Governing Equations of Motion in the Incompressible Inviscid Medium}
+Let $\mathcal{C}(t)$ be a collection of $M$ closed, smooth curves $\mathbf{X}_a(s, t) \in \mathbb{R}^3$ ($a = 1, \dots, M$) parameterized by arclength $s \in [0, L_a(t)]$ within a 3D incompressible ($\nabla \cdot \mathbf{v} = 0$), inviscid ($\nu = 0$), barotropic fluid of effective density $\rhof$. The concentrated vorticity field $\bm{\omega}(\mathbf{x}, t) = \nabla \times \mathbf{v}(\mathbf{x}, t)$ is represented via a regularized core distribution $W_{r_c}$ around the filament centerlines:
+\begin{equation}
+    \bm{\omega}(\mathbf{x}, t) = \sum_{a=1}^{M} \Gamma_a \oint_{\mathcal{C}_a} \hat{\mathbf{T}}_a(s, t) \, W_{a(s,t)}\!\left(\|\mathbf{x} - \mathbf{X}_a(s, t)\|\right) \, \mathrm{d}s,
+\end{equation}
+where $\hat{\mathbf{T}}_a(s, t) = \frac{\partial \mathbf{X}_a}{\partial s}$ is the unit tangent vector, $\Gamma_a = 2\pi r_c \vnorm$ is the conserved circulation, and $a(s, t)$ is the local dynamic core radius governed by tube volume incompressibility:
+\begin{equation}
+    \frac{\mathrm{d}}{\mathrm{d}t} \left( \pi a^2(s, t) \, \mathrm{d}s \right) = 0 \implies a(s, t) = r_c \sqrt{\frac{\|\partial_\sigma \mathbf{X}(\sigma, 0)\|}{\|\partial_\sigma \mathbf{X}(\sigma, t)\|}},
+\end{equation}
+with $\sigma \in [0, 2\pi)$ a material Lagrangian label along the loop.
+
+Applying the Rosenhead--Moore algebraic regularization kernel:
+\begin{equation}
+    W_{a}(r) = \frac{3 \mu^2 a^2}{4\pi \left(r^2 + \mu^2 a^2\right)^{5/2}},
+\end{equation}
+and inverting $\bm{\omega} = \nabla \times \mathbf{v}$ subject to $\nabla \cdot \mathbf{v} = 0$ and $\lim_{\|\mathbf{x}\|\to\infty} \mathbf{v}(\mathbf{x}) = \mathbf{0}$ yields the exact divergence-free velocity field everywhere in $\mathbb{R}^3$:
+\begin{equation}
+    \mathbf{v}_{\text{BS}}(\mathbf{x}, t) = \sum_{a=1}^{M} \frac{\Gamma_a}{4\pi} \oint_{\mathcal{C}_a} \frac{\hat{\mathbf{T}}_a(\tilde{s}, t) \times \left(\mathbf{x} - \mathbf{X}_a(\tilde{s}, t)\right)}{\left( \|\mathbf{x} - \mathbf{X}_a(\tilde{s}, t)\|^2 + \mu^2 a^2(\tilde{s}, t) \right)^{3/2}} \, \mathrm{d}\tilde{s}.
+\end{equation}
+
+\subsection*{2. Topological Non-Reconnection Barrier and Effective Energy Functional}
+To strictly enforce the non-reconnection condition $\operatorname{dist}(\mathbf{X}_a(s), \mathbf{X}_b(\tilde{s})) > 2r_c$ for all non-local pairs $(s, \tilde{s}) \notin \mathcal{N}_\delta$, we augment the hydrodynamic kinetic energy $E_{\text{kin}}$ with a short-range steric exclusion functional $E_{\text{bar}}$ and a line-tension functional $E_{\text{len}} = \beta L(\mathcal{C})$:
+\begin{equation}
+    \mathcal{E}_{\text{tot}}[\mathcal{C}] = \frac{\rhof}{8\pi} \sum_{a,b} \Gamma_a \Gamma_b \oint_{\mathcal{C}_a}\!\oint_{\mathcal{C}_b} \frac{\hat{\mathbf{T}}_a(s) \cdot \hat{\mathbf{T}}_b(\tilde{s})}{\sqrt{\|\mathbf{X}_a(s) - \mathbf{X}_b(\tilde{s})\|^2 + \mu^2 \bar{a}^2(s,\tilde{s})}} \, \mathrm{d}\tilde{s}\,\mathrm{d}s + \beta \sum_a L_a + E_{\text{bar}}[\mathcal{C}],
+\end{equation}
+where $\bar{a}^2(s,\tilde{s}) = \frac{1}{2}\left(a^2(s) + a^2(\tilde{s})\right)$.
+
+The barrier functional $E_{\text{bar}}[\mathcal{C}]$ is defined using a smooth, compactly supported singularity at the contact surface $r = 2r_c$:
+\begin{equation}
+    E_{\text{bar}}[\mathcal{C}] = \frac{\varepsilon_{\text{bar}}}{2} \sum_{a,b} \iint_{\Omega_{ab}^{\setminus \delta}} \Theta\!\left(d_{\text{cut}} - r_{ab}(s,\tilde{s})\right) \left( \frac{d_{\text{cut}}^2 - r_{ab}^2(s,\tilde{s})}{r_{ab}^2(s,\tilde{s}) - 4r_c^2} \right)^p \mathrm{d}\tilde{s}\,\mathrm{d}s,
+\end{equation}
+where $r_{ab}(s,\tilde{s}) = \|\mathbf{X}_a(s) - \mathbf{X}_b(\tilde{s})\|$, $d_{\text{cut}} = 2 \alpha_{\text{pad}} r_c$ ($\alpha_{\text{pad}} > 1$), $\Theta$ is the Heaviside step function, and $p \ge 4$.
+
+Taking the first variation $\frac{\delta E_{\text{bar}}}{\delta \mathbf{X}_a(s)}$ yields the local repulsive force per unit length $\mathbf{f}_{\text{bar}}(s)$:
+\begin{equation}
+    \mathbf{f}_{\text{bar}}(s) = -\frac{\delta E_{\text{bar}}}{\delta \mathbf{X}_a(s)} = \varepsilon_{\text{bar}} \sum_{b} \int_{\mathcal{C}_b \setminus \mathcal{N}_\delta(s)} \Psi'\!\left(r_{ab}(s,\tilde{s})\right) \frac{\mathbf{X}_a(s) - \mathbf{X}_b(\tilde{s})}{r_{ab}(s,\tilde{s})} \, \mathrm{d}\tilde{s},
+\end{equation}
+with radial force magnitude derivative:
+\begin{equation}
+    \Psi'(r) = 2 p \, r \left(d_{\text{cut}}^2 - 4r_c^2\right) \frac{\left(d_{\text{cut}}^2 - r^2\right)^{p-1}}{\left(r^2 - 4r_c^2\right)^{p+1}} > 0 \quad \text{for } 2r_c < r < d_{\text{cut}}.
+\end{equation}
+
+In the inviscid Hamiltonian regime (where vortex coordinates act as conjugate canonical variables via the Marsden--Weinstein symplectic 2-form $\omega_{\text{MW}} = \rhof \Gamma \oint \hat{\mathbf{T}} \cdot (\delta \mathbf{X}_1 \times \delta \mathbf{X}_2)\,\mathrm{d}s$), the conservative velocity correction is given by combining symplectic cross-drift and normal metric projection $\mathbf{P}_{\!\perp}(s) = \mathbf{I} - \hat{\mathbf{T}}(s)\otimes\hat{\mathbf{T}}(s)$:
+\begin{equation}
+    \frac{\partial \mathbf{X}_a(s,t)}{\partial t} = \mathbf{P}_{\!\perp}(s) \left[ \mathbf{v}_{\text{BS}}(\mathbf{X}_a(s,t)) + \frac{1}{\rhof \Gamma_a} \hat{\mathbf{T}}_a(s,t) \times \mathbf{f}_{\text{bar}}(s) + \mu_{\text{norm}} \mathbf{f}_{\text{bar}}(s) \right].
+\end{equation}
+Here, projecting with $\mathbf{P}_{\!\perp}(s)$ eliminates pure tangential reparameterization drift along the curve without altering the physical evolution of the filament in $\mathbb{R}^3$.
+
+\subsection*{3. Exact Segment-to-Segment Discrete Quadrature for GPU Execution}
+Discretizing each closed loop into $N$ linear segments $\mathbf{S}_i = [\mathbf{X}_i, \mathbf{X}_{i+1}]$ with length $\ell_i = \|\mathbf{X}_{i+1} - \mathbf{X}_i\|$ and midpoint $\mathbf{M}_i = \frac{1}{2}(\mathbf{X}_i + \mathbf{X}_{i+1})$, the regularized Biot--Savart velocity at node $\mathbf{x}$ induced by segment $j$ is computed analytically using the algebraic filament formula (avoiding numerical quadrature breakdown near the core):
+\begin{equation}
+    \Delta \mathbf{v}_{j}(\mathbf{x}) = \frac{\Gamma_j}{4\pi} \frac{\left(\tilde{R}_j + \tilde{R}_{j+1}\right) \left(\mathbf{r}_j \times \mathbf{r}_{j+1}\right)}{\tilde{R}_j \tilde{R}_{j+1} \left( \tilde{R}_j \tilde{R}_{j+1} + \mathbf{r}_j \cdot \mathbf{r}_{j+1} \right) + \mu^2 a_j^2 \ell_j^2},
+\end{equation}
+where $\mathbf{r}_j = \mathbf{x} - \mathbf{X}_j$, $\mathbf{r}_{j+1} = \mathbf{x} - \mathbf{X}_{j+1}$, and $\tilde{R}_k = \sqrt{\|\mathbf{r}_k\|^2 + \mu^2 a_j^2}$.
+
+\subsection*{4. Topological Invariants Monitored at Runtime}
+To verify zero reconnection numerically, the simulator evaluates the Gauss linking / writhe integral $\mathcal{W}(\mathcal{C})$ at every diagnostic frame:
+\begin{equation}
+    \mathcal{W}(\mathcal{C}) = \frac{1}{4\pi} \oint_{\mathcal{C}} \oint_{\mathcal{C}} \frac{\left(\hat{\mathbf{T}}(s) \times \hat{\mathbf{T}}(\tilde{s})\right) \cdot \left(\mathbf{X}(s) - \mathbf{X}(\tilde{s})\right)}{\|\mathbf{X}(s) - \mathbf{X}(\tilde{s})\|^3} \, \mathrm{d}\tilde{s}\,\mathrm{d}s,
+\end{equation}
+alongside the total hydrodynamic helicity $\mathcal{H} = \int_{\mathbb{R}^3} \mathbf{v} \cdot \bm{\omega} \, \mathrm{d}^3x = \Gamma^2 \left(\mathcal{W} + \mathcal{T}\right)$, which remains strictly invariant ($\frac{\mathrm{d}\mathcal{H}}{\mathrm{d}t} = 0$) because reconnection is barred.
+
+\begin{thebibliography}{9}
+
+\bibitem{Saffman1992}
+P.~G. Saffman, \emph{Vortex Dynamics}, Cambridge Monographs on Mechanics, Cambridge University Press, 1992. DOI: \texttt{10.1017/CBO9780511624063}.
+
+\bibitem{Moore1972}
+D.~W. Moore and P.~G. Saffman, ``The motion of a vortex filament with axial flow,'' \emph{Philosophical Transactions of the Royal Society of London. Series A, Mathematical and Physical Sciences}, vol.~272, no.~1226, pp.~403--429, 1972. DOI: \texttt{10.1098/rsta.1972.0055}.
+
+\bibitem{Ricca1999}
+R.~L. Ricca, D.~C. Samuels, and C.~F. Barenghi, ``Evolution of vortex knots,'' \emph{Journal of Fluid Mechanics}, vol.~391, pp.~29--44, 1999. DOI: \texttt{10.1017/S0022112099005224}.
+
+\bibitem{GonzalezMaddocks1999}
+O.~Gonzalez and J.~H. Maddocks, ``Global curvature, thickness, and the ideal shapes of knots,'' \emph{Proceedings of the National Academy of Sciences (PNAS)}, vol.~96, no.~9, pp.~4769--4773, 1999. DOI: \texttt{10.1073/pnas.96.9.4769}.
+
+\bibitem{MarsdenWeinstein1983}
+J.~Marsden and A.~Weinstein, ``Coadjoint orbits, vortices, and Clebsch variables for incompressible fluids,'' \emph{Physica D: Nonlinear Phenomena}, vol.~7, no.~1--3, pp.~305--323, 1983. DOI: \texttt{10.1016/0167-2789(83)90134-3}.
+
+\end{thebibliography}
+
+\end{document}

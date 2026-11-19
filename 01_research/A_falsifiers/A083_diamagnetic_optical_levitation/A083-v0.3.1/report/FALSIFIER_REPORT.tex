@@ -1,0 +1,174 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\title{A083-v0.3.1: Experimental Photothermal Validation\\\large Preregistered Independent Metrology and Blind Trajectory Falsifier}
+\author{SST-Workbench | Independent Research Protocol}
+\date{November 12, 2026}
+\begin{document}\maketitle
+\noindent\textbf{Scope:} Synthetic Maxwell/material control with six-generalized-coordinate, small-angle linearization. No physical SST inference and no graphite measurement. Intel Arc DD32 validation requires native hardware execution; no device has been executed in the development environment.
+
+% SST-REPORT-SECTION:IDENTIFICATION
+\section{Identification and scope}
+Family A083, instance v0.3.1, embedded Framework v1.1.2 pinned by source hashes. Parent A083-v0.1.4 establishes the independent numerical magnetostatic baseline. This version retains the previously qualified synthetic thermal numerical model and adds independent metrology, randomized experimental controls, prediction precommitment and strict held-out data admission. All packaged numerical coefficients are synthetic: no real measurements or calibrated physical predictions are included. A formal framework FREEZE fixes this entire scientific protocol.
+
+% SST-REPORT-SECTION:QUESTION
+\section{Research question}
+Can independently measured pyrolytic graphite susceptibilities, beam absorptance, magnetic field maps and material properties predict sealed, held-out laser-driven graphite trajectories in randomized laser, dark-sham and fan-sham conditions, without tuning trajectories? Can NumPy FP64, independently compiled C++17, and Intel SYCL DD32 independently reproduce a transient including thermal, force and motion outputs? This falsifier tests numerical implementation of the conventional mechanism, not the truth of SST.
+
+% SST-REPORT-SECTION:HYPOTHESES
+\section{Competing hypotheses}
+\textbf{$H_0$ (Maxwell/material control):} Standard magnetostatics, anisotropic $\chi(T)$, planar conduction and linear mechanical response suffice to produce a model prediction for the prescribed optical pulse.\par
+\textbf{$H_1$ (independent SST):} A non-circular functional derived from background vorticity and independently derived microscopic material coupling predicts held-out optical trajectories without inserting Maxwell stress or measured $\chi(T)$ as a hidden fit. No such SST functional has been supplied; $H_1$ is strictly \texttt{NOT\_EVALUABLE}. Passing $H_0$ is not SST evidence.
+
+% SST-REPORT-SECTION:ASSUMPTIONS
+\section{Assumptions and domain}
+Four identical cuboid permanent magnets have alternating vertical polarities, with no time-dependent magnetic excitation. The graphite is a square rigid plate, with thin-film temperature $T(x,y,t)$, insulated lateral edges and constant thermal parameters. The laboratory laser is approximated as a \emph{prescribed plate-fixed Gaussian footprint}; beam/plate motion feedback is neglected. The local response is linear in temperature within $|T-T_0|\le15\,$K. Heat loss is a phenomenological areal conductance. Magnetostatic energy is linearized around the cold levitation state; six coordinate displacements and rotations are small, and the resulting stiffness need not be positive in all angular directions. Airflow, radiative momentum, absorption nonlinearities, material inhomogeneity and actual measurements are excluded.
+
+% SST-REPORT-SECTION:SYMBOLS
+\section{Symbols and SI dimensional audit}
+\begin{center}\small\begin{tabular}{lll}\toprule
+Symbol & Definition & Units\\\midrule
+$T,T_0$ & plate and ambient temperature & K\\
+$P,A,w$ & laser power, absorbed fraction, 1/$e^2$ radius & W, 1, m\\
+$\rho_g,c_p,h$ & graphite density, heat capacity, thickness & kg m$^{-3}$, J kg$^{-1}$ K$^{-1}$, m\\
+$k_\parallel,h_{\rm loss}$ & in-plane conductivity, areal heat transfer & W m$^{-1}$ K$^{-1}$, W m$^{-2}$ K$^{-1}$\\
+$\chi,\beta$ & susceptibility, $\partial\chi/\partial T$ & 1, K$^{-1}$\\
+$U,K,M,D$ & magnetic energy, generalized stiffness/inertia/damping & J, generalized SI\\
+$\mathbf q$ & $x,y,z,\phi_x,\phi_y,\phi_z$ & m, rad\\\bottomrule
+\end{tabular}\end{center}
+The heat balance has units W m$^{-2}$ per term. The magneto-thermal derivative $-\partial U/\partial x$ has units N; its angular derivative has N m. The measured gate observable is normalized by documented physical scales only for cross-unit numerical comparison.
+
+% SST-REPORT-SECTION:EQUATIONS
+\section{Registered physical equations}
+The plate heat equation and source (on the prescribed plate-fixed domain) are
+\begin{equation}
+\rho_g c_p h\,\partial_t T=k_\parallel h\,\nabla_{xy}^2 T-h_{\rm loss}(T-T_0)+q''_{\rm laser}(x,y,t),
+\end{equation}
+\begin{equation}
+q''_{\rm laser}=\frac{2AP}{\pi w^2}\exp\left[-\frac{2[(x-x_L)^2+(y-y_L)^2]}{w^2}\right]\mathbf{1}_{[t_{\rm on},t_{\rm off})}.
+\end{equation}
+The laser is normalized on an infinite plane: the portion falling outside the finite plate is not absorbed. With $\beta=\partial\chi/\partial T$,
+\begin{equation}
+\chi_a(T)=\chi_{a,0}+\beta_a(T-T_0),\quad a\in\{\parallel,\perp\},
+\qquad U(\mathbf q,T)=-\frac{1}{2\mu_0}\int_V B_i\chi_{ij}(T)B_j\,dV.
+\end{equation}
+The temperature-dependent generalized force and moment at the cold reference pose are
+\begin{equation}
+Q_a^{\rm th}(t)=-\sum_i\left[\beta_{\parallel}\frac{\partial C_{i,\parallel}}{\partial q_a}+
+\beta_\perp\frac{\partial C_{i,\perp}}{\partial q_a}\right]_{\mathbf q_0}\!(T_i(t)-T_0),
+\end{equation}
+where $C_{i,a}=-V_i |B_a|^2/(2\mu_0)$ uses the magnetic field expressed in local plate axes. For $\mathbf q=(\Delta x,\Delta y,\Delta z,\phi_x,\phi_y,\phi_z)$,
+\begin{equation}
+M\ddot{\mathbf q}+D\dot{\mathbf q}+K\mathbf q=\mathbf Q^{\rm th}(t)+\mathbf Q_0,
+\qquad K_{ab}=\frac{\partial^2 U}{\partial q_a\partial q_b}\bigg|_{\mathbf q_0,T_0}.
+\end{equation}
+The first three rows are forces and the final three are moments. Negative eigenvalues of $M^{-1/2}KM^{-1/2}$ indicate an unstable linearized mode. The entire source-contract equation register is generated from \texttt{science\_contract.json}:
+\IfFileExists{AUTO_SCIENCE_CONTRACT.tex}{\input{AUTO_SCIENCE_CONTRACT.tex}}{\noindent Numerical equation metadata is in the source contract.}
+
+% SST-REPORT-SECTION:ALGORITHM
+\section{Equation-to-code mapping and algorithm}
+The finite-cuboid field from v0.1.4 is integrated on an 11$\times$11 thermal mesh. A new cold equilibrium is solved on this mesh before any laser input. Central differences of the anisotropic energy provide a complete 6$\times$6 stiffness matrix and local susceptibility sensitivities. The explicit conservative nearest-neighbor finite-volume discretization advances $T$ with Neumann boundaries, then symplectic-Euler dynamics advances the six generalized coordinates. Four snapshots, at 20, 40, 60 and 80 ms, are archived. Absolute energy balance is tested against absorbed laser energy minus registered boundary loss. The CPU numerical reference is independently checked against a standalone C++17 implementation; the optional Framework native Python/C++/Intel route must produce genuine execution evidence.
+
+% SST-REPORT-SECTION:SOURCES
+\section{Source independence and input provenance}
+Input geometry and laser parameters are frozen as \texttt{configs/baseline.json} and \texttt{configs/photothermal.json}. Field quadrature and energy derivatives are a common preregistered response table shared by thermal backend lanes. Consequently thermal backend parity is not independent validation of the magnetic-field map itself; the latter was addressed in A083-v0.1.4. No empirical laser trajectory or complete same-specimen calibrated tensor $\chi(T)$ has been incorporated.\par\smallskip\noindent\textbf{v0.3.1 external literature layer:} A separate five-source register includes published SQUID temperature data (Horta dos Reis, 2016), room-temperature PGS anisotropy model parameters (Cronin and Bowtell, 2018), out-of-plane thermal data from Dryad (Joshi et al., 2025), published levitation videos (Kobayashi and Abe, 2012), and the experimental photothermal force discrepancy (Yee et al., 2021). Seven printed SQUID rows are transcribed with inferred CGS-to-SI conversion. Missing tensor orientation, reported point uncertainties, specimen-disjoint calibrations, raw force measurements and matching field-map geometry prevent their qualification for G3. These data are only external literature priors; the strict same-specimen calibration and blind scoring gates are unchanged. The Euler Trajectory Generator, Ruban Trefoil and PKLSA atlas are not relevant to this macroscopic graphite reference experiment.
+
+% SST-REPORT-SECTION:GATES
+\section{Gate graph and decision table}
+\begin{center}\small\begin{tabular}{lll}\toprule Gate & Test & Required status\\\midrule
+G0/G1 & Frozen source and SI input integrity & formal framework execution\\
+G2 & Heat-energy, zero-laser and numerical dynamics & synthetic numerical only\\
+G3 & Held-out measured trajectories & UNRESOLVED until experiment\\
+G5 & Independent native C++ vs Python transient & actual execution required\\
+G6 & Intel Arc SYCL DD32 vs Python transient & actual Intel hardware required\\
+G8 & Independent SST constitutive coupling & NOT EVALUABLE\\
+G10 & Post-matrix backend agreement & real 2-of-3 and matching time\\
+G9 & Blind reveal & DEFERRED\\\bottomrule\end{tabular}\end{center}
+A GPU probe is not a science execution. Neither CPU+CPU agreement nor a GPU transient match counts as independent SST support.
+
+% SST-REPORT-SECTION:NUMERICS
+\section{Numerics and stopping rules}
+Thermal nodes $N_x=N_y=11$; fixed $\Delta t=5\times10^{-5}$ s; $t_f=0.08$ s. For $\alpha=k_\parallel/(\rho_gc_p)$ the explicit stability limit is
+\begin{equation}
+\Delta t\left[2\alpha\left(\Delta x^{-2}+\Delta y^{-2}\right)+h_{\rm loss}/(\rho_gc_ph)\right]\le1.
+\end{equation}
+The thermal energy residual tolerance is $10^{-8}$ of total absorbed pulse energy; zero laser must produce zero temperature change. Report departures beyond the 15 K linear-$\chi$ limit. Preregister C++ relative normalized $L_2<10^{-10}$ and Intel DD32 $L_2<2\times10^{-5}$. Individual components are normalized by 1 K, $1\,\mu$m, $10^{-4}$ rad, $10^{-8}$ N and $10^{-13}$ N m, respectively. This normalization is part of the preregistered protocol, not an after-the-fact rescaling.
+
+% SST-REPORT-SECTION:BACKENDS
+\section{Independent execution and scientific limitations}
+Python NumPy FP64 and independent native C++17 use separate thermal/force/motion loops; Intel Arc SYCL DD32 uses a device workgroup with local DD32 state and a deterministic per-step barrier. The last version does not claim IEEE FP64. Native compilation, device hash, actual physical final time and matching input SHA-256 are mandatory for G10. C++ and Arc must not be marked executed on the basis of existing binary files or device probes. The local development environment cannot execute the Intel Arc path; a user target-machine run is required.
+
+% SST-REPORT-SECTION:BLINDNESS
+\section{Blindness and reveal constraints}
+The opaque ID key and reveal nonce are unique to this version and kept outside public archives. \texttt{FREEZE} commits scientific contracts and the complete formal report. H1 cannot be scored because no independent SST mapping or experimental held-out trajectories exist. Historical versions v0.1.0--v0.1.4 remain immutable, and numerical labels are not retrospective empirical evidence.
+
+% SST-REPORT-SECTION:STATISTICS
+\section{Statistics, uncertainties, and sensitivity}
+All generated data in this tranche are deterministic synthetic computations. No p-value, confidence interval or experimental calibration uncertainty exists. Required future measurements include actual \(\chi_\parallel(T),\chi_\perp(T)\), absorptance, laser power and footprint, thermal conductivity, convective/photophoretic response, optical position/angle time series, magnet-field survey and background-air controls. Model-parameter sensitivity and observed trajectory covariance must be registered before H1 is tested.
+
+
+\section{v0.3.1: independent metrology and preregistered experimental protocol}
+\subsection{Data provenance and calibration admission}
+No specimen-specific complete A083 laboratory calibration is distributed. The following required data streams are independent of the sealed camera target:
+(i) at least four temperatures over a span of at least $6\,$K for both $\chi_\parallel(T)$ and $\chi_\perp(T)$, including independently measured one-sigma errors;
+(ii) three or more independent power balances (incident, reflected, transmitted) for the absorptance $A$;
+(iii) three-component $\mathbf B(x,y,z)$ at twelve or more fit positions and eight or more distinct held-out validation positions;
+(iv) independently measured material dimensions, mass density, $c_p$, $k_\parallel$, thermal-loss coefficient, rigid-body damping, optical spot radius, incident power and camera/air-speed uncertainty.
+All files carry source IDs, specimen IDs, SI units, and byte-exact SHA-256 receipts. A calibration source family must never contain trajectory data.
+
+The weighted susceptibility estimates are
+\begin{equation}\hat\theta=(X^T\Sigma_\chi^{-1}X)^{-1}X^T\Sigma_\chi^{-1}\chi,\qquad X_i=(1,T_i-T_0),\quad \theta=(\chi_0,\beta)^T.\end{equation}
+The optical power balance uses $A=1-(P_R+P_T)/P_I$ with independently propagated instrument uncertainty; $A$ is dimensionless.
+For the magnetic array, only an overall remanence $B_r$ may be calibrated from measured $\mathbf B$ against the fixed finite-cuboid geometry; the withheld field positions are used to test model shape and detect systematic mismatch. Geometry cannot be fitted from trajectories. The preregistered screening criteria are $\chi_0<0$, $|\chi_0|<10^{-2}$, susceptibility reduced $\chi^2\le4$, $0<A<1$, optical absorption fraction span $\le0.08$, magnetic held-out normalized mean-square residual $\le9$ and largest component residual $\le6$ standard deviations. Failing a calibration is a blocker, not evidence for either physical hypothesis.
+
+\subsection{Randomization, blinding and nuisance controls}
+A public challenge table registers independently randomized trial IDs and known stimulus times, locations and laser powers. At least three distinct repeats must be supplied for each of three conditions: laser, unilluminated dark sham, and fan sham (fan on with laser off). The observer maintains a separate air-speed log and time-registered instrument metadata. Outputs $x,y,z,\phi_x,\phi_y,\phi_z$ at 20, 40, 60 and 80 ms are withheld until after a separately witnessed, timestamped prediction SHA-256 commitment. The local file creation time is \emph{not} a trusted external timestamp. Unblinding or any trajectory-based parameter adjustment before the commitment invalidates the primary blind test.
+
+The original thermo-magnetic equations remain as in Section~6, including the body-fixed Gaussian laser footprint, linear $\chi(T)$ and local $6\times6$ small-angle Hessian. The cold yaw stiffness is negative for the synthetic reference and no long-time stable-levitation prediction is admitted. A beam fixed in laboratory coordinates or strong airflow requires a revised physical model and a newly frozen experimental version; it must not be silently absorbed into a nuisance parameter.
+
+\subsection{Statistical score and evidential boundaries}
+For the preregistered Maxwell/material baseline, let $\mathbf r=\mathbf y_{\rm obs}-\mathbf y_{\rm pred}$ and let $C$ include independently measured camera covariance plus a conservative calibration/model uncertainty budget. The screening statistic is
+\begin{equation}Q=\mathbf r^T C^{-1}\mathbf r,\qquad Q_{\rm crit}=\chi^2_{\nu,0.99}.\end{equation}
+For a time-series camera calibration, the trialwise temporal correlation is approximated by $C_{ij}=\sigma_i\sigma_j\rho^{|i-j|}$, with $\rho$ measured \emph{independently}; independent calibration effects can couple multiple trials and cannot be ignored when claiming physical acceptance. Missing covariance, calibration-error propagation, external witness, uncertain provenance, fan-sham response above the preregistered threshold, or significant primary-trial airflow renders the result \texttt{UNRESOLVED/CONFOUNDED}. The software records a provisional H0 score, but automatically refuses a new SST inference and leaves Framework G3 \texttt{UNRESOLVED} until independently audited real evidence is admitted. A failure of conventional $H_0$ is not confirmation of SST $H_1$.
+
+\subsection{Engineering and publication gates}
+The retained Python NumPy FP64, independent C++17 FP64 and Intel Arc native SYCL DD32 kernels validate the \emph{synthetic} thermal/mechanical transient. They do not establish measurement accuracy. No actual Arc hardware execution is claimed in the development environment. Future Windows hardware logs must be cryptographically tied to exact source and input hashes, contain the same physical final time, and never substitute device availability for scientific execution. The experimental data challenge/receipt scorer does not modify historical v0.2.0 outputs, previously frozen protocol source or blinding ledgers. Any change to physics, acceptance thresholds, or calibration algorithms requires a new version and a new prediction commitment.
+
+% SST-REPORT-SECTION:RESULTS
+\section{Results and run provenance}
+\IfFileExists{AUTO_RESULTS.tex}{\input{AUTO_RESULTS.tex}}{\noindent Framework execution ledger will be inserted into this section by a real FULL run.}
+The separate local scientific demonstrator outputs temperature maps, histories, force and torque curves, and trajectory CSV/NPZ records. These are explicitly marked \texttt{synthetic\_control}. The separate PDF Visualizer-style report is not the automatic frozen Framework report and cannot qualify missing gates.
+
+% SST-REPORT-SECTION:INTERPRETATION
+\section{Interpretation and falsifiability}
+This numerical experiment illustrates the photothermally modified magnetic support and the resulting driven translation and torque. It does \emph{not} prove whole-body stability: the synthetic cold Hessian includes a negative yaw eigenmode. A sufficiently long trajectory or tilted plate would leave the validity of the linear small-angle equations, and the model must stop rather than infer stabilization. Repeating an already-published Maxwell/material formula under SST notation is not independent confirmation. An SST falsification would require a separately derived force law and blinded measurements, with nuisance airflow and laser effects controlled.
+
+% SST-REPORT-SECTION:REPRODUCIBILITY
+\section{Reproduction on Windows}
+\begin{verbatim}
+install_requirements.cmd
+run_a083_reference.cmd
+run_a083_photothermal.cmd
+run_a083_cpp_photothermal.cmd
+run_all.cmd BACKEND_PREFLIGHT
+run_all.cmd FREEZE
+run_all.cmd FULL
+run_a083_visualizer.cmd
+\end{verbatim}
+The Arc kernel is executed only if native GPU setup and host/device hashes are valid. A run lacking the Arc GPU cannot be marked a fully qualified GPU validation. Private files belong in \texttt{A083-v0.3.1/private/}, separate from source archives.
+
+\section*{References}
+\begin{thebibliography}{9}
+\bibitem{Horta2016} G. Horta dos Reis (2016), ``Thermal Influence on the Diamagnetic Properties of Pyrolytic Graphite: Applications in Space and High Speed Transportation,'' MSc thesis, Instituto Superior T\'ecnico, Lisbon, Appendix C. Source: fenix.tecnico.ulisboa.pt.
+\bibitem{Yee2021} S. Yee, L. Oney, T. Cosby, D. P. Durkin and H. ElBidweihy (2021), ``Photothermal actuation of levitated pyrolytic graphite revised,'' \emph{APL Materials} \textbf{9}, 101107, doi:10.1063/5.0061390.
+\bibitem{Cronin2018} M. J. Cronin and R. Bowtell (2018), ``Quantifying MRI frequency shifts due to structures with anisotropic magnetic susceptibility using pyrolytic graphite sheet,'' \emph{Scientific Reports} \textbf{8}, 6259, doi:10.1038/s41598-018-24650-2.
+\bibitem{Joshi2025} C. Joshi, C. Milam, S. Pierson, Y. Sun, J. Berg and H. Hu (2025), ``Quantification and mitigation of uncertainties in thermal conductivity measurements using a modified ASTM D5470 thermal resistance tester,'' Dryad Dataset, doi:10.5061/dryad.mcvdnckck.
+\bibitem{Kobayashi2012} M. Kobayashi and J. Abe (2012), ``Optical Motion Control of Maglev Graphite,'' \emph{J. Am. Chem. Soc.} \textbf{134}, 20593--20596, doi:10.1021/ja310365k.
+\bibitem{Fujimoto2019} M. Fujimoto and M. Koshino (2019), ``Diamagnetic levitation and thermal gradient driven motion of graphite,'' \emph{Phys. Rev. B} \textbf{100}, 045405, doi:10.1103/PhysRevB.100.045405.
+\bibitem{EwallWice2019} M. Ewall-Wice et al. (2019), ``Optomechanical Actuation of Diamagnetically Levitated Pyrolytic Graphite,'' \emph{IEEE Trans. Magn.} \textbf{55}, doi:10.1109/TMAG.2019.2892332.
+\bibitem{Jackson1999} J. D. Jackson (1999), \emph{Classical Electrodynamics}, 3rd ed., Wiley, ISBN 9780471309321.
+\end{thebibliography}
+\end{document}

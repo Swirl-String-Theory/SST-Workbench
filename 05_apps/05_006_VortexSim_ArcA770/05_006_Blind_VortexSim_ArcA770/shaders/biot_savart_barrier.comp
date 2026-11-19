@@ -1,0 +1,133 @@
+#version 460
+/*
+ * Blind Ab-Initio Inviscid Vortex Filament Compute Shader (SPIR-V)
+ * ================================================================
+ * Target GPU : Intel Arc A770 16GB GDDR6 (32 Xe-Cores, Workgroup Size = 256)
+ * Units      : Strictly Dimensionless Hydrodynamic Units (Gamma = 1, rho_f = 1)
+ */
+
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+struct VortexNode {
+    vec4 pos_radius;      // xyz = positie X_i, w = lokale incompressibele kernstraal a_i(t)
+    vec4 tangent_seglen;  // xyz = eenheidsraakvector T_i, w = segmentlengte ell_i
+    ivec4 topo;           // x = next_idx, y = prev_idx, z = comp_id, w = arc_idx
+};
+
+layout(std430, binding = 0) readonly buffer NodeBufferIn {
+    VortexNode nodes[];
+};
+
+layout(std430, binding = 1) writeonly buffer VelocityBufferOut {
+    vec4 velocities[];    // xyz = totale snelheid dX_i/dt, w = lokale barriere-spanning
+};
+
+layout(push_constant) uniform SimParams {
+    int n_active;
+    int comp_size;
+    float gamma;          // 1.0 (dimensieloos)
+    float mu_core;        // e^(-3/4) (Rankine kern)
+    float d_barrier;      // 2 * a_0
+    float d_cut;          // Sterische afsnij-afstand
+    float eps_barrier;    // Sterische barriere-stijfheid
+    float dt;
+} params;
+
+shared VortexNode tile_nodes[256];
+shared vec3 tile_next_pos[256];
+
+const float INV_4PI = 0.07957747154594767;
+
+void main() {
+    uint gid = gl_GlobalInvocationID.x;
+    uint lid = gl_LocalInvocationID.x;
+
+    vec3 xi = vec3(0.0);
+    vec3 ti = vec3(0.0);
+    float a_i = 0.01;
+    float ell_i = 0.01;
+    int ci = 0;
+    int ai = 0;
+
+    if (gid < params.n_active) {
+        VortexNode self_node = nodes[gid];
+        xi = self_node.pos_radius.xyz;
+        a_i = self_node.pos_radius.w;
+        ti = self_node.tangent_seglen.xyz;
+        ell_i = self_node.tangent_seglen.w;
+        ci = self_node.topo.z;
+        ai = self_node.topo.w;
+    }
+
+    vec3 v_bs = vec3(0.0);
+    vec3 f_bar = vec3(0.0);
+
+    uint num_tiles = (uint(params.n_active) + 255u) / 256u;
+
+    for (uint t = 0u; t < num_tiles; ++t) {
+        uint j_idx = t * 256u + lid;
+        if (j_idx < uint(params.n_active)) {
+            VortexNode nj = nodes[j_idx];
+            tile_nodes[lid] = nj;
+            tile_next_pos[lid] = nodes[nj.topo.x].pos_radius.xyz;
+        }
+        barrier();
+
+        if (gid < uint(params.n_active)) {
+            uint limit = min(256u, uint(params.n_active) - t * 256u);
+            for (uint k = 0u; k < limit; ++k) {
+                uint j_global = t * 256u + k;
+                if (j_global == gid) continue;
+
+                VortexNode nj = tile_nodes[k];
+                vec3 xj0 = nj.pos_radius.xyz;
+                vec3 xj1 = tile_next_pos[k];
+                float a_j = nj.pos_radius.w;
+                float ell_j = nj.tangent_seglen.w;
+
+                float a_eff2 = 0.5 * params.mu_core * params.mu_core * (a_i * a_i + a_j * a_j);
+
+                vec3 r0 = xi - xj0;
+                vec3 r1 = xi - xj1;
+                float R0 = sqrt(dot(r0, r0) + a_eff2);
+                float R1 = sqrt(dot(r1, r1) + a_eff2);
+                vec3 cross_r = cross(r0, r1);
+                float denom = R0 * R1 * (R0 * R1 + dot(r0, r1)) + a_eff2 * ell_j * ell_j + 1e-20;
+                v_bs += (params.gamma * INV_4PI * (R0 + R1) / denom) * cross_r;
+
+                vec3 xm_j = 0.5 * (xj0 + xj1);
+                vec3 rij = xi - xm_j;
+                float r_dist = length(rij);
+
+                bool is_nonlocal = true;
+                if (ci == nj.topo.z) {
+                    int diff = abs(ai - nj.topo.w);
+                    int arc_steps = min(diff, params.comp_size - diff);
+                    if (float(arc_steps) * ell_i < 2.2 * params.d_cut) {
+                        is_nonlocal = false;
+                    }
+                }
+
+                if (is_nonlocal && r_dist < params.d_cut) {
+                    float r_safe = max(r_dist, params.d_barrier + 1e-5);
+                    float u_num = params.d_cut * params.d_cut - r_safe * r_safe;
+                    float u_den = r_safe * r_safe - params.d_barrier * params.d_barrier;
+                    float f_mag = params.eps_barrier * 8.0 * r_safe *
+                                  (params.d_cut * params.d_cut - params.d_barrier * params.d_barrier) *
+                                  (u_num * u_num * u_num) / (u_den * u_den * u_den * u_den * u_den + 1e-18);
+                    f_mag = min(f_mag, 50.0);
+                    f_bar += f_mag * (rij / (r_dist + 1e-12)) * ell_j;
+                }
+            }
+        }
+        barrier();
+    }
+
+    if (gid < uint(params.n_active)) {
+        vec3 v_symp = 0.35 * cross(ti, f_bar);
+        vec3 v_raw = v_bs + f_bar + v_symp;
+        vec3 v_perp = v_raw - dot(v_raw, ti) * ti;
+        float strain = clamp(length(f_bar) * 2.5, 0.0, 1.0);
+        velocities[gid] = vec4(v_perp, strain);
+    }
+}

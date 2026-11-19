@@ -14,6 +14,54 @@ BYTES_PER_CELL_PEAK_BUDGET=960  # conservative planning heuristic, not measured 
 def estimate_vram_gib(n:int, *, safety:float=1.35)->float:
     return safety*BYTES_PER_CELL_PEAK_BUDGET*n**3/2**30
 
+def estimate_host_init_gib(n:int)->float:
+    return 1.5+384*n**3/2**30
+
+def effective_vram_budget_gib(requested_gib:float)->float:
+    """Clamp the user VRAM request by the same 25% device reserve used in preflight."""
+    if requested_gib<=0:raise ValueError('vram budget must be positive')
+    try:
+        import torch
+        if hasattr(torch,'xpu') and torch.xpu.is_available():
+            prop=torch.xpu.get_device_properties(0)
+            total_gib=getattr(prop,'total_memory',0)/2**30
+            if total_gib>0:return min(requested_gib,0.75*total_gib)
+    except Exception:
+        pass
+    return requested_gib
+
+def max_even_n_for_budget(vram_limit_gib:float, ram_limit_gib:float, *, n_cap:int=512)->int:
+    """Largest even N whose planning VRAM and host-init estimates fit the budgets."""
+    if vram_limit_gib<=0 or ram_limit_gib<=0:raise ValueError('budgets must be positive')
+    vram=effective_vram_budget_gib(vram_limit_gib)
+    best=16
+    lo,hi=16,int(n_cap)-(int(n_cap)%2)
+    while lo<=hi:
+        mid=lo+((hi-lo)//2);mid-=mid%2
+        if estimate_vram_gib(mid)<=vram and estimate_host_init_gib(mid)<=ram_limit_gib:
+            best=mid;lo=mid+2
+        else:
+            hi=mid-2
+    return best
+
+def equal_even_ladder(n_min:int, n_max:int, levels:int)->tuple[int,...]:
+    """Inclusive arithmetic ladder on even grids from n_min to n_max."""
+    if levels<2:raise ValueError('spatial ladder needs >=2 levels')
+    if n_min<16 or n_max<16:raise ValueError('grids must be >=16')
+    n0=int(n_min)+(int(n_min)%2)  # ceil to even
+    n1=int(n_max)-(int(n_max)%2)  # floor to even
+    if n1<n0:raise ValueError(f'spatial max {n_max} below min {n_min}')
+    if levels==2:return (n0,n1)
+    vals=[]
+    for i in range(levels):
+        raw=n0+(n1-n0)*i/(levels-1)
+        n=int(round(raw/2.0)*2)
+        vals.append(min(n1,max(n0,n)))
+    vals[0]=n0;vals[-1]=n1
+    out=tuple(dict.fromkeys(vals))
+    if len(out)<2:raise ValueError('degenerate spatial ladder')
+    return out
+
 def device_preflight(device_kind:str='xpu', requested_gib:float=12., n:int=48, *, cpu_test:bool=False):
     import torch
     if device_kind=='xpu':
