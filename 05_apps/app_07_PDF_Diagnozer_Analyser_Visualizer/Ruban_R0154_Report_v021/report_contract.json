@@ -1,0 +1,339 @@
+{
+  "contract_version": "1.0.0",
+  "report_id": "Ruban_R0154_PolishRestart_v0.2.1_Report",
+  "family": {
+    "catalog_id": "A002",
+    "version": "v0.2.1",
+    "title": "Ruban R0154 polish-restart vanaf pre-collapse medium snapshot",
+    "plugin": "generic",
+    "source_path": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_PolishRestart_v0.2.1"
+  },
+  "framework": {
+    "name": "SST Workbench / Ridgerunner geometry certification",
+    "version": "Canon v0.8.36 MAIN + A002 ridgerunner tooling",
+    "verification_status": "SOURCE_ARTIFACTS_HASHED_LOCAL; POLISH_RESTART_EXECUTED; STRICT_NEAR_IDEAL_NOT_ACHIEVED",
+    "reporter_role": "RENDER_ONLY_NO_SCIENCE_PROMOTION",
+    "instance_id": null,
+    "manifest_sha256": null
+  },
+  "research": {
+    "question": "Kan Stage-D polish opnieuw starten vanaf medium vectfile 0007272 (voor residual/LA-collapse), zonder EqForceOn en met StopTime-cap, zodat residual en Rop_rad verbeteren t.o.v. de mislukte v0.2.0 polish?",
+    "hypothesis": "De fatal step-direction failure op snapshot 0007450 was snapshot-specifiek. Herstart vanaf 0007272 (residual~0.483 voor blow-up) met EqOn/Timewarp en zonder EqForceOn moet een geldige polish-run opleveren en residual verlagen.",
+    "falsification_criterion": "Als polish opnieuw fatal faalt, of residual niet daalt onder het pre-collapse niveau, of Rop_rad verslechtert uit het near-Gilbert basin, dan is deze herstartstrategie gefalsifieerd voor deze configuratie.",
+    "scope": "Alleen polish-restart. Multistart-rebudget, N600/N1200-campagne, smooth UB, electron-closure en Euler-stabiliteit blijven buiten scope."
+  },
+  "methods": [
+    {
+      "name": "Pre-collapse snapshot selectie",
+      "description": "Parent = geom_medium.0007272.vect uit v0.2.0 Stage-C. Gekozen omdat residual.dat daar ~0.483 toont, net voor de residual-explosie rond stap 7274 en de latere LA-collapse ~7450.",
+      "equations": [
+        {
+          "latex": "\\mathrm{step}_{\\mathrm{restart}}=7272\\;<\\;\\mathrm{step}_{\\mathrm{blowup}}\\approx 7274",
+          "status": "DEFINED",
+          "caption": "Snapshotkeuze op basis van residual.dat uit Stage-C."
+        }
+      ]
+    },
+    {
+      "name": "Ridgerunner polish restart",
+      "description": "ridgerunner_multithread 2.3.1, mode -c, TubeRadius=0.5, Threads=8, Rcond, EqOn, Timewarp, GEEN EqForceOn, StopSteps=10000, StopResidual=0.005, StopTime=30 minuten.",
+      "equations": [
+        {
+          "latex": "\\mathrm{Rop}_{\\mathrm{rad}}=L/a,\\quad a=0.5",
+          "status": "DEFINED",
+          "caption": "Unit-diameter conventie; Gilbert Rop_rad=32.743274."
+        }
+      ]
+    },
+    {
+      "name": "Eerlijke Canon-gates (deelset)",
+      "description": "chi_KKT, eps_Rop, edge-uniformiteit, topologie, thickness getoetst. Multistart en 600->1200 bewust BLOCKED (deferred).",
+      "equations": [
+        {
+          "latex": "\\chi_{\\mathrm{KKT}}\\le 5\\times 10^{-3}",
+          "status": "STANDARD",
+          "caption": "Canon strict near-ideal residual gate."
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "geometry_certification_json",
+      "kind": "GEOMETRY_CERTIFICATION_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_PolishRestart_v0.2.1\\GEOMETRY_CERTIFICATION.json",
+      "sha256": "695802805beca000b8c4bb5f9b33d0426037400e213929e7ef3bb33a93d854e1",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Polish-restart status + gate table."
+    },
+    {
+      "id": "status_txt",
+      "kind": "STATUS_TXT",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_PolishRestart_v0.2.1\\STATUS.txt",
+      "sha256": "521e70a577cfac9e17d3d72273e2deee8fe02d12b7328164df008fd23e86d1a7",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Single-line status + justification."
+    },
+    {
+      "id": "ropelength_report",
+      "kind": "ROPELENGTH_REPORT_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_PolishRestart_v0.2.1\\audit\\ropelength_report.json",
+      "sha256": "ee5c61a79725dac803e636acac27161fe07a87932855ee0d8a1c02b20555c9d1",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Parent vs polished Rop_rad and Gilbert comparison."
+    },
+    {
+      "id": "run_settings",
+      "kind": "SETTINGS_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_PolishRestart_v0.2.1\\settings\\run_settings.json",
+      "sha256": "b4c09d14b90e34b41fe22852e27ff7c18b7a41a4edafba8eb7d3be6ad04899c2",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Restart snapshot + RR flags (no EqForceOn, StopTime minutes)."
+    },
+    {
+      "id": "acceptance_criteria",
+      "kind": "ACCEPTANCE_CRITERIA_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_PolishRestart_v0.2.1\\ACCEPTANCE_CRITERIA.json",
+      "sha256": "069bf2e61a80d9fbc3580acfb66fff5c165c58976561c856e47203afb7f1c7f6",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Frozen Canon v0.8.36 thresholds."
+    },
+    {
+      "id": "normal_residual_comparison",
+      "kind": "FILAMENT_DIAGNOSTIC_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_PolishRestart_v0.2.1\\diagnostics\\normal_residual_comparison.json",
+      "sha256": "9dcbf0cabc13cd9e23089cbeb541cce7c87f9e5cae2c66784c091d036e3c98da",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "epsilon_perp seed vs polish-restart."
+    },
+    {
+      "id": "polish_restart_json",
+      "kind": "RUN_METRICS_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_PolishRestart_v0.2.1\\logs\\polish_restart.json",
+      "sha256": "6fd35d327c55715c8bacfe349b00f8d7c90906e98ee5c8caf90c2a0c81a9bafc",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Ridgerunner command, returncode, residual, elapsed."
+    }
+  ],
+  "runs": [
+    {
+      "id": "polish_restart_v021",
+      "backend": "ridgerunner_multithread 2.3.1",
+      "status": "USER_STOPPED",
+      "configuration": {
+        "TubeRadius": 0.5,
+        "EqOn": true,
+        "EqForceOn": false,
+        "Timewarp": true,
+        "StopSteps": 10000,
+        "StopResidual": 0.005,
+        "StopTime_minutes": 30,
+        "continue_from": "geom_medium.0007272"
+      },
+      "metrics": {
+        "returncode": 0,
+        "elapsed_s": 1879.7575500999956,
+        "Rop_rad": 32.763367,
+        "parent_Rop_rad": 32.827214101068634,
+        "delta_Rop_rad": -0.06384710106863167,
+        "residual": 0.0983893,
+        "residual_converged": false
+      },
+      "evidence_refs": [
+        "polish_restart_json",
+        "ropelength_report",
+        "geometry_certification_json"
+      ],
+      "note": "Valid final.vect produced; stopped on StopTime before residual reached 5e-3."
+    }
+  ],
+  "gates": [
+    {
+      "id": "G_POLISH_RAN",
+      "question": "Leverde de herstart een geldige final.vect zonder fatal step-direction error?",
+      "status": "PASS",
+      "evidence_refs": [
+        "polish_restart_json"
+      ],
+      "justification": "returncode=0, stop=stop_time, elapsed_s=1879.8, fallback=False"
+    },
+    {
+      "id": "G_RESIDUAL_IMPROVED",
+      "question": "Daalde residual onder het pre-collapse niveau (~0.483)?",
+      "status": "PASS",
+      "evidence_refs": [
+        "polish_restart_json",
+        "geometry_certification_json"
+      ],
+      "justification": "residual 0.0983893 vs parent logfile ~0.48262"
+    },
+    {
+      "id": "G_CHI_KKT",
+      "question": "Is chi_KKT <= 5e-3 (Canon strict near-ideal)?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "justification": "chi_KKT_solver=0.0983893 (limit 5e-3)."
+    },
+    {
+      "id": "G_EPS_ROP",
+      "question": "Is |Rop_rad - Gilbert|/Gilbert <= 5e-4?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "ropelength_report",
+        "acceptance_criteria"
+      ],
+      "justification": "eps_Rop=0.0006136527459044811 with Rop_rad=32.763367 vs Gilbert 32.743274."
+    },
+    {
+      "id": "G_TOPOLOGY",
+      "question": "Is topologie/chirality behouden?",
+      "status": "PASS",
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "justification": "Inherited Stage-1 topology sidecar; no overclaim beyond recorded gate."
+    },
+    {
+      "id": "G_THICKNESS",
+      "question": "Is thickness feasibility (Thi_p >= a) OK?",
+      "status": "PASS",
+      "evidence_refs": [
+        "geometry_certification_json",
+        "ropelength_report"
+      ],
+      "justification": "TubeRadius constraint a=0.5."
+    },
+    {
+      "id": "G_EDGE_UNIFORM",
+      "question": "Zijn edge_max/edge_min <= 1.02 en CV(edge) <= 5e-3?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "justification": "ratio=1.1852855100757396, CV=0.019869239054753903."
+    },
+    {
+      "id": "G_MULTISTART",
+      "question": "Is multistart ropelength-spread getoetst?",
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "run_settings"
+      ],
+      "justification": "Deferred: out of scope for polish-restart step."
+    },
+    {
+      "id": "G_RES_600_1200",
+      "question": "Is N600/N1200 convergence getoetst?",
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "run_settings"
+      ],
+      "justification": "Deferred: out of scope for polish-restart step."
+    },
+    {
+      "id": "G_SMOOTH_UB",
+      "question": "Is er een gecertificeerde smooth upper bound?",
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "geometry_certification_json",
+        "acceptance_criteria"
+      ],
+      "justification": "No validated C1,1 reconstruction."
+    },
+    {
+      "id": "G_NO_OVERCLAIM",
+      "question": "Is de toegekende status niet hoger dan de bewezen ladderstap?",
+      "status": "PASS",
+      "evidence_refs": [
+        "status_txt",
+        "geometry_certification_json"
+      ],
+      "justification": "Assigned status: relaxed candidate. No electron/Euler claim."
+    }
+  ],
+  "conclusion": {
+    "scientific_status": "UNRESOLVED",
+    "observed": "Polish restart from geom_medium.0007272 completed without fatal abort (stop_time after ~31.3 min). Rop_rad 32.827214 -> 32.763367 (delta -0.063847). Residual ~0.483 -> 0.0983893. Strict chi_KKT and eps_Rop still FAIL; status remains relaxed candidate.",
+    "unresolved": "chi_KKT still O(1e-1), above 5e-3. Edge uniformity not recovered. Independent strut-NNLS chi remains ~1. Multistart and resolution still deferred.",
+    "next_experiment": "1) Continue polish from this v0.2.1 final.vect with longer StopTime and/or controlled re-equilibration, targeting residual < 5e-2 then < 5e-3. 2) Repair edge uniformity before claiming edge gates. 3) Only after residual enters candidate basin: re-run N600/N1200 and full multistart budgets. 4) Keep smooth UB blocked. 5) Do not promote to dynamics seeds.",
+    "limitations": [
+      "This package is polish-restart only; not a full re-certification.",
+      "StopTime hit before residual convergence; exit 0 is not a certificate.",
+      "Multistart and resolution gates intentionally deferred.",
+      "PDF rendering does not re-run Ridgerunner and does not certify science."
+    ]
+  },
+  "references": [
+    {
+      "key": "Canon0836",
+      "citation": "SST Canon v0.8.36 MAIN - KnotPlot-Ridgerunner geometry certification ladder and strict-near-ideal thresholds."
+    },
+    {
+      "key": "ParentV020",
+      "citation": "Ruban_R0154_Ridgerunner_Certification_v0.2.0 (relaxed candidate; Stage-D polish failed on snapshot 0007450)."
+    },
+    {
+      "key": "RR231",
+      "citation": "Ridgerunner 2.3.1 / plCurve+Octrope 11.2.3 / tsnnls 2.5.1 (Windows MinGW build)."
+    },
+    {
+      "key": "App07",
+      "citation": "SST Workbench app_07-v0.2.1 Diagnoser-Analyser-PDF Visualizer (render-only report service)."
+    }
+  ],
+  "series": [
+    {
+      "name": "Rop_rad parent to polish-restart",
+      "x": [
+        0,
+        1,
+        2
+      ],
+      "y": [
+        32.827214101068634,
+        32.763367,
+        32.743274
+      ],
+      "x_label": "index (parent_7272, polish_restart, Gilbert)",
+      "y_label": "Rop_rad",
+      "source_evidence": "ropelength_report",
+      "note": "Parent from L/a on snapshot 7272; polished from RR logfile."
+    },
+    {
+      "name": "Residual parent to polish-restart",
+      "x": [
+        0,
+        1,
+        2
+      ],
+      "y": [
+        0.48262,
+        0.0983893,
+        0.005
+      ],
+      "x_label": "index (parent_7272, polish_restart, Canon_limit)",
+      "y_label": "residual / chi_KKT",
+      "source_evidence": "polish_restart_json",
+      "note": "Parent residual from Stage-C residual.dat at step 7272."
+    }
+  ],
+  "raw_source": {
+    "geometry_status": "relaxed candidate",
+    "rop_rad": 32.763367,
+    "chi_KKT_solver": 0.0983893,
+    "blockers": [
+      "smooth upper bound BLOCKED",
+      "multistart re-budget deferred (out of scope for this step)",
+      "N600/N1200 re-relax deferred (out of scope for this step)",
+      "chi_KKT not driven below 5e-3 in this polish restart"
+    ],
+    "output_dir": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_PolishRestart_v0.2.1",
+    "archive_zip": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_v0.2.1_COMPLETE_inputs_settings_outputs.zip"
+  },
+  "report_options": {
+    "include_contract_appendix": true,
+    "language": "nl"
+  }
+}

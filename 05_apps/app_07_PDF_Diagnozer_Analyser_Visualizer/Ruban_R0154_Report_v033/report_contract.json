@@ -1,0 +1,150 @@
+{
+  "contract_version": "1.0.0",
+  "report_id": "Ruban_R0154_Ridgerunner_Research_v0.3.3_Report",
+  "family": {
+    "catalog_id": "A002",
+    "version": "v0.3.3",
+    "title": "Ruban R0154 Ridgerunner Research v0.3.3 - Constraint-aware continuation",
+    "plugin": "generic",
+    "source_path": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.3"
+  },
+  "framework": {
+    "name": "SST Workbench / Ridgerunner research",
+    "version": "Canon v0.8.36 MAIN + A002 research tooling v0.3.3",
+    "verification_status": "RENDER_ONLY",
+    "reporter_role": "RENDER_ONLY_NO_SCIENCE_PROMOTION",
+    "instance_id": null,
+    "manifest_sha256": null
+  },
+  "research": {
+    "question": "Does a constraint-aware continuation, with the cusp-fixed MinRad and an explicit EqMultiplier, produce one locally certified geometry?",
+    "hypothesis": "H-EQ-LOCAL remains a candidate only if original-objective chi, edges, full thickness, contacts and a topology certificate all pass. H-HYDRO compares fixed-geometry velocities without borrowing thickness.",
+    "falsification_criterion": "Local certification fails when thickness, contacts, topology, or original-objective chi is missing or outside the frozen Canon thresholds.",
+    "scope": "v0.3.3. Canon thresholds are unchanged. A negative result is a result."
+  },
+  "methods": [
+    {
+      "name": "Cusp-fixed MinRad",
+      "description": "R tends to 0 at a cusp and to infinity on a straight vertex.",
+      "equations": [
+        {
+          "latex": "R=(\\ell/2)\\cot(\\theta/2)",
+          "status": "DEFINED",
+          "caption": "Polygonal MinRad branch."
+        }
+      ]
+    },
+    {
+      "name": "Dimensionless complementary slackness",
+      "description": "Activation uses the frozen tolerance. The ladder minimum of chi is not the activation.",
+      "equations": [
+        {
+          "latex": "\\mathrm{CS}=|\\lambda_{rel}\\hat g|/(1+|\\lambda_{rel}|)",
+          "status": "DEFINED",
+          "caption": "Dimensionless CS residual."
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "research_decision",
+      "kind": "DECISION_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.3\\decision\\research_decision.json",
+      "sha256": "d01e4d638308c3b4307fa0f05f2ffa5f4646e242f298b6479b9d44dddecc81af",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "research_decision"
+    },
+    {
+      "id": "status_txt",
+      "kind": "STATUS_TXT",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.3\\STATUS.txt",
+      "sha256": "2c079be5a0effb7ed2f4ff0878b30768a0e6391cfdaa02ca68fd580145c1977e",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "status_txt"
+    },
+    {
+      "id": "thickness",
+      "kind": "DECISION_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.3\\audit\\full_thickness.json",
+      "sha256": "b41daef4a63206ac4ae81525571046ede38b1ef3a781cb638c67401b9c8a7ae6",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "thickness"
+    },
+    {
+      "id": "gate_registry",
+      "kind": "DECISION_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.3\\gates\\gate_registry.json",
+      "sha256": "432596d93d0f056aee05856fa5f9306746af104b71be5e3027ed6708b5ba6561",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "gate_registry"
+    }
+  ],
+  "runs": [
+    {
+      "id": "kkt_original_objective",
+      "backend": "python/NumPy/SciPy NNLS",
+      "status": "COMPLETED_EXPLORATORY",
+      "configuration": {
+        "candidate_id": "T05_full"
+      },
+      "metrics": {
+        "chi_complete": 0.004990198460098978,
+        "native_residual": 0.0049902,
+        "abs_diff_native_vs_original": 1.539901021800627e-09
+      },
+      "evidence_refs": [
+        "research_decision"
+      ],
+      "note": "abs_diff is null when either residual is missing."
+    },
+    {
+      "id": "hydro_protocol_c",
+      "backend": "python analytic segment kernel",
+      "status": "COMPLETED_EXPLORATORY",
+      "metrics": {
+        "protocol_C_ratio": 3.4642710669704417,
+        "legacy_max_rel": 0.07076981579836539,
+        "corrected_max_Ev": 0.0
+      },
+      "evidence_refs": [
+        "research_decision"
+      ],
+      "note": "A finite Protocol C ratio is not a Canon pass."
+    }
+  ],
+  "gates": [
+    {
+      "id": "G_KKT",
+      "question": "Original-objective KKT for T05_full",
+      "status": "UNRESOLVED",
+      "evidence_refs": [
+        "research_decision"
+      ],
+      "justification": "Contact-set completeness is a separate gate. Min-distance agreement is not this gate."
+    }
+  ],
+  "conclusion": {
+    "scientific_status": "NEGATIVE_IN_SCANNED_REGIME",
+    "observed": "T05 chi=0.004990198460098978. Ruban Thi=0.15396231608079675. T05 Thi=0.4999958. scale=1.0000084445241402. protocol_C_ratio=3.4642710669704417. local=FAIL.",
+    "unresolved": "Topology is not certified by writhe. Full polish and N600 were not started unless a smoke cleared the frozen promotion test.",
+    "next_experiment": "Can an explicit intermediate EqMultiplier, on a non-equilateral checkpoint, reduce original-objective chi without losing thickness feasibility?",
+    "limitations": [
+      "Rendering does not promote a gate.",
+      "Writhe is not an isotopy certificate.",
+      "Min-distance agreement is not contact-set completeness.",
+      "The production ridgerunner executable is not the patched binary."
+    ]
+  },
+  "references": [
+    {
+      "key": "cantarella2002",
+      "citation": "Cantarella, J. et al. On the minimum ropelength of knots and links. Invent. math. 150 (2002)."
+    }
+  ],
+  "report_options": {
+    "include_contract_appendix": true,
+    "language": "en",
+    "title": "Ruban R0154 Ridgerunner Research v0.3.3"
+  }
+}

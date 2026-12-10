@@ -1,0 +1,5 @@
+# Validation report — v0.1.0
+
+Local executed: Python exact F2 cube and d² checks, public regression fixtures, braid relations/Markov stabilizations, polygon projection analytic trefoil and a mirror-grading control. Eight unittest tests passed. Standalone smoke executed and generated a report contract and immutable diagnostic JSON/ZIP. G0, G1, G3 PASS at public control scope. G4 UNRESOLVED; G2/G5/G6/G7/G8 BLOCKED. This is not a blind result. No independent Khovanov implementation or integral torsion computation, no real Ruban Euler trajectory, no GPU, no app_07 rendering and no official framework runtime execution in this container.
+
+Expected clean smoke exit code 3 (qualification incomplete). On target Windows, execute `run.cmd`, inspect `framework_preflight.log`, CPU/XPU logs, imported seed identity and gate results, app_07 response and PDF hashes. Do not promote PASS after import errors, unresolved crossings, missing runtime or missing PDF. Pilot does not establish convergence or physical certification.

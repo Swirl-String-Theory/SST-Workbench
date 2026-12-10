@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=22mm}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,array,xcolor,hyperref,listings}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\definecolor{deepblue}{RGB}{24,53,74}
+\lstset{basicstyle=\ttfamily\tiny,breaklines=true,breakatwhitespace=false,columns=fullflexible,showstringspaces=false,keepspaces=true,frame=single}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=3em
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Ruban R0154 Ridgerunner Geometry Certification v0.2.0 - Stage-1 verslag}\\[8pt]
+{\large SST Workbench Research Reporting Service (app\_07 v0.2.1)}\\[6pt]
+{\color{deepblue}\bfseries REPORT ONLY / NO SCIENTIFIC STATUS PROMOTION}\\[8pt]
+\end{center}
+\noindent\textbf{Family:} A002 / v0.2.0\quad\textbf{Plugin:} generic\\
+\textbf{Framework (claimed):} SST Workbench / Ridgerunner geometry certification Canon v0.8.36 MAIN + A002 ridgerunner tooling\quad\textbf{Scientific status:} UNRESOLVED\\
+\textbf{Input contract SHA-256:} {\ttfamily\scriptsize 62b193c3c72ed087c8b3be59739f5222575a54d53fd52f34e29d7a5904265b30}
+\bigskip\hrule\bigskip
+\section{Research question, hypotheses and scope}
+\textbf{Research question:} Kan de analytische Ruban T(2,3)-zaadcurve met B0=r0/R0=0.154 via Ridgerunner constrained length-minimisation een Stage-1 geometriecertificaat halen tot strict near-ideal volgens SST Canon v0.8.36?
+
+
+\textbf{Hypothesis:} Na autoschaal naar unit-diameter (a=0.5) convergeert Ridgerunner naar een trefoil-polygon dicht bij de Gilbert-referentie, met meetbare residualen en contactset; strict-near-ideal gates zijn apart te toetsen en mogen niet stilzwijgend verzwakt worden.
+
+
+\textbf{Falsification criterion:} Als chi\_KKT, eps\_Rop, multistart-spread, 600->1200, edge-uniformiteit of smooth-upper-bound falen of geblokkeerd zijn, mag de status niet hoger dan de bewezen ladderstap worden toegekend. Electron-closure of Euler-stabiliteit mag niet worden geclaimd.
+
+
+Uitsluitend Stage-1 geometriecertificatie. Geen Euler-dynamica, vortex-energiegrondtoestand, massa/lading/moment of alpha-afleiding.
+\section{Source identity and provenance}
+\textbf{Framework evidence:} SOURCE\_ARTIFACTS\_HASHED\_LOCAL; STRICT\_NEAR\_IDEAL\_NOT\_ACHIEVED. \par
+\textbf{Reporter role:} RENDER\_ONLY\_NO\_SCIENCE\_PROMOTION.
+\begin{longtable}{>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.45\textwidth}}\toprule Evidence & Verification & Origin\\\midrule\endhead
+{\ttfamily\scriptsize geometry\_\newline certification\_\newline json} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../GEOMETRY\_CERTI\allowbreak{}FICATION.json (full path in JSON)\\
+{\ttfamily\scriptsize status\_txt} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../STATUS.txt (full path in JSON)\\
+{\ttfamily\scriptsize ropelength\_\newline report} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../ropelength\_rep\allowbreak{}ort.json (full path in JSON)\\
+{\ttfamily\scriptsize seed\_manifest} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../seed\_manifest.\allowbreak{}json (full path in JSON)\\
+{\ttfamily\scriptsize acceptance\_\newline criteria} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../ACCEPTANCE\_CRI\allowbreak{}TERIA.json (full path in JSON)\\
+{\ttfamily\scriptsize normal\_\newline residual\_\newline comparison} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../normal\_residua\allowbreak{}l\_comparison.json (full path in JSON)\\
+{\ttfamily\scriptsize multistart\_\newline report} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../multistart\_rep\allowbreak{}ort.json (full path in JSON)\\
+\bottomrule\end{longtable}
+\section{Methods and mathematical definitions}
+\subsection{Analytische Ruban-zaadcurve}
+E010/Ruban-fase, R0=1, r0=0.154, N=512, geen herhaald eindpunt. r0 is supporting-torus minor radius, niet xi.
+\begin{equation}
+\mathbf{X}(t)=(1+0.154\sin 3t)(\cos 2t,\sin 2t)+0.154\cos 3t\,\mathbf{e}_z
+\end{equation}
+\textit{Equation classification:} DEFINED. Parameter t=2\textbackslash{}pi j/N, j=0..N-1.
+\subsection{Ridgerunner ropelength}
+Minimiseer polygonale lengte onder Octrope-dikteconstraint. Standaard unit-diameter: a=0.5, D=1.
+\begin{equation}
+\min_V L(V)\quad\mathrm{s.t.}\quad \mathrm{Thi}_p(V)\ge a_{\mathrm{target}}=0.5
+\end{equation}
+\textit{Equation classification:} STANDARD. Installed Ridgerunner 2.3.1 / Octrope 11.2.3 / tsnnls 2.5.1.
+\begin{equation}
+\mathrm{Rop}_{\mathrm{rad}}=\frac{L}{a},\qquad \mathrm{Rop}_D=\frac{L}{D}=\tfrac12\mathrm{Rop}_{\mathrm{rad}}
+\end{equation}
+\textit{Equation classification:} STANDARD. Gilbert 3\_1 referentie: Rop\_rad=32.743274 (D=1).
+\subsection{KKT / projected residual}
+Solver-residual van Ridgerunner plus onafhankelijke strut-NNLS audit. Multipliers van de solver worden niet overschreven.
+\begin{equation}
+\chi_{\mathrm{KKT}}=\frac{\|-\nabla L+A\boldsymbol{\lambda}\|_2}{\|\nabla L\|_2},\quad\boldsymbol{\lambda}\ge 0
+\end{equation}
+\textit{Equation classification:} DEFINED. Canon strict near-ideal: chi\_KKT <= 5e-3.
+\subsection{Gecorrigeerde normale filament-residual}
+Directe projected arc-length-weighted fit van U,Omega; legacy Grok rigid-fit apart bewaard.
+\begin{equation}
+\epsilon_\perp=\sqrt{\frac{\sum_i w_i|P_{\perp,i}[v_i-U-\Omega\times(X_i-X_c)]|^2}{\sum_i w_i|P_{\perp,i}v_i|^2}}
+\end{equation}
+\textit{Equation classification:} DEFINED. Read-only filamentdiagnostiek; geen Ridgerunner-doelfunctie.
+\subsection{Filament-Hamiltonian diagnostiek}
+Regularised Biot-Savart plus length-dependent local-induction correctie. Niet de optimalisatie-objectief.
+\begin{equation}
+H=E_{\mathrm{BS}}+\frac{\rho\Gamma^2}{4\pi}\bigl[\Lambda-\ln(R_0/\delta)\bigr]L
+\end{equation}
+\textit{Equation classification:} CANDIDATE. delta=0.05 is numerieke cutoff, niet xi.
+\section{Recorded run inventory}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.32\textwidth}}\toprule Run ID & Backend & Status & Note\\\midrule\endhead
+{\ttfamily\scriptsize stageA\_smoke} & ridgerunner\_multithread 2.3.1 (Windows/MSYS2) & {\ttfamily\scriptsize MAX\_STEPS\_\newline REACHED} & Smoke parsing/thickness/output OK.\\
+{\ttfamily\scriptsize stageB\_coarse} & ridgerunner\_multithread 2.3.1 & {\ttfamily\scriptsize MAX\_STEPS\_\newline REACHED} & Residual remained high; length reduced.\\
+{\ttfamily\scriptsize stageC\_medium} & ridgerunner\_multithread 2.3.1 & {\ttfamily\scriptsize USER\_STOPPED} & Hung on tsnnls LA failures; audit geometry from vectfile 0007450.\\
+{\ttfamily\scriptsize stageD\_polish} & ridgerunner\_multithread 2.3.1 & {\ttfamily\scriptsize FAIL} & Fatal: could not compute step direction at start of steepest descent.\\
+{\ttfamily\scriptsize multistart\_\newline five\_branches} & ridgerunner\_multithread 2.3.1 & {\ttfamily\scriptsize COMPLETED\_\newline EXPLORATORY} & Branches 02/03 incomplete within budget; retained honestly.\\
+{\ttfamily\scriptsize refinement\_\newline N600\_N1200} & ridgerunner\_multithread 2.3.1 + external resample & {\ttfamily\scriptsize COMPLETED\_\newline EXPLORATORY} & N1200 did not enter near-ideal basin.\\
+\bottomrule\end{longtable}
+\section{Evidence-backed results and gates}
+\begin{center}\includegraphics[width=.92\linewidth]{figures/gates.png}\end{center}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}}\toprule Gate & Imported verdict & Justification\\\midrule\endhead
+{\ttfamily\scriptsize G\_TOPOLOGY} & {\ttfamily\scriptsize PASS} & Construction T(2,3)/3\_1 + single component + writhe proxy. Full Dowker/isotopy continuity not independently completed.\\
+{\ttfamily\scriptsize G\_THICKNESS} & {\ttfamily\scriptsize PASS} & Audit thickness feasibility PASS; CThi=a\_target=0.5. Legacy exclude-window distance NOT used as thickness.\\
+{\ttfamily\scriptsize G\_CHI\_KKT} & {\ttfamily\scriptsize FAIL} & chi\_KKT\_solver=0.997314 (limit 5e-3). Medium hang / LA failures prevented residual convergence.\\
+{\ttfamily\scriptsize G\_EPS\_ROP} & {\ttfamily\scriptsize FAIL} & eps\_Rop=6.341974e-04 with Rop\_rad=32.764039698 vs Gilbert 32.743274. Close but above threshold.\\
+{\ttfamily\scriptsize G\_MULTISTART} & {\ttfamily\scriptsize FAIL} & eps\_multistart(all)=3.12419. Incomplete branches retained; not silently discarded.\\
+{\ttfamily\scriptsize G\_RES\_600\_1200} & {\ttfamily\scriptsize FAIL} & eps\_600\_to\_1200=0.344479; N1200 Rop\textasciitilde{}50 is not a valid near-ideal partner.\\
+{\ttfamily\scriptsize G\_EDGE\_UNIFORM} & {\ttfamily\scriptsize FAIL} & ratio=1.102338, CV=0.00753258.\\
+{\ttfamily\scriptsize G\_CONTACT} & {\ttfamily\scriptsize FAIL} & Contact-map convergence marked FAIL/insufficient under N1200 basin failure.\\
+{\ttfamily\scriptsize G\_SMOOTH\_UB} & {\ttfamily\scriptsize BLOCKED} & No validated rounding / error-bounded smooth reconstruction procedure available.\\
+{\ttfamily\scriptsize G\_FILAMENT\_EPS} & {\ttfamily\scriptsize FAIL} & epsilon\_perp seed=0.079068 -> polished=0.317973 (worsened). Diagnostic only; not a Canon geometry-ladder gate.\\
+{\ttfamily\scriptsize G\_NO\_OVERCLAIM} & {\ttfamily\scriptsize PASS} & Assigned status: relaxed candidate. Smooth certified upper bound not assigned. No electron-closure or Euler stability claim.\\
+\bottomrule\end{longtable}
+\section{Measured time series and figures}
+\begin{figure}[htbp]\centering\includegraphics[width=.92\linewidth]{figures/series_00.png}
+\caption{Rop\_rad ladder snapshots; evidence: geometry\_certification\_json. Seed-scale equivalent before unit-diameter autoscale is illustrative; later points from RR logs/audit.}
+\end{figure}
+\clearpage
+\section{Conclusion, limitations and recommended experiments}
+\textbf{Framework-supplied scientific status:} UNRESOLVED. \par
+\textbf{Observed:} Stage-1 pipeline executed on Ruban T(2,3) B0=0.154 with Ridgerunner 2.3.1 under a=0.5. Audit geometry from medium snapshot reaches Rop\_rad\textasciitilde{}32.764 (Gilbert 32.743274). Topology/thickness feasibility passed. Strict Canon gates for residual, multistart, resolution and edge uniformity failed or were blocked. Filament epsilon\_perp worsened. Honest geometry status: relaxed candidate.. \par
+\textbf{Unresolved:} chi\_KKT not driven below 5e-3 due to tsnnls LA failure / polish abort. N1200 independent re-relax did not enter the near-ideal basin. Smooth upper-bound certification blocked. Full Dowker/isotopy continuity not completed. No Euler dynamical stability established.. \par
+\textbf{Next falsifiable experiment:} 1) Restart polish from an earlier medium vectfile (before LA collapse), without EqForceOn, with StopTime caps. 2) Re-run independent N600 and N1200 re-relax until both sit in the near-ideal basin. 3) Complete five fully budgeted multistarts. 4) Only then reassess strict-near-ideal; keep smooth UB blocked until a validated C1,1 procedure exists. 5) Do not promote to dynamics/electron-closure seeds automatically..
+\subsection{Limitations}
+\noindent\textbullet\ Installed Ridgerunner 2.3.1 has -r resolution flag commented out; exact N from external resample.\par
+\noindent\textbullet\ Audit polygon is a hung-run snapshot, not a residual-converged final.vect.\par
+\noindent\textbullet\ Independent KKT uses vertex-vertex strut model; fractional-edge/kink gradients incomplete.\par
+\noindent\textbullet\ PDF rendering does not re-run Ridgerunner and does not certify science.\par
+\noindent\textbullet\ r0=0.154 is not xi; delta=0.05 is not geometric thickness.\par
+\section{References}
+\begin{thebibliography}{99}
+\bibitem{Canon0836} SST Canon v0.8.36 MAIN - KnotPlot-Ridgerunner geometry certification ladder and strict-near-ideal thresholds.
+\bibitem{Gilbert31} Brian Gilbert Fourier ideal database: L(3:1:1)=16.371637 at D=1; Rop\_rad=32.743274.
+\bibitem{RR231} Ridgerunner 2.3.1 / plCurve+Octrope 11.2.3 / tsnnls 2.5.1 (Windows MinGW build).
+\bibitem{App07} SST Workbench app\_07-v0.2.1 Diagnoser-Analyser-PDF Visualizer (render-only report service).
+\end{thebibliography}
+\clearpage\appendix
+\section{Complete, verbatim machine-readable report contract}
+The JSON below is included in full, with no omitted keys or sampled values. Its source file is also included byte-for-byte in the report package. This document does not validate the scientific claims independently.
+\lstinputlisting{report_contract.json}
+\end{document}

@@ -1,0 +1,149 @@
+{
+  "contract_version": "1.0.0",
+  "report_id": "Ruban_R0154_Ridgerunner_Research_v0.3.2_Report",
+  "family": {
+    "catalog_id": "A002",
+    "version": "v0.3.2",
+    "title": "Ruban R0154 Ridgerunner Research v0.3.2 - Full Thickness, Contacts and Checkpoint Continuation",
+    "plugin": "generic",
+    "source_path": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.2"
+  },
+  "framework": {
+    "name": "SST Workbench / Ridgerunner research",
+    "version": "Canon v0.8.36 MAIN + A002 research tooling v0.3.2",
+    "verification_status": "RENDER_ONLY",
+    "reporter_role": "RENDER_ONLY_NO_SCIENCE_PROMOTION",
+    "instance_id": null,
+    "manifest_sha256": null
+  },
+  "research": {
+    "question": "Does full polygonal thickness, original-objective stationarity, and checkpoint continuation produce one locally certified geometry?",
+    "hypothesis": "H-EQ-LOCAL: a continuation from E03 or E04 can meet scalar gates and local certification together. H-THICKNESS: Ruban thickness is the doubly critical self-distance, not MinRad.",
+    "falsification_criterion": "Local certification fails if full thickness, contacts, topology, or original-objective chi is missing or outside the frozen thresholds.",
+    "scope": "v0.3.2 correction of thickness, contacts, ranking, EqForce, continuation and hydro matching. No smooth upper bound and no GPU science."
+  },
+  "methods": [
+    {
+      "name": "Full polygonal thickness",
+      "description": "Thi_full is min(MinRad/lambda, DCSD/2). MinRad alone is unresolved.",
+      "equations": [
+        {
+          "latex": "\\mathrm{Thi}=\\min(\\mathrm{MinRad}/\\lambda,\\ \\mathrm{DCSD}/2)",
+          "status": "DEFINED",
+          "caption": "Octrope thickness with lambda = 1."
+        }
+      ]
+    },
+    {
+      "name": "Corrected joint score",
+      "description": "Edge excess is (R-1)/(1.02-1), not R/1.02.",
+      "equations": [
+        {
+          "latex": "S=\\max(\\chi/0.005,\\ (R-1)/0.02,\\ \\mathrm{CV}/0.005)",
+          "status": "DEFINED",
+          "caption": "v0.3.2 ranking score."
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "research_decision",
+      "kind": "DECISION_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.2\\decision\\research_decision.json",
+      "sha256": "9d2093cf9192bcb827077dafd7d59a3efa4d7c17959059f3e51c41edf4dcc0b9",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "research_decision"
+    },
+    {
+      "id": "status_txt",
+      "kind": "STATUS_TXT",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.2\\STATUS.txt",
+      "sha256": "b8c2a2ebaeb4fc22e5973f910d74e1a910aa7a2266cbe1b6802e62e084f24d6f",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "status_txt"
+    },
+    {
+      "id": "thickness",
+      "kind": "DECISION_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.2\\audit\\full_thickness.json",
+      "sha256": "4e839c201a0b3af1cf18fd1e6c566fcc40aa1fd51402aef2e1dc0049291d562d",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "thickness"
+    },
+    {
+      "id": "gate_registry",
+      "kind": "DECISION_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Research_v0.3.2\\gates\\gate_registry.json",
+      "sha256": "da92ff1887bfdb3126009f617fdf83974c95287e92414fd0256bcad61e21ab77",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "gate_registry"
+    }
+  ],
+  "runs": [
+    {
+      "id": "kkt_original_objective",
+      "backend": "python/NumPy/SciPy NNLS",
+      "status": "COMPLETED_EXPLORATORY",
+      "configuration": {
+        "candidate_id": "T05_full"
+      },
+      "metrics": {
+        "chi_complete": 0.004990198460098978,
+        "native_residual": 0.0049902,
+        "abs_diff_native_vs_original": 1.539901021800627e-09
+      },
+      "evidence_refs": [
+        "research_decision"
+      ],
+      "note": "abs_diff is null when either residual is missing. The two numbers are never copied onto each other."
+    },
+    {
+      "id": "hydro_scale",
+      "backend": "python reference Float64",
+      "status": "COMPLETED_EXPLORATORY",
+      "metrics": {
+        "legacy_max_rel": 0.19387045797863076,
+        "corrected_max_Ev": 1.7132144082446047e-14
+      },
+      "evidence_refs": [
+        "research_decision"
+      ],
+      "note": "Scale errors are copied from the measurement file."
+    }
+  ],
+  "gates": [
+    {
+      "id": "G_KKT",
+      "question": "Original-objective KKT for T05_full",
+      "status": "PASS",
+      "evidence_refs": [
+        "research_decision"
+      ],
+      "justification": "Original-objective chi on T05 full is <= 0.005 and reproduces the v0.3.1 regression. This is not strict thickness feasibility."
+    }
+  ],
+  "conclusion": {
+    "scientific_status": "NEGATIVE_IN_SCANNED_REGIME",
+    "observed": "T05 original-objective chi=0.004990198460098978. Ruban Thi_full=0.15396231608079675 (self_distance). T05 Thi_full=0.4999958. Local certification pass=False.",
+    "unresolved": "Topology certificate, N600/N1200, multistart, and GPU filament science are not established.",
+    "next_experiment": "Can a continuation that keeps original-objective chi <= 0.005 also reach edge ratio <= 1.02, edge CV <= 0.005, and Thi_full >= 0.5 with a complete contact set?",
+    "limitations": [
+      "Rendering does not promote a gate.",
+      "MinRad is not full thickness.",
+      "A writhe proxy is not an isotopy certificate.",
+      "GPU visibility is not a GPU residual."
+    ]
+  },
+  "references": [
+    {
+      "key": "cantarella2002",
+      "citation": "Cantarella, J. et al. On the minimum ropelength of knots and links. Invent. math. 150 (2002)."
+    }
+  ],
+  "report_options": {
+    "include_contract_appendix": true,
+    "language": "en",
+    "title": "Ruban R0154 Ridgerunner Research v0.3.2"
+  }
+}

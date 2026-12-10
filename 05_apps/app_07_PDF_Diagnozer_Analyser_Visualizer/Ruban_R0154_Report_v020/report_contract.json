@@ -1,0 +1,427 @@
+{
+  "contract_version": "1.0.0",
+  "report_id": "Ruban_R0154_Ridgerunner_Certification_v0.2.0_Report",
+  "family": {
+    "catalog_id": "A002",
+    "version": "v0.2.0",
+    "title": "Ruban T(2,3) B0=0.154 Ridgerunner Stage-1 geometrycertificatie",
+    "plugin": "generic",
+    "source_path": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0"
+  },
+  "framework": {
+    "name": "SST Workbench / Ridgerunner geometry certification",
+    "version": "Canon v0.8.36 MAIN + A002 ridgerunner tooling",
+    "verification_status": "SOURCE_ARTIFACTS_HASHED_LOCAL; STRICT_NEAR_IDEAL_NOT_ACHIEVED",
+    "reporter_role": "RENDER_ONLY_NO_SCIENCE_PROMOTION",
+    "instance_id": null,
+    "manifest_sha256": null
+  },
+  "research": {
+    "question": "Kan de analytische Ruban T(2,3)-zaadcurve met B0=r0/R0=0.154 via Ridgerunner constrained length-minimisation een Stage-1 geometriecertificaat halen tot strict near-ideal volgens SST Canon v0.8.36?",
+    "hypothesis": "Na autoschaal naar unit-diameter (a=0.5) convergeert Ridgerunner naar een trefoil-polygon dicht bij de Gilbert-referentie, met meetbare residualen en contactset; strict-near-ideal gates zijn apart te toetsen en mogen niet stilzwijgend verzwakt worden.",
+    "falsification_criterion": "Als chi_KKT, eps_Rop, multistart-spread, 600->1200, edge-uniformiteit of smooth-upper-bound falen of geblokkeerd zijn, mag de status niet hoger dan de bewezen ladderstap worden toegekend. Electron-closure of Euler-stabiliteit mag niet worden geclaimd.",
+    "scope": "Uitsluitend Stage-1 geometriecertificatie. Geen Euler-dynamica, vortex-energiegrondtoestand, massa/lading/moment of alpha-afleiding."
+  },
+  "methods": [
+    {
+      "name": "Analytische Ruban-zaadcurve",
+      "description": "E010/Ruban-fase, R0=1, r0=0.154, N=512, geen herhaald eindpunt. r0 is supporting-torus minor radius, niet xi.",
+      "equations": [
+        {
+          "latex": "\\mathbf{X}(t)=(1+0.154\\sin 3t)(\\cos 2t,\\sin 2t)+0.154\\cos 3t\\,\\mathbf{e}_z",
+          "status": "DEFINED",
+          "caption": "Parameter t=2\\pi j/N, j=0..N-1."
+        }
+      ]
+    },
+    {
+      "name": "Ridgerunner ropelength",
+      "description": "Minimiseer polygonale lengte onder Octrope-dikteconstraint. Standaard unit-diameter: a=0.5, D=1.",
+      "equations": [
+        {
+          "latex": "\\min_V L(V)\\quad\\mathrm{s.t.}\\quad \\mathrm{Thi}_p(V)\\ge a_{\\mathrm{target}}=0.5",
+          "status": "STANDARD",
+          "caption": "Installed Ridgerunner 2.3.1 / Octrope 11.2.3 / tsnnls 2.5.1."
+        },
+        {
+          "latex": "\\mathrm{Rop}_{\\mathrm{rad}}=\\frac{L}{a},\\qquad \\mathrm{Rop}_D=\\frac{L}{D}=\\tfrac12\\mathrm{Rop}_{\\mathrm{rad}}",
+          "status": "STANDARD",
+          "caption": "Gilbert 3_1 referentie: Rop_rad=32.743274 (D=1)."
+        }
+      ]
+    },
+    {
+      "name": "KKT / projected residual",
+      "description": "Solver-residual van Ridgerunner plus onafhankelijke strut-NNLS audit. Multipliers van de solver worden niet overschreven.",
+      "equations": [
+        {
+          "latex": "\\chi_{\\mathrm{KKT}}=\\frac{\\|-\\nabla L+A\\boldsymbol{\\lambda}\\|_2}{\\|\\nabla L\\|_2},\\quad\\boldsymbol{\\lambda}\\ge 0",
+          "status": "DEFINED",
+          "caption": "Canon strict near-ideal: chi_KKT <= 5e-3."
+        }
+      ]
+    },
+    {
+      "name": "Gecorrigeerde normale filament-residual",
+      "description": "Directe projected arc-length-weighted fit van U,Omega; legacy Grok rigid-fit apart bewaard.",
+      "equations": [
+        {
+          "latex": "\\epsilon_\\perp=\\sqrt{\\frac{\\sum_i w_i|P_{\\perp,i}[v_i-U-\\Omega\\times(X_i-X_c)]|^2}{\\sum_i w_i|P_{\\perp,i}v_i|^2}}",
+          "status": "DEFINED",
+          "caption": "Read-only filamentdiagnostiek; geen Ridgerunner-doelfunctie."
+        }
+      ]
+    },
+    {
+      "name": "Filament-Hamiltonian diagnostiek",
+      "description": "Regularised Biot-Savart plus length-dependent local-induction correctie. Niet de optimalisatie-objectief.",
+      "equations": [
+        {
+          "latex": "H=E_{\\mathrm{BS}}+\\frac{\\rho\\Gamma^2}{4\\pi}\\bigl[\\Lambda-\\ln(R_0/\\delta)\\bigr]L",
+          "status": "CANDIDATE",
+          "caption": "delta=0.05 is numerieke cutoff, niet xi."
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "geometry_certification_json",
+      "kind": "GEOMETRY_CERTIFICATION_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0\\GEOMETRY_CERTIFICATION.json",
+      "sha256": "04c4bc112924cbc90ba16dc106ac7ecd194e85da704237f0869698500c1ad850",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Machine-readable Stage-1 status + gate table."
+    },
+    {
+      "id": "status_txt",
+      "kind": "STATUS_TXT",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0\\STATUS.txt",
+      "sha256": "a0c51b70f6eb90e6f464ed55027921d63c9d433497fbe881a4e04cb6f9449f9b",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Single-line status + justification paragraph."
+    },
+    {
+      "id": "ropelength_report",
+      "kind": "ROPELENGTH_REPORT_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0\\audit\\ropelength_report.json",
+      "sha256": "b66140e341197fab49660f69fc9f6f3d9b3d59430da3dd2c0580c96431cad218",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "L, a, Rop_rad/D and Gilbert comparison."
+    },
+    {
+      "id": "seed_manifest",
+      "kind": "SEED_MANIFEST_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0\\inputs\\seed_manifest.json",
+      "sha256": "74c825665ad29d3c15413c8e2dc6d70929d482d073774b6abc98364821baeae1",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Float64 LE hash matches reference 5d916b2b...; legacy distance diagnostic only."
+    },
+    {
+      "id": "acceptance_criteria",
+      "kind": "ACCEPTANCE_CRITERIA_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0\\ACCEPTANCE_CRITERIA.json",
+      "sha256": "bf573ec7c67b18596280150185847f2d1c6fed97d194a0a8d4b13a8c10afa24e",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "Frozen Canon v0.8.36 strict-near-ideal thresholds."
+    },
+    {
+      "id": "normal_residual_comparison",
+      "kind": "FILAMENT_DIAGNOSTIC_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0\\diagnostics\\normal_residual_comparison.json",
+      "sha256": "678995885c02916e445bfba865c570d33ea2bcc2baeac28a866cefa0cc10f490",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "epsilon_perp seed vs polished; effect recorded as worsened."
+    },
+    {
+      "id": "multistart_report",
+      "kind": "MULTISTART_REPORT_JSON",
+      "origin": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0\\multistart\\multistart_report.json",
+      "sha256": "aaaddfa6733ae497a23da1f963a2b582b726aef890766c5a470712746da2b123",
+      "verification": "VERIFIED_LOCAL_SHA256",
+      "note": "All five branches retained, including incomplete ones."
+    }
+  ],
+  "runs": [
+    {
+      "id": "stageA_smoke",
+      "backend": "ridgerunner_multithread 2.3.1 (Windows/MSYS2)",
+      "status": "MAX_STEPS_REACHED",
+      "configuration": {
+        "TubeRadius": 0.5,
+        "autoscale": true,
+        "StopSteps": 100
+      },
+      "metrics": {
+        "Rop_rad_approx": 82.56
+      },
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "note": "Smoke parsing/thickness/output OK."
+    },
+    {
+      "id": "stageB_coarse",
+      "backend": "ridgerunner_multithread 2.3.1",
+      "status": "MAX_STEPS_REACHED",
+      "configuration": {
+        "StopSteps": 8000,
+        "StopResidual": 0.05,
+        "EqOn": true,
+        "Timewarp": true
+      },
+      "metrics": {
+        "Rop_rad": 41.387414
+      },
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "note": "Residual remained high; length reduced."
+    },
+    {
+      "id": "stageC_medium",
+      "backend": "ridgerunner_multithread 2.3.1",
+      "status": "USER_STOPPED",
+      "configuration": {
+        "StopSteps": 15000,
+        "EqForceOn": true
+      },
+      "metrics": {
+        "best_snapshot_step": 7450,
+        "Rop_rad_snapshot": 32.767,
+        "audit_Rop_rad": 32.76403969776015
+      },
+      "evidence_refs": [
+        "geometry_certification_json",
+        "ropelength_report"
+      ],
+      "note": "Hung on tsnnls LA failures; audit geometry from vectfile 0007450."
+    },
+    {
+      "id": "stageD_polish",
+      "backend": "ridgerunner_multithread 2.3.1",
+      "status": "FAIL",
+      "configuration": {
+        "continue_from": "medium_snapshot_0007450"
+      },
+      "metrics": {},
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "note": "Fatal: could not compute step direction at start of steepest descent."
+    },
+    {
+      "id": "multistart_five_branches",
+      "backend": "ridgerunner_multithread 2.3.1",
+      "status": "COMPLETED_EXPLORATORY",
+      "configuration": {
+        "branches": 5
+      },
+      "metrics": {
+        "rop_branch_01": 32.76403969776015,
+        "rop_branch_02": 75.95994130239168,
+        "rop_branch_03": 135.0880731585317,
+        "rop_branch_04": 32.75507238579194,
+        "rop_branch_05": 32.76310049890948
+      },
+      "evidence_refs": [
+        "multistart_report"
+      ],
+      "note": "Branches 02/03 incomplete within budget; retained honestly."
+    },
+    {
+      "id": "refinement_N600_N1200",
+      "backend": "ridgerunner_multithread 2.3.1 + external resample",
+      "status": "COMPLETED_EXPLORATORY",
+      "configuration": {
+        "note": "Installed RR has no active -r flag"
+      },
+      "metrics": {
+        "rop_600": 32.79395857601864,
+        "rop_1200": 50.02728701274042
+      },
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "note": "N1200 did not enter near-ideal basin."
+    }
+  ],
+  "gates": [
+    {
+      "id": "G_TOPOLOGY",
+      "question": "Is de curve een enkele gesloten 3_1-component met behouden constructie/chirality-proxy?",
+      "status": "PASS",
+      "evidence_refs": [
+        "seed_manifest",
+        "geometry_certification_json"
+      ],
+      "justification": "Construction T(2,3)/3_1 + single component + writhe proxy. Full Dowker/isotopy continuity not independently completed."
+    },
+    {
+      "id": "G_THICKNESS",
+      "question": "Is de constraint-dikte a=0.5 haalbaar na autoschaal (Thi_p / CThi feasibility)?",
+      "status": "PASS",
+      "evidence_refs": [
+        "ropelength_report",
+        "geometry_certification_json"
+      ],
+      "justification": "Audit thickness feasibility PASS; CThi=a_target=0.5. Legacy exclude-window distance NOT used as thickness."
+    },
+    {
+      "id": "G_CHI_KKT",
+      "question": "Is chi_KKT <= 5e-3 (Canon strict near-ideal)?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "justification": "chi_KKT_solver=0.997314 (limit 5e-3). Medium hang / LA failures prevented residual convergence."
+    },
+    {
+      "id": "G_EPS_ROP",
+      "question": "Is |Rop_rad - Gilbert|/Gilbert <= 5e-4?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "ropelength_report",
+        "acceptance_criteria"
+      ],
+      "justification": "eps_Rop=6.341974e-04 with Rop_rad=32.764039698 vs Gilbert 32.743274. Close but above threshold."
+    },
+    {
+      "id": "G_MULTISTART",
+      "question": "Is multistart ropelength-spread <= 2e-4 over required branches?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "multistart_report"
+      ],
+      "justification": "eps_multistart(all)=3.12419. Incomplete branches retained; not silently discarded."
+    },
+    {
+      "id": "G_RES_600_1200",
+      "question": "Is |Rop_1200-Rop_600|/Rop_1200 <= 2e-4 for independently re-relaxed branches?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "justification": "eps_600_to_1200=0.344479; N1200 Rop~50 is not a valid near-ideal partner."
+    },
+    {
+      "id": "G_EDGE_UNIFORM",
+      "question": "Zijn edge_max/edge_min <= 1.02 en CV(edge) <= 5e-3?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "justification": "ratio=1.102338, CV=0.00753258."
+    },
+    {
+      "id": "G_CONTACT",
+      "question": "Convergeert de arc-length-genormaliseerde contact map tussen N600 en N1200?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "geometry_certification_json"
+      ],
+      "justification": "Contact-map convergence marked FAIL/insufficient under N1200 basin failure."
+    },
+    {
+      "id": "G_SMOOTH_UB",
+      "question": "Is er een gecertificeerde smooth upper bound via gevalideerde C1,1-reconstructie?",
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "geometry_certification_json",
+        "acceptance_criteria"
+      ],
+      "justification": "No validated rounding / error-bounded smooth reconstruction procedure available."
+    },
+    {
+      "id": "G_FILAMENT_EPS",
+      "question": "Verbetert constrained ropelength-optimalisatie de normale filament-residual epsilon_perp?",
+      "status": "FAIL",
+      "evidence_refs": [
+        "normal_residual_comparison"
+      ],
+      "justification": "epsilon_perp seed=0.079068 -> polished=0.317973 (worsened). Diagnostic only; not a Canon geometry-ladder gate."
+    },
+    {
+      "id": "G_NO_OVERCLAIM",
+      "question": "Is de toegekende status niet hoger dan de bewezen ladderstap, zonder electron/Euler-claims?",
+      "status": "PASS",
+      "evidence_refs": [
+        "status_txt",
+        "geometry_certification_json"
+      ],
+      "justification": "Assigned status: relaxed candidate. Smooth certified upper bound not assigned. No electron-closure or Euler stability claim."
+    }
+  ],
+  "conclusion": {
+    "scientific_status": "UNRESOLVED",
+    "observed": "Stage-1 pipeline executed on Ruban T(2,3) B0=0.154 with Ridgerunner 2.3.1 under a=0.5. Audit geometry from medium snapshot reaches Rop_rad~32.764 (Gilbert 32.743274). Topology/thickness feasibility passed. Strict Canon gates for residual, multistart, resolution and edge uniformity failed or were blocked. Filament epsilon_perp worsened. Honest geometry status: relaxed candidate.",
+    "unresolved": "chi_KKT not driven below 5e-3 due to tsnnls LA failure / polish abort. N1200 independent re-relax did not enter the near-ideal basin. Smooth upper-bound certification blocked. Full Dowker/isotopy continuity not completed. No Euler dynamical stability established.",
+    "next_experiment": "1) Restart polish from an earlier medium vectfile (before LA collapse), without EqForceOn, with StopTime caps. 2) Re-run independent N600 and N1200 re-relax until both sit in the near-ideal basin. 3) Complete five fully budgeted multistarts. 4) Only then reassess strict-near-ideal; keep smooth UB blocked until a validated C1,1 procedure exists. 5) Do not promote to dynamics/electron-closure seeds automatically.",
+    "limitations": [
+      "Installed Ridgerunner 2.3.1 has -r resolution flag commented out; exact N from external resample.",
+      "Audit polygon is a hung-run snapshot, not a residual-converged final.vect.",
+      "Independent KKT uses vertex-vertex strut model; fractional-edge/kink gradients incomplete.",
+      "PDF rendering does not re-run Ridgerunner and does not certify science.",
+      "r0=0.154 is not xi; delta=0.05 is not geometric thickness."
+    ]
+  },
+  "references": [
+    {
+      "key": "Canon0836",
+      "citation": "SST Canon v0.8.36 MAIN - KnotPlot-Ridgerunner geometry certification ladder and strict-near-ideal thresholds."
+    },
+    {
+      "key": "Gilbert3_1",
+      "citation": "Brian Gilbert Fourier ideal database: L(3:1:1)=16.371637 at D=1; Rop_rad=32.743274."
+    },
+    {
+      "key": "RR231",
+      "citation": "Ridgerunner 2.3.1 / plCurve+Octrope 11.2.3 / tsnnls 2.5.1 (Windows MinGW build)."
+    },
+    {
+      "key": "App07",
+      "citation": "SST Workbench app_07-v0.2.1 Diagnoser-Analyser-PDF Visualizer (render-only report service)."
+    }
+  ],
+  "series": [
+    {
+      "name": "Rop_rad ladder snapshots",
+      "x": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "y": [
+        161.0,
+        82.56,
+        41.387414,
+        32.76403969776015
+      ],
+      "x_label": "stage index (seed-scale equiv, smoke, coarse, medium-audit)",
+      "y_label": "Rop_rad",
+      "source_evidence": "geometry_certification_json",
+      "note": "Seed-scale equivalent before unit-diameter autoscale is illustrative; later points from RR logs/audit."
+    }
+  ],
+  "raw_source": {
+    "geometry_status": "relaxed candidate",
+    "rop_rad": 32.76403969776015,
+    "chi_KKT_solver": 0.997314,
+    "blockers": [
+      "smooth upper bound BLOCKED (no validated C1,1 reconstruction)",
+      "installed Ridgerunner has no active -r resolution flag",
+      "stageC_medium hung on tsnnls LA failures",
+      "stageD polish fatal: could not compute step direction",
+      "N1200 re-relax did not enter near-ideal basin",
+      "chi_KKT not driven below 5e-3"
+    ],
+    "output_dir": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0",
+    "archive_zip": "C:\\workspace\\projects\\SST-Workbench\\04_tools\\A_geometry\\4_A002_ridgerunner\\Outputs_Ruban\\Ruban_R0154_Ridgerunner_Certification_v0.2.0_outputs.zip"
+  },
+  "report_options": {
+    "include_contract_appendix": true,
+    "language": "nl",
+    "title": "Ruban R0154 Ridgerunner Geometry Certification v0.2.0 - Stage-1 verslag"
+  }
+}

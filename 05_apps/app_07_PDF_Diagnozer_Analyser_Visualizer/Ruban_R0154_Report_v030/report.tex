@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=22mm}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,array,xcolor,hyperref,listings}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\definecolor{deepblue}{RGB}{24,53,74}
+\lstset{basicstyle=\ttfamily\tiny,breaklines=true,breakatwhitespace=false,columns=fullflexible,showstringspaces=false,keepspaces=true,frame=single}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=3em
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Ruban R0154 Ridgerunner Research v0.3.0}\\[8pt]
+{\large SST Workbench Research Reporting Service (app\_07 v0.2.1)}\\[6pt]
+{\color{deepblue}\bfseries REPORT ONLY / NO SCIENTIFIC STATUS PROMOTION}\\[8pt]
+\end{center}
+\noindent\textbf{Family:} A002 / v0.3.0\quad\textbf{Plugin:} generic\\
+\textbf{Framework (claimed):} SST Workbench / Ridgerunner research Canon v0.8.36 MAIN + A002 research tooling\quad\textbf{Scientific status:} UNRESOLVED\\
+\textbf{Input contract SHA-256:} {\ttfamily\scriptsize 87be2882bfe73e70194fd80550618f0dd53d71741f7076eaf4c9e3ac6a954de3}
+\bigskip\hrule\bigskip
+\section{Research question, hypotheses and scope}
+\textbf{Research question:} Can fractional-edge independent KKT reproduce native residuals, and can a modified solver strategy recover Canon chi\_KKT <= 5e-3 after the v0.2.3 tsnnls linear-algebra failure?
+
+
+\textbf{Hypothesis:} Legacy vertex-vertex KKT was incorrect. Fractional reconstruction reproduces native residuals. Timewarp-on continue without remesh is falsified. Remesh + Timewarp-off from a validated parent can recover native residual <= 5e-3.
+
+
+\textbf{Falsification criterion:} If fractional KKT cannot match native residuals within 1e-5, or no registered experiment improves residual without fatal LA failure, report unsuccessful recovery.
+
+
+Stage-1 geometry research plus exploratory hydro diagnostics. No Electron Closure, no Euler stability certification, no smooth UB claim.
+\section{Source identity and provenance}
+\textbf{Framework evidence:} SOURCE\_ARTIFACTS\_HASHED\_LOCAL; PHASE\_A\_PASS; PHASE\_B\_EXECUTED; NEAR\_IDEAL\_CANDIDATE\_NATIVE; STRICT\_NOT\_ACHIEVED. \par
+\textbf{Reporter role:} RENDER\_ONLY\_NO\_SCIENCE\_PROMOTION.
+\begin{longtable}{>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.45\textwidth}}\toprule Evidence & Verification & Origin\\\midrule\endhead
+{\ttfamily\scriptsize geometry\_\newline certification\_\newline json} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../GEOMETRY\_CERTI\allowbreak{}FICATION.json (full path in JSON)\\
+{\ttfamily\scriptsize status\_txt} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../STATUS.txt (full path in JSON)\\
+{\ttfamily\scriptsize acceptance\_\newline criteria} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../ACCEPTANCE\_CRI\allowbreak{}TERIA.json (full path in JSON)\\
+{\ttfamily\scriptsize kkt\_\newline reconstruction} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../kkt\_reconstruc\allowbreak{}tion\_report.json (full path in JSON)\\
+{\ttfamily\scriptsize phase\_b\_\newline summary} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../phase\_b\_summar\allowbreak{}y.json (full path in JSON)\\
+{\ttfamily\scriptsize gate\_registry} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../gate\_registry.\allowbreak{}json (full path in JSON)\\
+{\ttfamily\scriptsize research\_\newline decision} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../research\_decis\allowbreak{}ion.json (full path in JSON)\\
+{\ttfamily\scriptsize hydro\_\newline comparison} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../hydrodynamic\_c\allowbreak{}omparison.json (full path in JSON)\\
+\bottomrule\end{longtable}
+\section{Methods and mathematical definitions}
+\subsection{Fractional-edge KKT audit}
+Parse octrope strut files with fractional s,t positions. Build A from grad g for g=||P-Q||-2a. Solve NNLS min ||grad L - A lambda||, lambda>=0. Demonstrate native half-normal factor-of-two separately.
+\begin{equation}
+\chi=\|\nabla L-A\lambda\|_2/\|\nabla L\|_2
+\end{equation}
+\textit{Equation classification:} DEFINED. Primary independent stationarity residual.
+\subsection{Controlled recovery matrix T00-T06}
+Smoke/pilot/full budgets frozen before execution. T00 control repeats failed continue. Remesh and Timewarp toggles tested. EqForceOn disabled.
+\begin{equation}
+a_{\mathrm{target}}=0.5
+\end{equation}
+\textit{Equation classification:} STANDARD. Unit-diameter TubeRadius for geometric optimisation.
+\subsection{Scale-matched hydro diagnostics}
+Compare analytic Ruban vs relaxed candidates under historical, matched-length, and unit-length protocols. Exploratory only.
+\begin{equation}
+\epsilon_\perp\ \mathrm{(projected\ normal\ residual)}
+\end{equation}
+\textit{Equation classification:} DEFINED. Read-only filament diagnostic; not RR objective.
+\section{Recorded run inventory}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.32\textwidth}}\toprule Run ID & Backend & Status & Note\\\midrule\endhead
+{\ttfamily\scriptsize phase\_a\_\newline fractional\_kkt} & python fractional KKT / SciPy NNLS & {\ttfamily\scriptsize PASS} & Forensic audit before optimisation.\\
+{\ttfamily\scriptsize phase\_b\_T05\_\newline full} & ridgerunner\_multithread 2.3.1 & {\ttfamily\scriptsize COMPLETED\_\newline EXPLORATORY} & Best recovery candidate; native residual <= 5e-3.\\
+\bottomrule\end{longtable}
+\section{Evidence-backed results and gates}
+\begin{center}\includegraphics[width=.92\linewidth]{figures/gates.png}\end{center}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}}\toprule Gate & Imported verdict & Justification\\\midrule\endhead
+{\ttfamily\scriptsize G\_PHASE\_A\_KKT} & {\ttfamily\scriptsize PASS} & Reproducibility abs diffs \textasciitilde{}1e-11 against frozen targets.\\
+{\ttfamily\scriptsize G\_PROVENANCE} & {\ttfamily\scriptsize PASS} & v0.2.0 audit N512 geometry paired with N600 struts when finals missing.\\
+{\ttfamily\scriptsize G\_NATIVE\_CHI} & {\ttfamily\scriptsize PASS} & best\_native\_residual=0.0049902\\
+{\ttfamily\scriptsize G\_INDEP\_CHI} & {\ttfamily\scriptsize FAIL} & best\_independent\_chi=0.01096791049671457\\
+{\ttfamily\scriptsize G\_FAILED\_\newline CONTINUE} & {\ttfamily\scriptsize PASS} & T00/T01 smoke FATAL (tsnnls / missing final.vect).\\
+{\ttfamily\scriptsize G\_REMESH\_HELP} & {\ttfamily\scriptsize PASS} & T02-T05 remesh smokes completed; residuals improved vs 0.078 parent basin.\\
+{\ttfamily\scriptsize G\_ALL\_CANON} & {\ttfamily\scriptsize FAIL} & Multistart/resolution/edge gates incomplete or failing; not strict near-ideal.\\
+{\ttfamily\scriptsize G\_MULTISTART} & {\ttfamily\scriptsize BLOCKED} & Deferred until independent chi <= 5e-3 and edge gates.\\
+{\ttfamily\scriptsize G\_RES\_600\_1200} & {\ttfamily\scriptsize BLOCKED} & Deferred.\\
+{\ttfamily\scriptsize G\_SMOOTH\_UB} & {\ttfamily\scriptsize BLOCKED} & No validated C1,1 reconstruction.\\
+{\ttfamily\scriptsize G\_NO\_OVERCLAIM} & {\ttfamily\scriptsize PASS} & Assigned status: near-ideal candidate. No Electron Closure claim.\\
+\bottomrule\end{longtable}
+\section{Measured time series and figures}
+\begin{figure}[htbp]\centering\includegraphics[width=.92\linewidth]{figures/series_00.png}
+\caption{Phase B smoke residuals by case index; evidence: phase\_b\_summary. T00/T01 omitted when residual missing due to FATAL.}
+\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.92\linewidth]{figures/series_01.png}
+\caption{KKT native vs independent best; evidence: geometry\_certification\_json. Distinguish native solver residual from independent fractional chi.}
+\end{figure}
+\clearpage
+\section{Conclusion, limitations and recommended experiments}
+\textbf{Framework-supplied scientific status:} UNRESOLVED. \par
+\textbf{Observed:} Phase A fractional KKT PASS. Phase B T05 (Branch04+remesh+TimewarpOff) reached native residual 0.0049902 <= 0.005 while independent chi remained 0.01096791049671457. Geometry status: near-ideal candidate. T00/T01 falsified the previous continue strategy.. \par
+\textbf{Unresolved:} Independent fractional chi still above 5e-3. Edge uniformity, multistart, N600/N1200 and smooth UB not certified. GPU hydro backends not executed.. \par
+\textbf{Next falsifiable experiment:} Rank-revealing / reduced-contact NNLS recovery with original-system residual verification, starting from best Phase B checkpoint with Timewarp off..
+\subsection{Limitations}
+\noindent\textbullet\ Native residual PASS is provisional relative to independent fractional metric.\par
+\noindent\textbullet\ Hydro diagnostics are exploratory and do not alter geometry gates.\par
+\noindent\textbullet\ PDF rendering is render-only and does not certify science.\par
+\section{References}
+\begin{thebibliography}{99}
+\bibitem{Canon0836} SST Canon v0.8.36 MAIN - KnotPlot-Ridgerunner geometry certification ladder.
+\bibitem{ParentV02x} Ruban R0154 certification/polish packages v0.2.0-v0.2.3 (STRATEGY\_CHANGE\_NEEDED).
+\bibitem{RR231} Ridgerunner 2.3.1 / plCurve+Octrope 11.2.3 / tsnnls 2.5.1.
+\bibitem{App07} SST Workbench app\_07-v0.2.1 Diagnoser-Analyser-PDF Visualizer.
+\end{thebibliography}
+\clearpage\appendix
+\section{Complete, verbatim machine-readable report contract}
+The JSON below is included in full, with no omitted keys or sampled values. Its source file is also included byte-for-byte in the report package. This document does not validate the scientific claims independently.
+\lstinputlisting{report_contract.json}
+\end{document}

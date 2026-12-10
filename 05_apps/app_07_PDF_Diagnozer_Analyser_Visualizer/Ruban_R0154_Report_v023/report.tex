@@ -1,0 +1,98 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=22mm}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,array,xcolor,hyperref,listings}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\definecolor{deepblue}{RGB}{24,53,74}
+\lstset{basicstyle=\ttfamily\tiny,breaklines=true,breakatwhitespace=false,columns=fullflexible,showstringspaces=false,keepspaces=true,frame=single}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=3em
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Ruban R0154 Polish Continue v0.2.3}\\[8pt]
+{\large SST Workbench Research Reporting Service (app\_07 v0.2.1)}\\[6pt]
+{\color{deepblue}\bfseries REPORT ONLY / NO SCIENTIFIC STATUS PROMOTION}\\[8pt]
+\end{center}
+\noindent\textbf{Family:} A002 / v0.2.3\quad\textbf{Plugin:} generic\\
+\textbf{Framework (claimed):} SST Workbench / Ridgerunner geometry certification Canon v0.8.36 MAIN + A002 ridgerunner tooling\quad\textbf{Scientific status:} BLOCKED\\
+\textbf{Input contract SHA-256:} {\ttfamily\scriptsize d06202a409e80ce41cc359e410c2f940ad6ee63b3d049a39f36d14ef44cd3f89}
+\bigskip\hrule\bigskip
+\section{Research question, hypotheses and scope}
+\textbf{Research question:} Daalt chi\_KKT verder onder Canon 5e-3 door polish-continue v0.2.3 vanaf de vorige final.vect, zonder EqForceOn?
+
+
+\textbf{Hypothesis:} Zolang residual structureel daalt in het near-Gilbert basin, is dezelfde continue-strategie gerechtvaardigd tot chi\_KKT<=5e-3 of tot stall.
+
+
+\textbf{Falsification criterion:} Fatal polish, residual-verslechtering >20\%, of relatieve verbetering <10\% terwijl residual nog >5e-2 (of <5\% dicht bij target) falsifieert deze continue-strategie.
+
+
+Alleen polish-continue. Multistart, N600/N1200, smooth UB en dynamics blijven buiten scope.
+\section{Source identity and provenance}
+\textbf{Framework evidence:} SOURCE\_ARTIFACTS\_HASHED\_LOCAL; POLISH\_CONTINUE\_v0.2.3; DECISION\_STRATEGY\_CHANGE\_NEEDED. \par
+\textbf{Reporter role:} RENDER\_ONLY\_NO\_SCIENCE\_PROMOTION.
+\begin{longtable}{>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.45\textwidth}}\toprule Evidence & Verification & Origin\\\midrule\endhead
+{\ttfamily\scriptsize geometry\_\newline certification\_\newline json} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../GEOMETRY\_CERTI\allowbreak{}FICATION.json (full path in JSON)\\
+{\ttfamily\scriptsize status\_txt} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../STATUS.txt (full path in JSON)\\
+{\ttfamily\scriptsize ropelength\_\newline report} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../ropelength\_rep\allowbreak{}ort.json (full path in JSON)\\
+{\ttfamily\scriptsize run\_settings} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../run\_settings.j\allowbreak{}son (full path in JSON)\\
+{\ttfamily\scriptsize acceptance\_\newline criteria} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../ACCEPTANCE\_CRI\allowbreak{}TERIA.json (full path in JSON)\\
+{\ttfamily\scriptsize normal\_\newline residual\_\newline comparison} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../normal\_residua\allowbreak{}l\_comparison.json (full path in JSON)\\
+{\ttfamily\scriptsize polish\_\newline continue\_json} & {\ttfamily\scriptsize VERIFIED\_LOCAL\_\newline SHA256} & .../polish\_continu\allowbreak{}e.json (full path in JSON)\\
+\bottomrule\end{longtable}
+\section{Methods and mathematical definitions}
+\subsection{Polish continue from previous final}
+Ridgerunner 2.3.1 -c, a=0.5, EqOn, Timewarp, no EqForceOn, StopSteps=15000, StopResidual=0.005, StopTime=45 min.
+\begin{equation}
+\mathrm{Rop}_{\mathrm{rad}}=L/a,\quad a=0.5
+\end{equation}
+\textit{Equation classification:} DEFINED. Unit-diameter conventie.
+\section{Recorded run inventory}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.32\textwidth}}\toprule Run ID & Backend & Status & Note\\\midrule\endhead
+{\ttfamily\scriptsize polish\_\newline continue\_v0\_2\_\newline 3} & ridgerunner\_multithread 2.3.1 & {\ttfamily\scriptsize COMPLETED\_\newline EXPLORATORY} & polish fatal/fallback; same continue strategy insufficient\\
+\bottomrule\end{longtable}
+\section{Evidence-backed results and gates}
+\begin{center}\includegraphics[width=.92\linewidth]{figures/gates.png}\end{center}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}}\toprule Gate & Imported verdict & Justification\\\midrule\endhead
+{\ttfamily\scriptsize G\_POLISH\_RAN} & {\ttfamily\scriptsize FAIL} & fallback=True stop=fallback\_parent\_after\_polish\_failure\\
+{\ttfamily\scriptsize G\_RESIDUAL\_\newline IMPROVED} & {\ttfamily\scriptsize FAIL} & 0.0781909 -> 0.0781909\\
+{\ttfamily\scriptsize G\_CHI\_KKT} & {\ttfamily\scriptsize FAIL} & chi\_KKT=0.0781909\\
+{\ttfamily\scriptsize G\_EPS\_ROP} & {\ttfamily\scriptsize FAIL} & Rop\_rad=32.762485\\
+{\ttfamily\scriptsize G\_TOPOLOGY} & {\ttfamily\scriptsize PASS} & Inherited topology sidecar.\\
+{\ttfamily\scriptsize G\_THICKNESS} & {\ttfamily\scriptsize PASS} & a=0.5\\
+{\ttfamily\scriptsize G\_EDGE\_UNIFORM} & {\ttfamily\scriptsize FAIL} & \{'ell\_min': 0.029466863915070494, 'ell\_max': 0.03503839464632154, 'ell\_mean': 0.03199229419791871, 'ell\_ratio': 1.1890778315367843, 'ell\_cv': 0.019858079388897568, 'length': 16.380054629334378, 'n': 512\}\\
+{\ttfamily\scriptsize G\_MULTISTART} & {\ttfamily\scriptsize BLOCKED} & Deferred.\\
+{\ttfamily\scriptsize G\_RES\_600\_1200} & {\ttfamily\scriptsize BLOCKED} & Deferred.\\
+{\ttfamily\scriptsize G\_SMOOTH\_UB} & {\ttfamily\scriptsize BLOCKED} & No validated C1,1 reconstruction.\\
+{\ttfamily\scriptsize G\_NO\_OVERCLAIM} & {\ttfamily\scriptsize PASS} & status=relaxed candidate; decision=STRATEGY\_CHANGE\_NEEDED\\
+\bottomrule\end{longtable}
+\section{Measured time series and figures}
+\begin{figure}[htbp]\centering\includegraphics[width=.92\linewidth]{figures/series_00.png}
+\caption{Residual parent to continue; evidence: polish\_continue\_json. decision=STRATEGY\_CHANGE\_NEEDED}
+\end{figure}
+\clearpage
+\section{Conclusion, limitations and recommended experiments}
+\textbf{Framework-supplied scientific status:} BLOCKED. \par
+\textbf{Observed:} v0.2.3: residual 0.0781909 -> 0.0781909; Rop\_rad 32.762485 -> 32.762485; decision=STRATEGY\_CHANGE\_NEEDED (polish fatal/fallback; same continue strategy insufficient); geometry status=relaxed candidate.. \par
+\textbf{Unresolved:} Strict near-ideal not claimed until chi\_KKT, eps\_Rop, edge, multistart and resolution gates all pass with evidence.. \par
+\textbf{Next falsifiable experiment:} Stop continue-loop; switch strategy (e.g. less Timewarp / edge re-eq / restart from best residual vectfile) before further residual claims..
+\subsection{Limitations}
+\noindent\textbullet\ Continue-loop package is not full re-certification.\par
+\noindent\textbullet\ StopTime/max-steps is not residual convergence by itself.\par
+\noindent\textbullet\ Multistart and resolution deferred.\par
+\section{References}
+\begin{thebibliography}{99}
+\bibitem{Canon0836} SST Canon v0.8.36 MAIN - KnotPlot-Ridgerunner geometry certification ladder.
+\bibitem{ParentV021} Ruban\_R0154\_PolishRestart\_v0.2.1 parent of continue loop.
+\bibitem{App07} SST Workbench app\_07-v0.2.1 Diagnoser-Analyser-PDF Visualizer.
+\end{thebibliography}
+\clearpage\appendix
+\section{Complete, verbatim machine-readable report contract}
+The JSON below is included in full, with no omitted keys or sampled values. Its source file is also included byte-for-byte in the report package. This document does not validate the scientific claims independently.
+\lstinputlisting{report_contract.json}
+\end{document}

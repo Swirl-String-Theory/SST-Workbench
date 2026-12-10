@@ -1,0 +1,8 @@
+# Upstream source contracts (read-only)
+
+Repository: https://github.com/Swirl-String-Theory/SST-Workbench
+
+- Canonical Framework 1.1.2: ETG `_sst_runtime` and `FRAMEWORK_CANONICAL_FREEZE.json`; local exact 163-file package verification is required by existing `framework_preflight.py` and `framework_bootstrap.load_framework()`. The separately stored Framework v1.1.2 RC2 README describes historical candidate status; ETG external canonical freeze attestation governs its embedded source. The upstream bytes were inspected, not downloaded as a complete runtime or executed here.
+- ETG: `04_tools/A_geometry/4_A004_EulerGenerator/EulerTrajectoryResolutionGenerator_v0.4.0`; `resolver/gpu_run.py` Git blob `9eacc0399b62e9908fd563ec77a56b6e5859521e`; `resolver/framework_report.py` blob `85420ef26a9d462da5343d0f856239fa7a3997b0`. `resolver/run.py` and `resolver/adapters.py` inspected. Pin A075 euler3d.py SHA256 e66cb8430d70e2738f6ddb2505d446c47b2a11cb71d9f6310ebbb2321748a063; ruban.py SHA256 6c402e8f9928556f3593447ef85f7874d23f472f21d689261a30bafa623642f6. Seed verified locally against actual primary loader, not assumed.
+- PDF Visualizer `05_apps/app_07_PDF_Diagnozer_Analyser_Visualizer/app_07-v0.2.1`, `app07/schemas/report_contract_v1.schema.json` Git blob `29c0e047e50cb37c07e596b746301e9a121bbe94`; `app07/cli.py` request/response API 1.0.0 inspected. Official schema validator and PDF renderer run only on user machine. Native report has no science promotion.
+- New source: exact F2 Python code written for v0.1.0; public standard braid fixtures. Analytic projection fixture is not the Ruban seed. Runtime SHA256 source inventory and output archive sidecars produced per run. No GitHub writes or Drive changes performed.
