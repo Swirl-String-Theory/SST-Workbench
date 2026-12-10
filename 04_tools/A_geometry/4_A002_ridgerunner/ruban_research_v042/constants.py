@@ -1,0 +1,198 @@
+"""Frozen numerical contracts for Ruban R0154 Research 0.4.2 (declared before execution)."""
+
+from __future__ import annotations
+
+import math
+
+VERSION = "0.4.2"
+PACKAGE_ID = "ruban_research_v042"
+MODEL_PRIMARY = "H_BS_ROSENHEAD"
+GAMMA_NORM = 2.0 * math.pi
+RHO_F_NORM = 1.0
+
+# Immutable geometry identity targets
+SEED_XYZ_SHA256 = "90efdb32b3d5cdb2ecbc82878ba81d79a76a98bdf7137e9a1c8929ef60c87a94"
+T05_VECT_SHA256 = "b2d6737fad1130a2f9ff66de06ef891879ffa12c6d42b3cc4277b753f17f4ef4"
+SEED_ZIP_SHA256 = "313ce2f4e29f58282acef85f229fbeaf003da4eada8a9550b441cb4cc65275d0"
+
+HIST_L_CONTINUOUS = 12.901027102560342
+HIST_L_N512 = 12.900656568778572
+HIST_THI_POLY_RUBAN = 0.15396231608079675
+HIST_THI_POLY_T05 = 0.49999577777358456
+HIST_ROP_POLY_RUBAN = 83.7910009226
+HIST_ROP_POLY_T05 = 32.7532343899
+HIST_R0 = 1.0
+HIST_R_AMP = 0.154
+HIST_P, HIST_Q, HIST_N = 2, 3, 512
+
+# Historical external audit regression targets (untrusted until recomputed).
+PROTOCOL_B_EPS = {
+    1: {"ruban": 0.08248710, "t05": 0.19640862},
+    2: {"ruban": 0.08328739, "t05": 0.19681634},
+    4: {"ruban": 0.083486113, "t05": 0.196918128},
+    8: {"ruban": 0.083535711, "t05": 0.196943565},
+    16: {"ruban": 0.083548106, "t05": 0.196949924},
+}
+PROTOCOL_C_EPS = {
+    1: {"ruban": 0.07994986, "t05": 0.30602850},
+    2: {"ruban": 0.07925851, "t05": 0.30273276},
+    4: {"ruban": 0.08048102, "t05": 0.30159205},
+    8: {"ruban": 0.083423394, "t05": 0.302067053},
+    16: {"ruban": 0.084759019, "t05": 0.302258891},
+    32: {"ruban": 0.085128968, "t05": 0.302311030},
+    64: {"ruban": 0.085223509, "t05": 0.302324321},
+}
+PROTOCOL_B_M16_RATIO = 2.357324
+PROTOCOL_C_M64_RATIO = 3.547429
+PROTOCOL_C_M64_ABS_RMS = {"ruban": 0.12432806, "t05": 0.73076853}
+PROTOCOL_DELTA_OVER_L = 0.05
+PROTOCOL_DELTA_OVER_THI = 0.05
+# Frozen historical regression tolerance (absolute on rounded ε targets).
+CHAT_AUDIT_EPS_ABS_TOL = 1.0e-6
+CHAT_AUDIT_RATIO_ABS_TOL = 1.0e-5
+CHAT_AUDIT_ABS_RMS_TOL = 1.0e-6
+
+# Regularisation ladders
+ETA_L_LADDER = (0.025, 0.05, 0.10, 0.20)
+ETA_A_LADDER = (0.025, 0.05, 0.10, 0.20)
+M_LADDER = (1, 2, 4, 8, 16, 32, 64)
+
+# Kernel / FD numerical research thresholds (not SST Canon).
+KERNEL_SEG_REL_ERR_MAX = 1.0e-10
+SCALE_COVARIANCE_EV_MAX = 1.0e-8
+FD_REL_ERR_MAX = 1.0e-5
+FD_ABS_DIMLESS_MAX = 1.0e-7
+FD_H_OVER_L = (1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8)
+EVAL_CONV_ABS = 1.0e-3
+EVAL_CONV_REL = 0.01
+
+# Relative-equilibrium / dynamics proposed research criteria
+RE_EPS_MAX = 1.0e-3
+RE_ABS_RMS_DIMLESS_MAX = 1.0e-3
+DRIFT_EH_MAX = 1.0e-4
+DRIFT_EI_MAX = 1.0e-4
+DRIFT_EJ_MAX = 1.0e-4
+SHAPE_ERR_TAU1_MAX = 1.0e-3
+SHAPE_ERR_TAU10_MAX = 1.0e-2
+G_MAX_FT_MAX = 10.0
+
+# GPU parity proposed thresholds
+GPU_F64_VEL_REL = 1.0e-8
+GPU_F64_EPS_ABS = 1.0e-7
+GPU_F32_VEL_REL = 1.0e-4
+GPU_F32_EPS_ABS = 1.0e-4
+
+# Budget caps (seconds)
+BUDGET_STATIC_S = 2 * 3600
+BUDGET_GPU_S = 2 * 3600
+BUDGET_HAMILTONIAN_S = 2 * 3600
+BUDGET_RE_SEARCH_S = 4 * 3600
+BUDGET_FILAMENT_EVOL_S = 6 * 3600
+BUDGET_PERTURB_S = 4 * 3600
+BUDGET_EULER_S = 6 * 3600
+BUDGET_TOTAL_S = 26 * 3600
+
+# Gate / hypothesis enums
+GATE_PASS = "PASS"
+GATE_FAIL = "FAIL"
+GATE_BLOCKED = "BLOCKED"
+GATE_UNRESOLVED = "UNRESOLVED"
+HYP_SUPPORTED = "SUPPORTED_WITHIN_SCOPE"
+HYP_CONTRADICTED = "CONTRADICTED_WITHIN_SCOPE"
+HYP_UNRESOLVED = "UNRESOLVED"
+
+# SST Canon constants (v0.8.36 MAIN) — for H9 only; not fitting targets.
+V_CIRC = 1.09384563e6  # m/s
+R_C = 1.40897017e-15  # m
+RHO_F_SST = 7.0e-7  # kg/m^3
+RHO_CORE = 3.8934358266918687e18  # kg/m^3
+
+# Protocol I freeze (matched |I| magnitude; δ via matched-length convention on scaled curves)
+PROTOCOL_I_DELTA_OVER_L = 0.05
+PROTOCOL_I_SCALE_MODE = "match_kelvin_impulse_magnitude_to_ruban"
+
+# B0 family scan — low/historical preserved; extended domain to near-unity
+B0_SCAN = (0.08, 0.12, 0.154, 0.18, 0.22, 0.30)
+B0_SCAN_LOW = (0.01, 0.02, 0.04, 0.06, 0.08, 0.12, 0.130, 0.154, 0.18, 0.22, 0.30)
+B0_BOUNDARY_REFINE = tuple(round(0.120 + 0.005 * i, 3) for i in range(13))  # 0.120–0.180
+B0_SCAN_HIGH = (
+    0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80,
+    0.825, 0.85, 0.875, 0.90, 0.925, 0.95, 0.97, 0.98, 0.99, 0.995,
+)
+B0_SCAN_EXTENDED = B0_SCAN_LOW + B0_SCAN_HIGH
+B0_SINGULAR_NEGATIVE_CONTROL = 1.0  # not embedded trefoil; not RE seed
+# Necessary S3B eligibility under Thi/L_I >= 0.05 (analytical)
+B0_S3B_ELIGIBILITY_MAX = 0.8536075991
+FOURIER_K_LADDER = (8, 16)
+NG_LADDER = (256, 512)
+NG_LADDER_CONDITIONAL = (1024,)
+DT_TAU_LADDER = (1e-3, 5e-4, 2.5e-4)
+TAU_SMOKE = 0.1
+TAU_PILOT = 1.0
+TAU_EXTENDED = 10.0
+TAU_LONG = 100.0
+PERTURB_AMPLITUDES = (1e-5, 1e-4, 1e-3, 1e-2)
+RANDOM_SEED = 20261210
+
+# --- v0.4.2 frozen contracts (before execution) ---
+AUDIT_THICKNESS_REF = 0.5  # independent audit a_* for abs RMS
+EXPECTED_ABS_RMS_SCALE = AUDIT_THICKNESS_REF / HIST_THI_POLY_RUBAN  # ~3.247548
+PROTOCOL_C_M64_ABS_RMS_AT_THI_RUBAN = {"ruban": 0.403761338, "t05": 2.373205833}
+PROTOCOL_C_ETA025_M64_RUBAN = 0.0886749196
+PROTOCOL_C_ETA025_M128_RUBAN = 0.0888069910
+HIST_DH_PROXY = 4.852678012771477
+HIST_DH_CORRECTED = 4.86367917188225
+HIST_DH_GL = {
+    2: 4.863681180866732,
+    4: 4.863679171878268,
+    8: 4.863679171882248,
+    16: 4.863679171882248,
+    32: 4.863679171882246,
+}
+# Matched Kelvin impulse / S3 freeze
+L_I_MATCHED = 2.52089996
+S3_FIXED_DELTA = 0.007692465  # continuous audit; polygonal uses 0.05*Thi_R0154_ref
+THI_OVER_LI_MIN = 0.05
+Q_MAX_LADDER = (0.10, 0.20)
+S2_Q_LADDER = (0.05, 0.10, 0.20)
+REQUIRED_SOLVER = "trust-constr"
+FORBIDDEN_SOLVER_SUBSTITUTIONS = ("L-BFGS-B", "L-BFGS", "SLSQP", "TNC", "COBYLA")
+RE_EPS_RING_MAX = 1.0e-3  # restore G22; do not loosen to 1e-2
+# Discrete A_h rank tolerance (frozen before inspecting results)
+AH_RANK_REL_TOL = 1.0e-10
+AH_RANK_ABS_TOL = 1.0e-12
+# DD32 parity (frozen before GPU results)
+DD32_VEL_REL = 5.0e-4
+DD32_EPS_ABS = 5.0e-4
+# Continuous external audit regression targets (reproduce; do not hardcode as measurements)
+CONTINUOUS_AUDIT_REF = {
+    0.130: {"S1": 0.07044593, "S3": 0.06509071},
+    0.154: {"S1": 0.08250133, "S3": 0.07805490},
+    0.300: {"S1": 0.14864399, "S3": 0.17570393},
+    0.500: {"S1": 0.22055811, "S3": 0.35164187},
+    0.700: {"S1": 0.31602738, "S3": 0.53520094},
+    0.850: {"S1": 0.34242053, "S3": 0.70716788},
+    0.900: {"S1": 0.33950204, "S3": 0.78927703},
+    0.950: {"S1": 0.33385771, "S3": 0.89531097},
+    0.990: {"S1": 0.32886419, "S3": 0.98378728},
+    0.995: {"S1": 0.32826518, "S3": 0.98934484},
+}
+CONTINUOUS_AUDIT_NQ = 8192
+CONTINUOUS_AUDIT_NE = 4096
+# v0.4.2 budget caps (seconds) — primary 14h + optional 5h
+BUDGET_P0_S = 1 * 3600
+BUDGET_A_S = 1 * 3600
+BUDGET_B_S = 1 * 3600
+BUDGET_C_S = 3 * 3600
+BUDGET_DE_S = 4 * 3600
+BUDGET_F_S = 3 * 3600
+BUDGET_REPORT_S = 1 * 3600
+BUDGET_V042_PRIMARY_S = 14 * 3600
+BUDGET_V042_OPTIONAL_S = 5 * 3600
+BUDGET_V042_TOTAL_S = 19 * 3600
+GRADIENT_GL_ORDERS = (2, 4, 8, 16, 32)
+STATUS_NEG_DEGEN = "NEGATIVE_DEGENERACY_CONTROL"
+STATUS_FREE_RE = "FREE_RELATIVE_EQUILIBRIUM"
+STATUS_BOUNDARY_RE = "BOUNDARY_RELATIVE_EQUILIBRIUM"
+STATUS_BUDGET_BLOCKED = "BUDGET_BLOCKED"
+STATUS_SINGULAR_CTRL = "SINGULAR_GEOMETRY_NEGATIVE_CONTROL"
